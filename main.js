@@ -4507,9 +4507,19 @@ async function runSeverityPass({
 }
 
 /**
- * Sort comparator over findings: tier, then BLP first, then lower first-pass
- * support score first. Findings with no tier (not flagged, or the pass
- * failed) sort last.
+ * Sort comparator over findings: tier, then a claim the knowledge check
+ * doubts (`knowledgeDoubted: true`, core/knowledge-check.js) first, then BLP
+ * first, then lower first-pass support score first. Findings with no tier
+ * (not flagged, the pass failed, or it was not run) sort last, doubted ones
+ * first among them.
+ *
+ * The doubt breaks ties within a tier and never lifts a finding over a more
+ * serious tier. The tier rests on the source, which an editor can read; the
+ * doubt is the model's own belief, unchecked, and on the flagged claims it
+ * was measured on it was as often wrong as right
+ * (docs/design-plans/2026-11-27-knowledge-check-for-flagged-claims.md). It
+ * comes before BLP because it is evidence about this finding, where BLP is
+ * about the harm if it is real.
  */
 function compareSeverity(a, b) {
     const rank = f => {
@@ -4517,6 +4527,7 @@ function compareSeverity(a, b) {
         return i === -1 ? SEVERITY_TIER_ORDER.length : i;
     };
     return (rank(a) - rank(b))
+        || ((b.knowledgeDoubted === true) - (a.knowledgeDoubted === true))
         || ((b.isBlp === true) - (a.isBlp === true))
         || ((a.supportScore ?? 101) - (b.supportScore ?? 101));
 }
@@ -5760,14 +5771,14 @@ function useToolforgeSourceFetcher() {
             'Vérification du texte sans référence',
         'Check flagged citations against general knowledge':
             'Vérifier les citations signalées avec les connaissances générales',
-        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts are marked "Likely wrong" and listed first under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
-            '« Vérifier toutes les citations » demande aussi au modèle, sans lui montrer la source, s’il a une raison de penser que chaque affirmation signalée est fausse. Celles dont il doute sont marquées « Probablement faux » et listées en premier dans l’ordre « Les plus graves d’abord ». Les autres restent telles quelles : une affirmation dont il ne doute pas n’est pas pour autant vraie. Quelques appels au modèle en plus par article.',
+        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+            '« Vérifier toutes les citations » demande aussi au modèle, sans lui montrer la source, s’il a une raison de penser que chaque affirmation signalée est fausse. Celles dont il doute reçoivent un petit « ? », avec sa raison dans les détails, et passent en premier parmi les problèmes de même gravité dans l’ordre « Les plus graves d’abord ». Les autres restent telles quelles : une affirmation dont il ne doute pas n’est pas pour autant vraie. Quelques appels au modèle en plus par article.',
         'Checking flagged claims against general knowledge':
             'Vérification des affirmations signalées avec les connaissances générales',
         'Without reading the source, the model believes: {comment}':
             'Sans lire la source, le modèle pense : {comment}',
-        'Likely wrong':
-            'Probablement faux',
+        'Without reading the source, the model doubts this claim':
+            'Sans lire la source, le modèle doute de cette affirmation',
         'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
             'Effectue une vérification supplémentaire sur chaque citation signalée pour distinguer un fait essentiel contredit d’un détail mineur absent. Coûte un appel au modèle de plus par citation signalée.',
         'Checking severity…': 'Évaluation de la gravité…',
@@ -6192,14 +6203,14 @@ function useToolforgeSourceFetcher() {
             'Revisando el texto sin referencias',
         'Check flagged citations against general knowledge':
             'Contrastar las referencias señaladas con el conocimiento general',
-        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts are marked "Likely wrong" and listed first under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
-            '«Verificar todas las citas» también pregunta al modelo, sin mostrarle la fuente, si tiene motivos para creer que cada afirmación señalada es errónea. Las que pone en duda se marcan como «Probablemente erróneo» y aparecen primero en el orden «Los más graves primero». Las demás quedan como están: que el modelo no dude de una afirmación no la hace verdadera. Se hacen algunas llamadas más al modelo por artículo.',
+        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+            '«Verificar todas las citas» también pregunta al modelo, sin mostrarle la fuente, si tiene motivos para creer que cada afirmación señalada es errónea. Las que pone en duda reciben un pequeño «?», con su motivo en los detalles, y aparecen primero entre los problemas de igual gravedad en el orden «Los más graves primero». Las demás quedan como están: que el modelo no dude de una afirmación no la hace verdadera. Se hacen algunas llamadas más al modelo por artículo.',
         'Checking flagged claims against general knowledge':
             'Contrastando las afirmaciones señaladas con el conocimiento general',
         'Without reading the source, the model believes: {comment}':
             'Sin leer la fuente, el modelo considera: {comment}',
-        'Likely wrong':
-            'Probablemente erróneo',
+        'Without reading the source, the model doubts this claim':
+            'Sin leer la fuente, el modelo pone en duda esta afirmación',
         'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
             'Hace una comprobación más en cada cita señalada para distinguir un hecho clave contradicho de un detalle menor ausente. Supone una llamada adicional al modelo por cada cita señalada.',
         'Checking severity…': 'Evaluando la gravedad…',
@@ -6620,14 +6631,14 @@ function useToolforgeSourceFetcher() {
             'Проверка текста без сносок',
         'Check flagged citations against general knowledge':
             'Проверять отмеченные сноски по общим знаниям',
-        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts are marked "Likely wrong" and listed first under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
-            '«Проверить все сноски» также спрашивает модель, не показывая ей источник, есть ли у неё основания считать каждое отмеченное утверждение ошибочным. Те, в которых она сомневается, помечаются «Вероятно, ошибка» и идут первыми при порядке «Сначала серьёзные». Остальные остаются как есть: то, что модель не сомневается в утверждении, не делает его верным. Несколько дополнительных обращений к модели на статью.',
+        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+            '«Проверить все сноски» также спрашивает модель, не показывая ей источник, есть ли у неё основания считать каждое отмеченное утверждение ошибочным. Те, в которых она сомневается, получают маленький знак «?» (её довод — в подробностях) и при порядке «Сначала серьёзные» идут первыми среди проблем той же серьёзности. Остальные остаются как есть: то, что модель не сомневается в утверждении, не делает его верным. Несколько дополнительных обращений к модели на статью.',
         'Checking flagged claims against general knowledge':
             'Проверка отмеченных утверждений по общим знаниям',
         'Without reading the source, the model believes: {comment}':
             'Не читая источник, модель считает: {comment}',
-        'Likely wrong':
-            'Вероятно, ошибка',
+        'Without reading the source, the model doubts this claim':
+            'Не читая источник, модель сомневается в этом утверждении',
         'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
             'Проводит дополнительную проверку каждой проблемной сноски, чтобы отличить опровергнутый ключевой факт от отсутствующей второстепенной детали. Требует одного дополнительного запроса к модели на каждую такую сноску.',
         'Checking severity…': 'Оценка серьёзности…',
@@ -7056,14 +7067,14 @@ function useToolforgeSourceFetcher() {
             'בדיקת טקסט ללא מקור',
         'Check flagged citations against general knowledge':
             'בדיקת הערות שוליים שסומנו מול ידע כללי',
-        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts are marked "Likely wrong" and listed first under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
-            '"בדיקת כל הערות השוליים" שואלת גם את המודל, בלי להראות לו את המקור, אם יש לו סיבה לחשוב שכל טענה שסומנה שגויה. טענות שהוא מטיל בהן ספק מסומנות "כנראה שגוי" ומוצגות ראשונות בסדר "החמורות ביותר תחילה". השאר נשארות כפי שהן: העובדה שהמודל אינו מטיל ספק בטענה אינה הופכת אותה לנכונה. כמה קריאות נוספות למודל לכל ערך.',
+        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+            '"בדיקת כל הערות השוליים" שואלת גם את המודל, בלי להראות לו את המקור, אם יש לו סיבה לחשוב שכל טענה שסומנה שגויה. טענות שהוא מטיל בהן ספק מקבלות סימן "?" קטן, עם הנימוק שלו בפרטים, ומוצגות ראשונות מבין הבעיות באותה חומרה בסדר "החמורות ביותר תחילה". השאר נשארות כפי שהן: העובדה שהמודל אינו מטיל ספק בטענה אינה הופכת אותה לנכונה. כמה קריאות נוספות למודל לכל ערך.',
         'Checking flagged claims against general knowledge':
             'בדיקת טענות שסומנו מול ידע כללי',
         'Without reading the source, the model believes: {comment}':
             'בלי לקרוא את המקור, המודל סבור: {comment}',
-        'Likely wrong':
-            'כנראה שגוי',
+        'Without reading the source, the model doubts this claim':
+            'בלי לקרוא את המקור, המודל מטיל ספק בטענה הזו',
         'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
             'בדיקה נוספת לכל הערת שוליים שסומנה, כדי להבחין בין עובדה מרכזית שהמקור סותר לבין פרט שולי שאינו מופיע בו. כרוכה בקריאה נוספת למודל לכל הערה כזו.',
         'Checking severity…': 'בדיקת חומרה…',
@@ -7456,14 +7467,14 @@ function useToolforgeSourceFetcher() {
             'Tekst zonder bronvermelding controleren',
         'Check flagged citations against general knowledge':
             'Gemarkeerde bronvermeldingen toetsen aan algemene kennis',
-        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts are marked "Likely wrong" and listed first under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
-            '‘Alle bronvermeldingen controleren’ vraagt het model ook, zonder het de bron te tonen, of het reden heeft om te denken dat elke gemarkeerde bewering onjuist is. Beweringen waaraan het twijfelt, worden gemarkeerd als ‘Waarschijnlijk onjuist’ en komen bovenaan bij ‘Ernstigste eerst’. De rest blijft zoals hij is: dat het model niet twijfelt, maakt een bewering niet waar. Een paar extra modelaanroepen per artikel.',
+        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+            '‘Alle bronvermeldingen controleren’ vraagt het model ook, zonder het de bron te tonen, of het reden heeft om te denken dat elke gemarkeerde bewering onjuist is. Beweringen waaraan het twijfelt, krijgen een klein ‘?’, met de reden in de details, en komen bij ‘Ernstigste eerst’ bovenaan tussen even ernstige problemen. De rest blijft zoals hij is: dat het model niet twijfelt, maakt een bewering niet waar. Een paar extra modelaanroepen per artikel.',
         'Checking flagged claims against general knowledge':
             'Gemarkeerde beweringen toetsen aan algemene kennis',
         'Without reading the source, the model believes: {comment}':
             'Zonder de bron te lezen, denkt het model: {comment}',
-        'Likely wrong':
-            'Waarschijnlijk onjuist',
+        'Without reading the source, the model doubts this claim':
+            'Zonder de bron te lezen, twijfelt het model aan deze bewering',
         'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
             'Voert voor elke gemarkeerde bronvermelding een extra controle uit om een tegengesproken kernfeit te onderscheiden van een ontbrekend detail. Dit kost één extra modelaanroep per gemarkeerde bronvermelding.',
         'Checking severity…': 'Ernst controleren…',
@@ -7850,8 +7861,9 @@ function useToolforgeSourceFetcher() {
             this.uncitedCheckEnabled = localStorage.getItem('verifier_uncited_check') === 'on';
             // Knowledge check (core/knowledge-check.js): Verify All also asks
             // the uncited check's model whether it doubts each flagged
-            // citation's claim, without the source. A doubted one is labelled
-            // "Likely wrong" and sorts first; nothing else changes. Off until
+            // citation's claim, without the source. A doubted one gets a small
+            // "?" and sorts first within its severity tier; nothing else
+            // changes. Off until
             // the editor turns it on: about one call per article with a
             // flagged citation, and unvalidated.
             this.knowledgeCheckEnabled = localStorage.getItem('verifier_knowledge_check') === 'on';
@@ -8022,7 +8034,7 @@ function useToolforgeSourceFetcher() {
                         <div id="verifier-uncited-check-container"></div>
                         <div id="verifier-uncited-check-note">${this.t('Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.')} ${this.t('With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.', { model: uncitedModelFor(UNCITED_FREE_PROVIDER).name })} <a href="#" id="verifier-uncited-only-link">${this.t('Run only this check on this article')}</a></div>
                         <div id="verifier-knowledge-check-container"></div>
-                        <div id="verifier-knowledge-check-note">${this.t('Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts are marked "Likely wrong" and listed first under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.')}</div>
+                        <div id="verifier-knowledge-check-note">${this.t('Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.')}</div>
                         <div id="verifier-accuracy-note"></div>
                         <div id="verifier-privacy-note">${this.t('Results are logged for research. Your username is not recorded.')}</div>
                         <div id="verifier-settings-done-container"></div>
@@ -9661,6 +9673,14 @@ function useToolforgeSourceFetcher() {
                     margin-top: 6px;
                     font-size: 12px;
                     color: var(--sv-ink-4);
+                }
+                /* The doubted row's sign: quiet, beside the details toggle,
+                   away from the verdict it is not about. */
+                .sv-knowledge-sign {
+                    flex-shrink: 0;
+                    font-size: 12px;
+                    color: var(--sv-ink-4);
+                    cursor: default;
                 }
                 #verifier-uncited-only-link {
                     color: var(--sv-accent-fg);
@@ -12198,21 +12218,33 @@ function useToolforgeSourceFetcher() {
 
             const block = host.closest('.verifier-report-card, .verifier-report-group');
             if (!block || !unit.severity.tier) return;
-            const candidate = { severityTier: unit.severity.tier, supportScore: typeof unit.support_score === 'number' ? unit.support_score : undefined };
+            const current = this.blockSeverity(block);
+            // The block's doubt is the block's, whichever member's tier it
+            // takes, so it is the same on both sides of the comparison.
+            const candidate = {
+                severityTier: unit.severity.tier,
+                supportScore: typeof unit.support_score === 'number' ? unit.support_score : undefined,
+                knowledgeDoubted: current.knowledgeDoubted
+            };
             // A skipped group's members are ranked one by one; the block
             // sorts by the most serious of them.
-            if (!block.dataset.severityTier || compareSeverity(candidate, this.blockSeverity(block)) < 0) {
+            if (!block.dataset.severityTier || compareSeverity(candidate, current) < 0) {
                 block.dataset.severityTier = candidate.severityTier;
                 if (candidate.supportScore === undefined) delete block.dataset.supportScore;
                 else block.dataset.supportScore = String(candidate.supportScore);
             }
         }
 
+        // A top-level block's sort key for compareSeverity(): its tier and
+        // support score when it was ranked, and whether the knowledge check
+        // doubts its claim (set by renderReportKnowledge(), ranked or not).
         blockSeverity(block) {
-            if (!block.dataset.severityTier) return {};
+            const knowledgeDoubted = block.dataset.knowledgeDoubted === '1';
+            if (!block.dataset.severityTier) return { knowledgeDoubted };
             return {
                 severityTier: block.dataset.severityTier,
-                supportScore: block.dataset.supportScore === undefined ? undefined : Number(block.dataset.supportScore)
+                supportScore: block.dataset.supportScore === undefined ? undefined : Number(block.dataset.supportScore),
+                knowledgeDoubted
             };
         }
 
@@ -12235,23 +12267,19 @@ function useToolforgeSourceFetcher() {
 
         // Orders the report's top-level blocks — solo cards and whole group
         // blocks, so a group's rows never come apart. Article order, unless
-        // the report was severity-ranked and "Most serious first" is chosen:
-        // then compareSeverity() (tier, then lower support score), with
+        // the report was severity-ranked or knowledge-checked and "Most
+        // serious first" is chosen: then compareSeverity() (tier, then a
+        // claim the knowledge check doubts, then lower support score), with
         // article order breaking ties and keeping everything unranked, in
-        // place, after the ranked blocks. Filters are untouched: sorting only
-        // moves cards, it never hides one.
+        // place, after the ranked blocks. A doubt only reorders blocks within
+        // a tier: it never lifts one over a more serious tier. Filters are
+        // untouched: sorting only moves cards, it never hides one.
         applyReportSort() {
             const resultsEl = document.getElementById('verifier-report-results');
             if (!resultsEl) return;
             const bySeverity = (this.reportSeverity || this.reportKnowledge) && this.reportSort === 'severity';
             const blocks = Array.from(resultsEl.children).filter(el => el.dataset.docOrder !== undefined);
-            // A block whose claim the knowledge check doubts comes first: the
-            // source contradicts or omits it, and the model, without the
-            // source, independently doubts it. Then the severity order.
-            const doubted = el => (el.dataset.knowledgeDoubted === '1' ? 1 : 0);
-            blocks.sort((a, b) => (bySeverity
-                ? (doubted(b) - doubted(a)) || compareSeverity(this.blockSeverity(a), this.blockSeverity(b))
-                : 0)
+            blocks.sort((a, b) => (bySeverity ? compareSeverity(this.blockSeverity(a), this.blockSeverity(b)) : 0)
                 || (Number(a.dataset.docOrder) - Number(b.dataset.docOrder)));
             const emptyEl = resultsEl.querySelector('.verifier-filter-empty');
             for (const el of blocks) resultsEl.insertBefore(el, emptyEl);
@@ -13208,8 +13236,8 @@ function useToolforgeSourceFetcher() {
         // uncited check's model (uncitedModel()), in calls of several claims.
         // The model sees the claim, the article's title and opening, and the
         // paragraph before the claim: never the source, verdict or comment.
-        // A doubted unit is labelled "Likely wrong" and sorts first; a
-        // not-doubted one is left exactly as it was. Not logged and not
+        // A doubted unit gets a small "?" and sorts first within its severity
+        // tier; a not-doubted one is left exactly as it was. Not logged and not
         // exported, like the uncited check: the Worker has no field for it.
         async runReportKnowledgeCheck(startTime) {
             const units = this.getCountedReportUnits().filter(u => needsSeverity(u) && u.claimText);
@@ -13273,11 +13301,14 @@ function useToolforgeSourceFetcher() {
             this.renderReportSummary();
         }
 
-        // Puts a doubted unit's result on its card: "Likely wrong" in the head
-        // line, and the model's comment in the details, said to be the
-        // model's own knowledge. Never offered as an edit. A not-doubted or
-        // unchecked unit's card is left as it is. Also marks the top-level
-        // block applyReportSort() moves.
+        // Puts a doubted unit's result on its card: a small "?" at the end of
+        // the head line, beside the details toggle, and the model's comment
+        // in the details, said to be the model's own knowledge. A sign and
+        // not a label such as "Likely wrong", because the doubt is unchecked
+        // and has been wrong about as often as right; it sits away from the
+        // verdict so it can't be read as doubting the verdict. Never offered
+        // as an edit. A not-doubted or unchecked unit's card is left as it
+        // is. Also marks the top-level block applyReportSort() moves.
         renderReportKnowledge(unit) {
             if (!isKnowledgeDoubted(unit.knowledge)) return;
             const host = this.reportCardEls.get(unit);
@@ -13293,12 +13324,16 @@ function useToolforgeSourceFetcher() {
                 }
                 slot.textContent = this.t('Without reading the source, the model believes: {comment}', { comment: unit.knowledge.comment });
             }
-            const verdictEl = card && card.querySelector(':scope > .sv-finding-head .sv-finding-verdict');
-            if (verdictEl && !verdictEl.querySelector('.sv-knowledge-tag')) {
-                const tag = document.createElement('span');
-                tag.className = 'sv-finding-tag sv-knowledge-tag';
-                tag.textContent = this.t('Likely wrong');
-                verdictEl.appendChild(tag);
+            const head = card && card.querySelector(':scope > .sv-finding-head');
+            if (head && !head.querySelector(':scope > .sv-knowledge-sign')) {
+                const sign = document.createElement('span');
+                const label = this.t('Without reading the source, the model doubts this claim');
+                sign.className = 'sv-knowledge-sign';
+                sign.setAttribute('role', 'img');
+                sign.setAttribute('aria-label', label);
+                sign.title = label;
+                sign.textContent = '?';
+                head.insertBefore(sign, head.querySelector(':scope > .sv-finding-toggle'));
             }
             const block = host.closest('.verifier-report-card, .verifier-report-group');
             if (block) block.dataset.knowledgeDoubted = '1';
