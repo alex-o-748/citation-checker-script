@@ -97,7 +97,7 @@ docs/                            # Reference docs + design plans (see docs/READM
 | `renderReportBar()` / `updateReportProgress()` / `renderReportSummary()` | The report's bar (status and Stop while a run is going; Back and Copy report after), and the citations section's status, distribution bar, filter chips and sort order |
 | `articleUncited()` / `runReportUncitedCheck()` / `renderReportUncited()` | The uncited-text check (`core/uncited-check.js`), opt-in: a phase of Verify All after the lead's, on its own model (`uncitedProvider()`); the report's "Uncited text" section, the lead's shape with `findingHtml()` rows (see "Uncited text is checked" below) |
 | `getCountedReportUnits()` | `getReportUnits()` minus set-aside lead citations: what the summary, the severity ranking and the exports count |
-| `runReportKnowledgeCheck()` / `renderReportKnowledge()` | The knowledge check (`core/knowledge-check.js`), opt-in: a phase of Verify All after the uncited check; a doubted citation gets "Likely wrong" and sorts first (see "The knowledge check" below) |
+| `runReportKnowledgeCheck()` / `renderReportKnowledge()` | The knowledge check (`core/knowledge-check.js`), opt-in: a phase of Verify All after the uncited check; a doubted citation gets a quiet "?" and sorts first within its severity tier (see "The knowledge check" below) |
 
 ## Benchmark Suite
 
@@ -632,8 +632,9 @@ statements too), whether it doubts a flagged citation's claim. It runs behind
 opt-in switches only: `run-sweep.js --knowledge-check` (columns
 `knowledge_check` / `_confidence` / `_comment` / `_prompt_version`; migration
 007), `run-build-cards.js --knowledge-check` (deals only doubted cards), and
-the userscript's `verifier_knowledge_check` (off; "Likely wrong" label, first
-under "Most serious first"). Rules to keep:
+the userscript's `verifier_knowledge_check` (off; a quiet "?" beside the
+row's details toggle, first within its tier under "Most serious first").
+Rules to keep:
 
 - **Doubts, not truths.** The outcome is `doubted` / `not_doubted` / `error`.
   `not_doubted` covers "probably true" and "no idea" together: never label,
@@ -644,6 +645,13 @@ under "Most serious first"). Rules to keep:
   `knowledge_ui` fail if one leaks.
 - **Routes, never fixes.** The model's comment may show in the userscript's
   details; it is never an edit and never on a Fact Hunt card.
+- **A sign, not a label, and a tiebreak, not a tier.** A doubted row gets a
+  `?` at the end of its head line, away from the verdict (it doubts the claim,
+  not the verdict), with the explanation as its tooltip. No "Likely wrong":
+  the doubt is unchecked, and on the labelled ruwiki rows it was wrong as often
+  as right. In `compareSeverity()` it sorts a finding first *within* its tier,
+  before BLP, and never over a more serious tier: the tier rests on the
+  source, which an editor can read.
 - **Its own calls.** Flagged claims are not mixed into an article's uncited
   sentences, so the 3-reports-per-call limit isn't shared between them.
 - **The knowledge columns are named only on a row the check ran on**

@@ -133,19 +133,24 @@ test('only flagged claims are sent, with their context, never the source, verdic
     assert.equal(h.reportTokenUsage.input, 50);
 });
 
-test('a doubted claim gets "Likely wrong" and the model\'s comment in its details; the other is untouched', async () => {
+test('a doubted claim gets a quiet "?" and the model\'s comment in its details; the other is untouched', async () => {
     const { h } = harness({ answer: doubtSecond });
     await h.runReportKnowledgeCheck(Date.now());
     const [first, second] = h.units.map(u => h.reportCardEls.get(u));
-    assert.equal(second.querySelector('.sv-knowledge-tag').textContent, 'Likely wrong');
+    const sign = second.querySelector(':scope > .sv-finding-head > .sv-knowledge-sign');
+    assert.equal(sign.textContent, '?');
+    assert.equal(sign.getAttribute('aria-label'), 'Without reading the source, the model doubts this claim');
+    assert.equal(sign.title, sign.getAttribute('aria-label'));
+    assert.equal(second.querySelector('.sv-finding-verdict').textContent, 'Not supported',
+        'no label beside the verdict: the doubt is about the claim, not the verdict, and is unchecked');
     assert.match(second.querySelector('.sv-knowledge-note').textContent, /Without reading the source, the model believes: Eiffel did not design it\./);
-    assert.equal(first.querySelector('.sv-knowledge-tag'), null, 'not doubted is never labelled');
+    assert.equal(first.querySelector('.sv-knowledge-sign'), null, 'not doubted is never marked');
     assert.equal(first.querySelector('.sv-knowledge-note'), null);
     assert.equal(h.units[0].knowledge.outcome, 'not_doubted');
     assert.equal(h.units[1].knowledge.outcome, 'doubted');
 });
 
-test('"Most serious first" puts a doubted block first; article order otherwise', async () => {
+test('"Most serious first" without severity puts a doubted block first; article order otherwise', async () => {
     const { h, doc } = harness({ answer: doubtSecond });
     await h.runReportKnowledgeCheck(Date.now());
     const order = () => [...doc.querySelectorAll('#verifier-report-results > .verifier-report-card')].map(el => el.dataset.docOrder);
@@ -155,10 +160,31 @@ test('"Most serious first" puts a doubted block first; article order otherwise',
     assert.deepEqual(order(), ['0', '1', '2']);
 });
 
+test('with severity ranked, a doubt reorders only within a tier, never over a more serious one', async () => {
+    const { h, doc } = harness({ answer: doubtSecond });
+    h.reportSeverity = true;
+    const blocks = [...doc.querySelectorAll('#verifier-report-results > .verifier-report-card')];
+    const order = () => [...doc.querySelectorAll('#verifier-report-results > .verifier-report-card')].map(el => el.dataset.docOrder);
+    // The first claim is not doubted and its central fact is contradicted;
+    // the second, doubted, has a central fact missing.
+    blocks[0].dataset.severityTier = 'T1';
+    blocks[1].dataset.severityTier = 'T2';
+    await h.runReportKnowledgeCheck(Date.now());
+    assert.deepEqual(order(), ['0', '1', '2']);
+    blocks[1].dataset.severityTier = 'T1';
+    h.applyReportSort();
+    assert.deepEqual(order(), ['1', '0', '2'], 'same tier: the doubted one first');
+    blocks[0].dataset.severityTier = 'disagreement';
+    blocks[1].dataset.severityTier = 'disagreement';
+    blocks[2].dataset.severityTier = 'T3';
+    h.applyReportSort();
+    assert.deepEqual(order(), ['2', '1', '0'], 'a doubted "source supports it all" row stays below a minor problem');
+});
+
 test('a failed call changes nothing on the cards', async () => {
     const { h, doc } = harness({ answer: () => { throw new Error('Request failed (400): bad'); } });
     await h.runReportKnowledgeCheck(Date.now());
-    assert.equal(doc.querySelectorAll('.sv-knowledge-tag').length, 0);
+    assert.equal(doc.querySelectorAll('.sv-knowledge-sign').length, 0);
     assert.equal(h.units[0].knowledge.outcome, 'error');
 });
 

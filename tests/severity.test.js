@@ -99,6 +99,22 @@ test('compareSeverity orders by tier, then BLP, then lower support score; untier
     );
 });
 
+test('compareSeverity: a doubted claim comes first within its tier, before BLP, and never over a more serious tier', () => {
+    const findings = [
+        { id: 'disagree-doubted', severityTier: 'disagreement', knowledgeDoubted: true },
+        { id: 't1-blp', severityTier: 'T1', isBlp: true, supportScore: 0 },
+        { id: 't2', severityTier: 'T2' },
+        { id: 't1-doubted', severityTier: 'T1', knowledgeDoubted: true, isBlp: false, supportScore: 40 },
+        { id: 't2-doubted', severityTier: 'T2', knowledgeDoubted: true },
+        { id: 'untiered', severityTier: null },
+        { id: 'untiered-doubted', knowledgeDoubted: true },
+    ];
+    assert.deepEqual(
+        [...findings].sort(compareSeverity).map(f => f.id),
+        ['t1-doubted', 't1-blp', 't2-doubted', 't2', 'disagree-doubted', 'untiered-doubted', 'untiered']
+    );
+});
+
 test('SEVERITY_TIER_ORDER lists every tier exactly once', () => {
     assert.deepEqual([...SEVERITY_TIER_ORDER].sort(), Object.values(SEVERITY_TIERS).sort());
 });
