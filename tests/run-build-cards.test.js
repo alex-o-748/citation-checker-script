@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildCards, parseArgs, MAX_CONSECUTIVE_MODEL_FAILURES, CHECKPOINT_EVERY } from '../service/run-build-cards.js';
-import { normalizeFinding } from '../service/cards/selection.js';
+import { normalizeFinding, cardIdFor } from '../service/cards/selection.js';
+import { parseConfirmed } from '../service/cards/confirmed.js';
 
 const NO_WAIT = { sleepFn: async () => {} };
 const json = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
@@ -309,4 +310,47 @@ test('without --knowledge-check nothing changes: no knowledge call, no knowledge
 test('parseArgs: --knowledge-check is off by default', () => {
     assert.equal(parseArgs(['--findings-csv', 'a.csv']).knowledgeCheck, false);
     assert.equal(parseArgs(['--findings-csv', 'a.csv', '--knowledge-check']).knowledgeCheck, true);
+});
+
+test('--confirmed deals only listed cards, and reads nothing for the rest', async () => {
+    const calls = { pages: 0, topics: 0, views: 0, model: 0 };
+    const listed = FINDINGS[0];
+    const other = FINDINGS[2];
+    const cachedOther = { promptVersion: 'old', keep: true };
+    const out = await buildCards({
+        findings: [listed, other], wiki: 'enwiki', callModel: fakeModel(calls), fetchImpl: fakeFetch(calls),
+        now: new Date('2026-11-23T00:00:00Z'), confirmed: new Set([cardIdFor(listed)]),
+        existing: { decisions: { [cardIdFor(other)]: cachedOther } },
+    });
+    assert.deepEqual(out.cards.map(c => c.id), [cardIdFor(listed)]);
+    assert.deepEqual(out.dropped, { not_confirmed: 1 });
+    assert.equal(calls.model, 1, 'the unlisted finding never reaches the model');
+    assert.deepEqual(out.decisions[cardIdFor(other)], cachedOther, 'its cached decision is kept');
+});
+
+test('--confirmed: a listed card must still pass every other check', async () => {
+    const calls = { pages: 0, topics: 0, views: 0, model: 0 };
+    const gone = FINDINGS[5];
+    const out = await buildCards({
+        findings: [gone], wiki: 'enwiki', callModel: fakeModel(calls), fetchImpl: fakeFetch(calls),
+        now: new Date('2026-11-23T00:00:00Z'), confirmed: new Set([cardIdFor(gone)]),
+    });
+    assert.equal(out.cards.length, 0);
+    assert.deepEqual(out.dropped, { page_missing: 1 });
+});
+
+test('parseConfirmed refuses a list it cannot trust', () => {
+    const parse = data => parseConfirmed(JSON.stringify(data), { wiki: 'enwiki' });
+    assert.deepEqual([...parse({ wiki: 'enwiki', ids: ['0123456789ab'] })], ['0123456789ab']);
+    assert.throws(() => parse({ wiki: 'ruwiki', ids: ['0123456789ab'] }), /is for ruwiki, not enwiki/);
+    assert.throws(() => parse({ wiki: 'enwiki', ids: [] }), /no ids/);
+    assert.throws(() => parse({ wiki: 'enwiki' }), /no ids/);
+    assert.throws(() => parse({ wiki: 'enwiki', ids: ['0123456789ab', 'nope'] }), /malformed card id: "nope"/);
+    assert.throws(() => parseConfirmed('', { wiki: 'enwiki' }));
+});
+
+test('parseArgs: --confirmed is off by default and needs a path', () => {
+    assert.equal(parseArgs(['--findings-csv', 'a.csv']).confirmed, null);
+    assert.equal(parseArgs(['--findings-csv', 'a.csv', '--confirmed', 'list.json']).confirmed, 'list.json');
+    assert.throws(() => parseArgs(['--findings-csv', 'a.csv', '--confirmed']), /--confirmed needs a value/);
 });

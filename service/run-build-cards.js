@@ -24,6 +24,7 @@ import { isAuthOrBillingError } from './verifier.js';
 import { withRetry } from '../core/retry.js';
 import { streamCsvRows } from './csv-stream.js';
 import { buildCandidateQuery, normalizeFinding, candidateRejection, cardIdFor, findingHashes } from './cards/selection.js';
+import { parseConfirmed } from './cards/confirmed.js';
 import { checkConflict, CONFLICT_PROMPT_VERSION } from './cards/conflict.js';
 import { locateInWikitext } from './cards/find-text.js';
 import {
@@ -72,6 +73,7 @@ export async function buildCards({
     retry = {},
     pageBatchSize = PAGE_BATCH_SIZE,
     knowledgeCheck = false,
+    confirmed = null,
 }) {
     const dropped = {};
     const decisions = {};
@@ -97,6 +99,15 @@ export async function buildCards({
         if (prior && (prior.f.revisionId ?? 0) >= (f.revisionId ?? 0)) { tally(dropped, 'duplicate'); continue; }
         if (prior) tally(dropped, 'duplicate');
         candidates.set(id, { id, f });
+    }
+    // --confirmed: before any article is read or model called, so a card that
+    // won't be dealt costs nothing. Its cached decision is kept (snapshot()).
+    if (confirmed) {
+        for (const id of [...candidates.keys()]) {
+            if (confirmed.has(id)) continue;
+            candidates.delete(id);
+            tally(dropped, 'not_confirmed');
+        }
     }
     const byTitle = new Map();
     for (const c of candidates.values()) {
@@ -350,7 +361,7 @@ export async function buildCards({
 }
 
 export function parseArgs(argv) {
-    const opts = { findingsCsv: [], fromToolsDb: false, wiki: 'enwiki', provider: 'liftwing', model: null, out: 'cards.json', existing: null, limit: null, knowledgeCheck: false };
+    const opts = { findingsCsv: [], fromToolsDb: false, wiki: 'enwiki', provider: 'liftwing', model: null, out: 'cards.json', existing: null, limit: null, knowledgeCheck: false, confirmed: null };
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         const next = () => {
@@ -367,6 +378,7 @@ export function parseArgs(argv) {
         else if (arg === '--existing') opts.existing = next();
         else if (arg === '--limit') opts.limit = Number(next());
         else if (arg === '--knowledge-check') opts.knowledgeCheck = true;
+        else if (arg === '--confirmed') opts.confirmed = next();
         else if (arg === '--help' || arg === '-h') opts.help = true;
         else throw new Error(`Unknown argument: ${arg}`);
     }
@@ -407,6 +419,8 @@ const HELP = `Builds Fact Hunt cards from stored findings.
   --out <path>           Cards file to write (default cards.json)
   --existing <path>      Previous cards file to reuse decisions from (default: --out, if it exists)
   --limit <n>            Read at most n findings from ToolsDB
+  --confirmed <path>     Deal only the cards on this list (service/cards/confirmed.js),
+                         e.g. service/cards/confirmed-enwiki.json
   --knowledge-check      Deal only cards whose claim the model, without the
                          source, doubts (core/knowledge-check.js). Uses the
                          finding's stored result when current, else checks the
@@ -428,6 +442,12 @@ async function main() {
             apiKey, model, systemPrompt, userContent, temperature: 0,
             ...(kind === 'knowledge' && groupMaxTokens(opts.provider) ? { maxTokens: groupMaxTokens(opts.provider) } : {}),
         });
+
+    // Read before anything else runs: a missing or bad list stops the build
+    // and leaves the current cards file in place.
+    const confirmed = opts.confirmed
+        ? parseConfirmed(await readFile(opts.confirmed, 'utf8'), { wiki: opts.wiki })
+        : null;
 
     const existingPath = opts.existing || (existsSync(opts.out) ? opts.out : null);
     const existing = existingPath ? JSON.parse(await readFile(existingPath, 'utf8')) : null;
@@ -456,6 +476,7 @@ async function main() {
     const result = await buildCards({
         findings, wiki: opts.wiki, callModel, provider: opts.provider, model, existing: reuse,
         knowledgeCheck: opts.knowledgeCheck,
+        confirmed,
         log: message => console.error(message),
         onCheckpoint: data => writeAtomically(checkpointPath, data),
     });
