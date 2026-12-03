@@ -11,6 +11,7 @@ const STRINGS = {
     about: 'About',
     fixedSoFar: '{n} fixed so far',
     latest: 'latest {when}',
+    kinApp: 'Not affiliated with {link}, but try it too: it finds Wikipedia sentences that need a source.',
     whereDisagree: 'Where do they disagree?',
     tapInstruction: 'Tap the words in Wikipedia’s sentence that the source contradicts.',
     wikipediaSays: 'Wikipedia says',
@@ -328,7 +329,8 @@ async function home() {
     const footer = h('footer', { class: 'footer' },
         h('span', { class: 'quiet' }, [t('fixedSoFar', { n: fmt(data.fixed) }), data.latest ? ` · ${t('latest', { when: ago(data.latest.at) })}` : ''].join('')),
         data.latest && h('a', { href: `/f/${data.latest.id}`, onclick: e => { e.preventDefault(); fixPage(data.latest.id); } },
-            `${data.latest.pageTitle}: `, h('span', { class: 'flag' }, data.latest.from)));
+            `${data.latest.pageTitle}: `, h('span', { class: 'flag' }, data.latest.from)),
+        kinApp());
     show(
         h('header', { class: 'bar' }, h('span', { class: 'wordmark' }, 'fact hunt'), h('a', { class: 'link-quiet', href: '/about', onclick: e => { e.preventDefault(); about(); } }, t('about'))),
         h('h1', { class: 'hero' }, t('tagline')),
@@ -337,6 +339,14 @@ async function home() {
         h('div', { class: 'spacer' }),
         footer,
     );
+}
+
+// A pointer to Citation Hunt, whose name ours follows: says we're not part
+// of it, and sends people there.
+function kinApp() {
+    const [before, after] = t('kinApp').split('{link}');
+    return h('span', { class: 'quiet' }, before,
+        h('a', { href: 'https://citationhunt.toolforge.org', target: '_blank', rel: 'noopener' }, 'Citation Hunt'), after);
 }
 
 function about() {
