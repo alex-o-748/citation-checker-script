@@ -62,7 +62,7 @@ The list doesn't grow on its own: a new finding isn't dealt until it has been re
 | `POST /api/hold` | `{card, action: fix|ask}`: holds the card for 20 minutes |
 | `POST /api/check` | Has the sentence changed? If so, the card is fixed |
 | `POST /api/asked`, `POST /api/shared` | Record a talk-page note, a share |
-| `POST /api/opened` | `{card, target: article\|source}`: a reader followed the link to the article or the source. Recorded with whether they had answered the card yet |
+| `POST /api/opened` | `{card, target: article\|source\|editor}`: a reader followed the link to the article or the source, or clicked "Open Wikipedia’s editor" on the fix screen. Recorded with whether they had answered the card yet |
 | `/c/:id`, `/f/:id`, `/t/:topic` | Puzzle, fix and topic pages, with Open Graph tags |
 | `/og/c/:id.png`, `/og/f/:id.png` | Link preview images |
 
@@ -109,7 +109,7 @@ toolforge webservice node20 start
 
 ## What people did
 
-`tally.js` counts the event log: sessions that answered, caught, started and finished a fix, asked the editors, shared, and followed the link to the article or the source (split by before and after answering), plus the cards whose links were followed most. Read-only.
+`tally.js` counts the event log: sessions that answered, caught, started a fix, opened Wikipedia’s editor, finished a fix, asked the editors, shared, and followed the link to the article or the source (split by before and after answering), plus the cards whose links were followed most. Read-only.
 
 ```bash
 become fact-hunt

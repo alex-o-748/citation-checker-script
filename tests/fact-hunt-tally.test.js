@@ -15,6 +15,8 @@ const LOG = [
     { at: at(1), t: 'answer', card: C1, session: A, kind: 'caught' },
     { at: at(2), t: 'opened', card: C1, session: A, target: 'article', answered: true },
     { at: at(3), t: 'hold', card: C1, session: A, action: 'fix' },
+    { at: at(3), t: 'opened', card: C1, session: A, target: 'editor', answered: true },
+    { at: at(4), t: 'opened', card: C1, session: A, target: 'editor', answered: true },
     { at: at(4), t: 'fixed', card: C1, session: A, revisionId: 9 },
     { at: at(5), t: 'shared', card: C1, session: A, kind: 'fix', platform: 'bluesky' },
     { at: at(6), t: 'answer', card: C2, session: B, kind: 'miss' },
@@ -25,14 +27,14 @@ const LOG = [
 ].map(e => JSON.stringify(e)).join('\n') + '\n{"torn';
 
 test('parseEvents skips blank and torn lines', () => {
-    assert.equal(parseEvents(LOG).length, 11);
+    assert.equal(parseEvents(LOG).length, 13);
     assert.deepEqual(parseEvents('\n\n'), []);
 });
 
 test('the funnel counts each session once, however often it acted', () => {
     const t = tally(parseEvents(LOG));
     assert.equal(t.sessions, 2);
-    assert.deepEqual(t.funnel, { answered: 2, caught: 1, startedFix: 1, fixed: 1, startedAsk: 0, asked: 0, shared: 1, openedArticle: 1, openedSource: 1 });
+    assert.deepEqual(t.funnel, { answered: 2, caught: 1, startedFix: 1, openedEditor: 1, fixed: 1, startedAsk: 0, asked: 0, shared: 1, openedArticle: 1, openedSource: 1 });
     assert.deepEqual(t.answers, { caught: 1, miss: 1, confirm_no: 1, skip: 1 });
     assert.deepEqual(t.cardsPerSession, { median: 1.5, max: 2 }, 'skips are not cards answered');
     assert.equal(t.fixed, 1);
@@ -44,6 +46,16 @@ test('links followed are split by before and after answering, and cards ranked b
     const t = tally(parseEvents(LOG));
     assert.deepEqual(t.opened, { article: { before: 1, after: 1 }, source: { before: 0, after: 1 } });
     assert.deepEqual(t.topOpenedCards.map(c => [c.card, c.openedArticle, c.openedSource]), [[C1, 2, 0], [C2, 0, 1]]);
+});
+
+test('editor clicks are counted as a step of the fix, not as a link followed', () => {
+    const t = tally(parseEvents(LOG));
+    assert.equal(t.openedEditor, 2);
+    assert.equal(t.funnel.openedEditor, 1, 'one session, however often it clicked');
+    assert.equal(t.topOpenedCards.find(c => c.card === C1).openedEditor, 2);
+    const text = formatTally(t);
+    assert.match(text, /opened the editor\s+1/);
+    assert.match(text, /into the editor\s+—\s+2/);
 });
 
 test('a window keeps only events inside it', () => {

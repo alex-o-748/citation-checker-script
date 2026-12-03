@@ -160,7 +160,7 @@ test('a puzzle link is a page with its own title and preview; the answer is not 
     if (png.status === 200) assert.equal(png.type, 'image/png');
 });
 
-test('following a link to the article or the source is recorded, with whether the card was answered yet', async t => {
+test('following a link to the article, the source or the editor is recorded, with whether the card was answered yet', async t => {
     const s = await start();
     t.after(s.close);
     const events = [];
@@ -170,12 +170,14 @@ test('following a link to the article or the source is recorded, with whether th
     assert.equal((await opened({ card: CARD.id, target: 'article' })).status, 200);
     await s.call('/api/answer', { method: 'POST', body: { card: CARD.id, kind: 'tap', token: tokenOf('1999') } });
     assert.equal((await opened({ card: CARD.id, target: 'source' })).status, 200);
-    assert.deepEqual(events.map(e => [e.target, e.answered, e.session]), [['article', false, 'session-one'], ['source', true, 'session-one']]);
-    assert.deepEqual(s.store.card(CARD.id).opened, { article: 1, source: 1 });
+    assert.equal((await opened({ card: CARD.id, target: 'editor' })).status, 200);
+    assert.deepEqual(events.map(e => [e.target, e.answered, e.session]), [['article', false, 'session-one'], ['source', true, 'session-one'], ['editor', true, 'session-one']]);
+    assert.deepEqual(s.store.card(CARD.id).opened, { article: 1, source: 1, editor: 1 });
     assert.equal(s.store.state.counts.openedArticle, 1);
     assert.equal(s.store.state.counts.openedSource, 1);
+    assert.equal(s.store.state.counts.openedEditor, 1);
     assert.equal((await opened({ card: CARD.id, target: 'talk' })).status, 400);
     assert.equal((await opened({ card: 'x', target: 'article' })).status, 400);
     assert.equal((await opened({ card: '000000000000', target: 'article' })).status, 404);
-    assert.equal(events.length, 2, 'refused requests record nothing');
+    assert.equal(events.length, 3, 'refused requests record nothing');
 });

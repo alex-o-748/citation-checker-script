@@ -58,6 +58,7 @@ export function tally(events, { since = null, until = null, top = 10 } = {}) {
     const holds = {};
     const shares = { byKind: {}, byPlatform: {} };
     const opened = { article: { before: 0, after: 0 }, source: { before: 0, after: 0 } };
+    let openedEditor = 0;
     const cards = new Map();
     let fixed = 0;
     let asked = 0;
@@ -67,7 +68,7 @@ export function tally(events, { since = null, until = null, top = 10 } = {}) {
 
     const card = id => {
         let c = cards.get(id);
-        if (!c) { c = { card: id, answers: 0, caught: 0, openedArticle: 0, openedSource: 0, fixed: 0 }; cards.set(id, c); }
+        if (!c) { c = { card: id, answers: 0, caught: 0, openedArticle: 0, openedSource: 0, openedEditor: 0, fixed: 0 }; cards.set(id, c); }
         return c;
     };
 
@@ -105,6 +106,12 @@ export function tally(events, { since = null, until = null, top = 10 } = {}) {
             opened[e.target][e.answered ? 'after' : 'before'] += 1;
             if (e.session) addTo(sessionsBy, e.target === 'article' ? 'openedArticle' : 'openedSource', e.session);
             if (c) c[e.target === 'article' ? 'openedArticle' : 'openedSource'] += 1;
+        } else if (e.t === 'opened' && e.target === 'editor') {
+            // Only offered on the fix screen, so always after answering: a
+            // step of the fix funnel, not a link followed for context.
+            openedEditor += 1;
+            if (e.session) addTo(sessionsBy, 'openedEditor', e.session);
+            if (c) c.openedEditor += 1;
         }
     }
 
@@ -124,6 +131,7 @@ export function tally(events, { since = null, until = null, top = 10 } = {}) {
             answered: count('answered'),
             caught: count('caught'),
             startedFix: count('startedFix'),
+            openedEditor: count('openedEditor'),
             fixed: count('fixed'),
             startedAsk: count('startedAsk'),
             asked: count('asked'),
@@ -139,6 +147,7 @@ export function tally(events, { since = null, until = null, top = 10 } = {}) {
         reverted,
         shares,
         opened,
+        openedEditor,
         topOpenedCards: byOpens,
     };
 }
@@ -158,6 +167,7 @@ export function formatTally(t, { titles = new Map() } = {}) {
     row('answered a card', f.answered, null);
     row('caught one', f.caught);
     row('started a fix', f.startedFix);
+    row('opened the editor', f.openedEditor);
     row('had a fix confirmed', f.fixed);
     row('started asking editors', f.startedAsk);
     row('said they posted a note', f.asked);
@@ -174,6 +184,7 @@ export function formatTally(t, { titles = new Map() } = {}) {
     lines.push('Links followed           before answering  after');
     lines.push(`  to the article         ${String(t.opened.article.before).padStart(16)}  ${String(t.opened.article.after).padStart(5)}`);
     lines.push(`  to the source          ${String(t.opened.source.before).padStart(16)}  ${String(t.opened.source.after).padStart(5)}`);
+    lines.push(`  into the editor        ${'—'.padStart(16)}  ${String(t.openedEditor).padStart(5)}`);
     lines.push('');
 
     lines.push(`Outcomes: ${t.fixed} fixed, ${t.reverted} reverted, ${t.asked} talk notes`);
