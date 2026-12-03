@@ -527,7 +527,7 @@ function fixScreen() {
             h('a', { href: `https://${new URL(card.articleUrl).host}/wiki/Special:CreateAccount?returnto=${encodeURIComponent(card.pageTitle)}`, target: '_blank', rel: 'noopener noreferrer' }, t('createOne'))),
         h('div', { class: 'spacer' }),
         h('div', { class: 'actions' },
-            h('a', { class: 'button', href: fix.editUrl, target: '_blank', rel: 'noopener noreferrer', onclick: () => setTimeout(waitScreen, 300) }, t('openEditor'), icon(ICONS.out)),
+            h('a', { class: 'button', href: fix.editUrl, target: '_blank', rel: 'noopener noreferrer', onclick: () => { recordOpen(card.id, 'editor'); setTimeout(waitScreen, 300); } }, t('openEditor'), icon(ICONS.out)),
             h('p', { class: 'quiet', style: 'margin: 0; text-align: center; line-height: 1.45' }, t('comeBack'))),
     );
 }
