@@ -2,6 +2,7 @@
 #
 # Load one job (leaves every other job of the tool alone):
 #   toolforge jobs load ~/citation-checker-script/service/jobs.yaml --job ruwiki-sweep
+#   toolforge jobs load ~/citation-checker-script/service/jobs.yaml --job enwiki-sweep
 # Run it once now, outside the schedule:
 #   toolforge jobs run ruwiki-sweep-now --image node18 --mem 2Gi --wait \
 #       --command "node citation-checker-script/service/run-periodic.js --wiki ruwiki --max 100"
@@ -38,6 +39,21 @@
     --no-recheck
   image: node18
   schedule: "0 3 * * 1"   # Mondays 03:00 UTC
+  emails: onfailure
+  mem: 2Gi
+  filelog: true
+
+- name: enwiki-sweep
+  # Same experiment as ruwiki-sweep: 3 articles a week and no recheck, for
+  # the reasons given there. A day apart from it, so the two never share the
+  # Wiki Replicas and Lift Wing; a run takes about 2 hours for 3 articles.
+  # The pick leaves out every enwiki article already in ToolsDB (all earlier
+  # enwiki batches were imported on 2026-12-05).
+  command: >-
+    node citation-checker-script/service/run-periodic.js --wiki enwiki --max 3
+    --no-recheck
+  image: node18
+  schedule: "0 3 * * 2"   # Tuesdays 03:00 UTC
   emails: onfailure
   mem: 2Gi
   filelog: true
