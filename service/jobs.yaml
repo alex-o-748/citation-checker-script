@@ -48,7 +48,7 @@
   # the reasons given there. A day apart from it, so the two never share the
   # Wiki Replicas and Lift Wing; a run takes about 2 hours for 3 articles.
   # The pick leaves out every enwiki article already in ToolsDB (all earlier
-  # enwiki batches were imported on 2026-12-04).
+  # enwiki batches were imported on 2026-12-05).
   command: >-
     node citation-checker-script/service/run-periodic.js --wiki enwiki --max 3
     --no-recheck
