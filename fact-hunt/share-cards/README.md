@@ -6,8 +6,8 @@ Cards for sharing fixes that have already been made on Wikipedia, drawn in Fact 
 disagrees with its source, and an **answer**. Every puzzle says the sentence is already fixed, so nobody goes off to "fix"
 a correct one.
 
-All eighteen are fixes Alaexis made on English Wikipedia. The first eight were made on 4 Dec 2026, each a different kind
-of error; ten more were added on 6 Dec.
+All eighteen are fixes Alaexis made on English Wikipedia. The first eight cards, each a different kind
+of error, were drawn on 4 Dec 2026; ten more on 6 Dec.
 
 ![All eighteen cards, each puzzle beside its answer](00-contact-sheet.png)
 
