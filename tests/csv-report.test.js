@@ -12,7 +12,12 @@ import {
     cleanCsvText,
     cleanCsvPath,
     parseCsv,
+    writeCleanCsv,
 } from '../service/csv-report.js';
+import { createReadStream } from 'node:fs';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const baseFinding = () => ({
     wiki: 'enwiki',
@@ -49,7 +54,9 @@ test('rowsToCsv emits the header row', () => {
         'page_title,page_id,revision_id,permalink,citation_number,ref_name,is_collective,group_id,claim_text,' +
         'source_url,verdict,support_score,reason_type,rationale,source_quote,quote_status,fetch_status,' +
         'fetch_error,source_truncated,provider,model,prompt_version,tokens_in,tokens_out,published,' +
-        'is_blp,section_title,severity_tier,severity_subclaims,severity_error,severity_prompt_version,check_id'
+        'is_blp,section_title,severity_tier,severity_subclaims,severity_error,severity_prompt_version,'
+        + 'check_kind,in_lead,lead_demoted,body_section,redirected_from,uncited_confidence,'
+        + 'knowledge_check,knowledge_confidence,knowledge_comment,knowledge_prompt_version,check_id'
     );
 });
 
@@ -383,4 +390,101 @@ test('cleaner handles quoted newlines and derives a non-destructive output path'
     assert.equal(parseCsv(cleanCsvText(csv))[1][8], 'line one\nline two, "quoted"');
     assert.equal(cleanCsvPath('reports/run.csv'), 'reports/run-clean.csv');
     assert.equal(cleanCsvPath('findings'), 'findings-clean.csv');
+});
+
+// --- writeCleanCsv streams; its output must not differ from cleanCsvText ---
+
+// Every rule, across several pages (group ids repeat between pages and must
+// not collide), with prose that needs quoting and spans lines.
+function mixedSweepCsv() {
+    const findings = [];
+    const verdicts = [
+        ['SUPPORTED', undefined], ['NOT SUPPORTED', 'omission'], ['NOT SUPPORTED', 'contradiction'],
+        ['PARTIALLY SUPPORTED', undefined], ['SOURCE UNAVAILABLE', undefined], ['ERROR', 'source_too_large'],
+    ];
+    for (let page = 1; page <= 30; page++) {
+        for (let i = 0; i < 12; i++) {
+            const [verdict, reasonType] = verdicts[(page * 7 + i) % verdicts.length];
+            const group = i < 6 ? `g${i % 3}` : null;
+            findings.push({
+                ...baseFinding(), pageId: page, pageTitle: `Статья «${page}», часть`,
+                citationNumber: String(i), groupId: group, verdict, reasonType,
+                sourceTruncated: (page + i) % 5 === 0,
+                claimText: `Утверждение ${i} со "кавычками",\nзапятой и переносом строки`,
+                rationale: `Источник ${verdict}.\r\nВторая строка.`,
+            });
+            if (group && i % 3 === 2) {
+                findings.push({ ...baseFinding(), pageId: page, pageTitle: `Статья «${page}», часть`,
+                    citationNumber: `${i - 2}, ${i - 1}, ${i}`, groupId: group, isCollective: true,
+                    verdict: page % 2 ? 'NOT SUPPORTED' : 'SUPPORTED', reasonType: page % 2 ? 'omission' : undefined,
+                    sourceTruncated: page % 4 === 0 });
+            }
+        }
+    }
+    return rowsToCsv(findings);
+}
+
+test('writeCleanCsv streams to exactly what cleanCsvText produces, including records split across chunks', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'clean-csv-'));
+    const input = join(dir, 'sweep.csv');
+    const csv = mixedSweepCsv();
+    await writeFile(input, csv);
+    const expected = cleanCsvText(csv);
+    assert.ok(parseCsv(expected).length < parseCsv(csv).length, 'the fixture exercises dropping');
+
+    // Tiny reads, so quoted multi-line records straddle chunk boundaries.
+    for (const highWaterMark of [7, 64, 65536]) {
+        const out = join(dir, `clean-${highWaterMark}.csv`);
+        await writeCleanCsv(input, out, {
+            createReadStream: (path, opts) => createReadStream(path, { ...opts, highWaterMark }),
+        });
+        assert.equal(await readFile(out, 'utf8'), expected, `highWaterMark ${highWaterMark}`);
+    }
+});
+
+test('writeCleanCsv rejects an empty file and a CSV missing a rule column', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'clean-csv-'));
+    const empty = join(dir, 'empty.csv');
+    await writeFile(empty, '');
+    await assert.rejects(writeCleanCsv(empty, join(dir, 'o1.csv')), /empty/);
+    const bad = join(dir, 'bad.csv');
+    await writeFile(bad, 'page_title,verdict\nA,SUPPORTED\n');
+    await assert.rejects(writeCleanCsv(bad, join(dir, 'o2.csv')), /missing required column/);
+});
+
+test('a demoted lead citation is left out of the clean CSV; lead rows follow the truncation rule', () => {
+    const csv = rowsToCsv([
+        { ...baseFinding(), citationNumber: '1', inLead: true, leadDemoted: true, verdict: 'PARTIALLY SUPPORTED' },
+        { ...baseFinding(), citationNumber: '2', inLead: true, verdict: 'NOT SUPPORTED', reasonType: 'contradiction' },
+        { ...baseFinding(), checkKind: 'lead_body', citationNumber: null, claimText: 'Covered.', verdict: 'SUPPORTED' },
+        { ...baseFinding(), checkKind: 'lead_body', citationNumber: null, claimText: 'Not in body.', verdict: 'NOT SUPPORTED', reasonType: 'omission' },
+        { ...baseFinding(), checkKind: 'lead_body', citationNumber: null, claimText: 'Cut body.', verdict: 'NOT SUPPORTED', reasonType: 'omission', sourceTruncated: true },
+    ]);
+    const records = parseCsv(cleanCsvText(csv));
+    const at = name => records[0].indexOf(name);
+    assert.deepEqual(records.slice(1).map(row => [row[at('check_kind')], row[at('citation_number')] || row[at('claim_text')]]), [
+        ['citation', '2'],
+        ['lead_body', 'Covered.'],
+        ['lead_body', 'Not in body.'],
+    ]);
+});
+
+test('the lead columns: check_kind defaults to citation, flags are 0/1, body_section is carried', () => {
+    const records = parseCsv(rowsToCsv([
+        baseFinding(),
+        { ...baseFinding(), checkKind: 'lead_body', inLead: true, bodySection: 'Early life' },
+    ]));
+    const at = name => records[0].indexOf(name);
+    assert.deepEqual(records.slice(1).map(row => [row[at('check_kind')], row[at('in_lead')], row[at('lead_demoted')], row[at('body_section')]]), [
+        ['citation', '0', '0', ''],
+        ['lead_body', '1', '0', 'Early life'],
+    ]);
+});
+
+test('cleaning a CSV from before the lead columns still works', () => {
+    const csv = rowsToCsv([{ ...baseFinding(), citationNumber: '1' }]);
+    const [header, ...rest] = parseCsv(csv);
+    const keep = header.map((name, i) => (['check_kind', 'in_lead', 'lead_demoted', 'body_section'].includes(name) ? -1 : i)).filter(i => i >= 0);
+    const old = [header, ...rest].map(row => keep.map(i => row[i]).join(',')).join('\n') + '\n';
+    assert.equal(parseCsv(cleanCsvText(old)).length, 2);
 });

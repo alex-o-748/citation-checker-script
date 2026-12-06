@@ -70,16 +70,21 @@ import { runBatch, ARTICLE_OUTCOMES } from './claim-extractor.js';
 import { fetchArticleHtml, hostForWiki, langCodeForWiki } from '../core/wikipedia.js';
 import { fetchSourceContent, STUB_FETCH_ERROR } from '../core/worker.js';
 import { createHostGate, DEFAULT_FETCH_CONCURRENCY } from './host-pool.js';
-import { verifyCitation, verifyGroup, makeModelCaller, ProviderAuthError } from './verifier.js';
-import { assembleFinding, assembleGroupFinding } from './finding-builder.js';
+import { verifyCitation, verifyGroup, verifyLead, verifyUncited, verifyKnowledge, makeModelCaller, ProviderAuthError } from './verifier.js';
+import { isLeadDemotedVerdict } from '../core/lead.js';
+import { isJudgedUnavailable } from '../core/groups.js';
+import { leadChunkSize, LEAD_OUTCOMES } from '../core/lead-check.js';
+import { uncitedChunkSize, UNCITED_MAX_FINDINGS } from '../core/uncited-check.js';
+import { KNOWLEDGE_OUTCOMES } from '../core/knowledge-check.js';
+import { assembleFinding, assembleGroupFinding, assembleLeadFinding, assembleUncitedFinding, withKnowledge } from './finding-builder.js';
 import { assessSeverity, needsSeverity, assembleGroupText, groupHasUnreadSource } from './severity-assessor.js';
 import { upsertFinding } from './findings-store.js';
-import { openToolsDbConnection } from './toolsdb.js';
+import { openToolsDbConnection, openReconnectingQuery } from './toolsdb.js';
 import { resolveTitleInfo } from './wikipedia-pageids.js';
 import { csvHeaderLine, appendFinding, csvPageTitles, cleanCsvPath, writeCleanCsv } from './csv-report.js';
 import { PROMPT_VERSION } from '../core/prompts.js';
 import { PROVIDER_MODELS, PROVIDER_ENV_VARS } from './provider-config.js';
-import { isRetryableError } from '../core/retry.js';
+import { isRetryableError, isOutputBudgetError } from '../core/retry.js';
 import { runChecksOnFile, summaryLines } from './run-checks.js';
 
 // reason_type on an ERROR row whose model call kept failing transiently.
@@ -93,7 +98,7 @@ export const RETRIES_EXHAUSTED = 'retries_exhausted';
 // Real incident, 2026-10-04: one such call halted a ruwiki sweep with gpt-oss
 // after 2 articles.
 export const OUTPUT_BUDGET_EXHAUSTED = 'output_budget_exhausted';
-export const isOutputBudgetError = error => /ran out of output budget/.test(error?.message ?? '');
+export { isOutputBudgetError };
 
 // reason_type on an ERROR row whose model finished normally (finish_reason
 // "stop") but returned no text. Same standing as the budget case: the service
@@ -137,6 +142,10 @@ export function parseCliArgs(argv) {
             'no-store':          { type: 'boolean', default: false },
             resume:              { type: 'boolean', default: false },
             severity:            { type: 'boolean', default: false },
+            'lead-check':        { type: 'boolean', default: false },
+            'uncited-check':     { type: 'boolean', default: false },
+            'uncited-max-findings': { type: 'string', default: String(UNCITED_MAX_FINDINGS) },
+            'knowledge-check':   { type: 'boolean', default: false },
             'skip-checks':       { type: 'boolean', default: false },
             out:                 { type: 'string', default: 'findings.csv' },
             help:                { type: 'boolean', short: 'h', default: false },
@@ -166,6 +175,10 @@ export function parseCliArgs(argv) {
         store: !values['no-store'],
         resume: values.resume,
         severity: values.severity,
+        leadCheck: values['lead-check'],
+        uncitedCheck: values['uncited-check'],
+        uncitedMaxFindings: Number(values['uncited-max-findings']),
+        knowledgeCheck: values['knowledge-check'],
         skipChecks: values['skip-checks'],
         out: values.out,
     };
@@ -263,6 +276,40 @@ Options:
                          severity_subclaims (see core/severity.js). Off by
                          default because it adds model calls in proportion to
                          the flag rate.
+  --lead-check          Check every lead sentence against the article's body
+                         (core/lead-check.js): one lead_body row per sentence,
+                         reporting what the lead says that the body doesn't
+                         cover or contradicts. In those articles, a lead
+                         citation's PARTIALLY SUPPORTED or omission verdict is
+                         marked lead_demoted (left out of the clean CSV and
+                         the severity pass): in the lead, "the source doesn't
+                         mention it" is the lead check's question. A few model
+                         calls per article, each carrying the body. Off by
+                         default; an article with no headings gets neither.
+  --uncited-check       Check the body sentences no citation covers against
+                         the model's own knowledge (core/uncited-check.js):
+                         one uncited row (NOT SUPPORTED, reason_type
+                         doubtful) per sentence the model has a specific
+                         reason to think is wrong, best first, at most
+                         --uncited-max-findings per article. Sentences it
+                         doesn't report get no row. The lead is left out
+                         (the lead check reads it); an article with no
+                         headings is read whole. Off by default.
+  --uncited-max-findings <n>
+                        Findings kept per article by --uncited-check
+                         (default: ${UNCITED_MAX_FINDINGS}). Raise it to measure the
+                         ranking: the kept rows are the top n.
+  --knowledge-check     Check each article's flagged citation findings (NOT
+                         SUPPORTED / PARTIALLY SUPPORTED, not lead_demoted)
+                         against the model's own knowledge, with the
+                         uncited-text check's prompt (core/knowledge-check.js):
+                         does the model, without the source, have a specific
+                         reason to think the claim is wrong? Fills
+                         knowledge_check (doubted / not_doubted / error),
+                         knowledge_confidence and knowledge_comment. A few
+                         calls per article with a flagged finding; the
+                         article's flagged rows are written once it is done.
+                         "not_doubted" is never "true". Off by default.
   --out <path>          CSV output path (default: findings.csv)
                         A cleaned copy is also written beside it as
                         <name>-clean.csv.
@@ -326,6 +373,13 @@ function makeLiveFetchSource() {
 
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// A promise with its resolve exposed, for one task to wait on another.
+function settleable() {
+    let resolve;
+    const promise = new Promise(r => { resolve = r; });
+    return { promise, resolve };
 }
 
 // Splits one article's citations into solo citations and adjacent groups
@@ -424,6 +478,11 @@ export async function runSweep(opts, {
         stderr.write(`sweep: --max-consecutive-failures must be a positive integer (got: ${opts.maxConsecutiveFailures})\n`);
         return 2;
     }
+    const uncitedMaxFindings = opts.uncitedMaxFindings ?? UNCITED_MAX_FINDINGS;
+    if (!Number.isInteger(uncitedMaxFindings) || uncitedMaxFindings < 1) {
+        stderr.write(`sweep: --uncited-max-findings must be a positive integer (got: ${opts.uncitedMaxFindings})\n`);
+        return 2;
+    }
 
     // Defaulted here rather than in the destructuring above so a real run
     // (no fetchArticle injected) resolves the REST host from --wiki instead
@@ -499,10 +558,38 @@ export async function runSweep(opts, {
                 `Rows will carry no page_id, revision_id or permalink, and each article is read at its latest revision.\n`
             );
         }
-        candidates = chosen.map(title => {
+        // A title that has become a #REDIRECT (the article was renamed since
+        // the list was written — the normal case for a rerun of an earlier
+        // batch by its stored titles) is checked under the target's title:
+        // that is what the REST fetch must ask for, and what the CSV's
+        // page_title should say. The listed title goes in redirected_from,
+        // which is how the coverage check knows it was covered.
+        candidates = [];
+        const byTitle = new Map();
+        for (const title of chosen) {
             const info = resolved.get(title);
-            return { pageId: info?.pageId ?? null, title, revisionId: info?.revisionId ?? null };
-        });
+            const redirectedFrom = info?.redirectedFrom ? title : null;
+            const candidate = {
+                pageId: info?.pageId ?? null,
+                title: redirectedFrom ? info.title : title,
+                revisionId: info?.revisionId ?? null,
+                redirectedFrom,
+            };
+            if (redirectedFrom) stderr.write(`sweep: ${title} redirects to ${candidate.title}\n`);
+            // Two listed titles landing on one article (a title and its old
+            // name, or two old names) would check it twice and write every
+            // row twice, which the structure check fails as duplicates.
+            const earlier = byTitle.get(candidate.title);
+            if (earlier) {
+                stderr.write(
+                    `sweep: ${title} is the same article as ${earlier.redirectedFrom ?? earlier.title} ` +
+                    `(${candidate.title}) — checking it once\n`
+                );
+                continue;
+            }
+            byTitle.set(candidate.title, candidate);
+            candidates.push(candidate);
+        }
         const unresolved = candidates.filter(c => !c.pageId).map(c => c.title);
         if (unresolved.length) {
             stderr.write(
@@ -555,6 +642,12 @@ export async function runSweep(opts, {
     // Every title the run was asked for, including ones --resume skips: the
     // post-run coverage check asks which of these produced no rows at all.
     const plannedTitles = candidates.map(candidate => candidate.title);
+    // processArticle() hands back only pageId/title/revisionId, so the
+    // listed title a redirected candidate came from is looked up by the
+    // article's (target) title when its findings are assembled.
+    const redirectedFromByTitle = new Map(
+        candidates.filter(c => c.redirectedFrom).map(c => [c.title, c.redirectedFrom])
+    );
 
     // Runs the post-run checks over the finished CSV. Never throws and never
     // touches the CSV: a checker problem costs the report, not the findings.
@@ -609,8 +702,13 @@ export async function runSweep(opts, {
     let toolsDbQuery = null;
     if (opts.store) {
         try {
-            toolsDbConnection = await connectToolsDb(readFile ? { readFile } : {});
-            toolsDbQuery = makeQueryFn(toolsDbConnection);
+            // Reopened when it drops: one connection held for a day-long
+            // sweep stored 183 findings of the November 2026 ruwiki rerun
+            // and failed the next 8,679 (service/toolsdb.js).
+            toolsDbConnection = await openReconnectingQuery(() => connectToolsDb(readFile ? { readFile } : {}), {
+                onReconnect: (error, n) => stderr.write(`sweep: ToolsDB connection lost (${error.message}); reconnected (${n})\n`),
+            });
+            toolsDbQuery = toolsDbConnection.query;
         } catch (error) {
             stderr.write(`sweep: could not connect to ToolsDB: ${error.message} (pass --no-store to write the CSV only)\n`);
             return 1;
@@ -630,7 +728,11 @@ export async function runSweep(opts, {
         provider: opts.provider, apiKey, model: opts.model, workerBase: opts.workerBase,
     });
 
-    const findings = [];
+    // A count, not the findings themselves: each carries claim, rationale,
+    // quote and severity text, and holding a whole sweep's worth (113,680 on
+    // the November 2026 ruwiki rerun) only to print its length is memory the
+    // run can't spare. Every finding is already in the CSV and ToolsDB.
+    let findingsWritten = 0;
     const storeStats = { written: 0, failed: 0 };
     // citationsSeen -> withUrl -> fetched -> verified -> flagged -> published
     // is deliberately citation-denominated and monotonic (each stage's count
@@ -645,6 +747,15 @@ export async function runSweep(opts, {
         citationsSeen: 0, citationsWithUrl: 0, citationsFetched: 0,
         verified: 0, flagged: 0, published: 0,
         groupsChecked: 0, groupsSkipped: 0, groupsFlagged: 0,
+        leadArticles: 0, leadSentences: 0, leadNotCovered: 0, leadContradicted: 0, leadUnchecked: 0,
+        leadDemoted: 0,
+        uncitedArticles: 0, uncitedSentences: 0, uncitedFound: 0, uncitedDropped: 0, uncitedUnchecked: 0,
+        uncitedCapped: 0,
+        // A call that finds nothing writes no row, so its tokens are counted
+        // here or nowhere.
+        uncitedCalls: 0, uncitedTokensIn: 0, uncitedTokensOut: 0,
+        knowledgeArticles: 0, knowledgeClaims: 0, knowledgeDoubted: 0, knowledgeNotDoubted: 0,
+        knowledgeErrors: 0, knowledgeCalls: 0, knowledgeTokensIn: 0, knowledgeTokensOut: 0,
     };
     // Severity pass tallies, by tier ('T1'...'disagreement', or 'error').
     const severityCounts = {};
@@ -660,7 +771,7 @@ export async function runSweep(opts, {
     // Counted here anyway so the funnel prints a real 0 rather than omitting
     // the column, which is the whole point of measuring the funnel now.
     const record = async finding => {
-        findings.push(finding);
+        findingsWritten++;
         if (finding.published) funnel.published++;
         await appendFindingFn(opts.out, finding);
         if (!toolsDbQuery) return;
@@ -849,6 +960,7 @@ export async function runSweep(opts, {
 
             const wikiCandidate = {
                 wiki: opts.wiki, pageId: article.pageId, title: article.title, revisionId: article.revisionId,
+                redirectedFrom: redirectedFromByTitle.get(article.title) ?? null,
                 isBlp: isBlpByCategories(article.categories, opts.wiki),
             };
             const { solos, groups } = splitCitations(article.citations);
@@ -856,17 +968,54 @@ export async function runSweep(opts, {
             // a sibling source that couldn't be fetched leaves its "absent"
             // subclaims unproven, the same as for the group's combined one.
             const unreadGroups = new Set(groups.filter(groupHasUnreadSource).map(members => members[0].groupId));
+            // Demotion applies only where a lead check runs: without one, a
+            // demoted lead citation would be a real failure with nothing to
+            // report it instead.
+            const leadChecked = Boolean(opts.leadCheck && article.lead?.body?.text && article.lead.sentences.length);
 
+            // A group's combined check waits for its members' own checks: a
+            // source its own check found no text behind (an error page, a
+            // paywall preview) is unread for the group too
+            // (core/groups.js's isJudgedUnavailable()). Every member's solo
+            // task is yielded before its group's, so by the time a worker
+            // takes the group task, each member is already running or done:
+            // the wait can't deadlock, at any --concurrency.
+            const ownChecks = new Map(groups.flatMap(members => firstPerFootnote(members).map(m => [m, settleable()])));
+            // --knowledge-check: the article's flagged findings are held
+            // here instead of recorded, and checked together (and then
+            // recorded) by one 'knowledge' task once every citation and
+            // group task of the article has settled. Yielded after them, so
+            // by the time a worker takes it they are all taken: no deadlock.
+            const knowledge = opts.knowledgeCheck
+                ? { held: [], settles: [], opening: article.uncited?.opening ?? '' }
+                : null;
+            const settle = () => {
+                if (!knowledge) return null;
+                const s = settleable();
+                knowledge.settles.push(s.promise);
+                return s;
+            };
             for (const citation of [...solos, ...groups.flatMap(firstPerFootnote)]) {
                 funnel.citationsSeen++;
                 if (citation.url) funnel.citationsWithUrl++;
                 if (citation.source?.content) funnel.citationsFetched++;
+                // Fetch-level only: a member's own finding is ranked as soon
+                // as it is verified, before its siblings' verdicts are in.
                 const unreadSources = citation.groupSize > 1 && unreadGroups.has(citation.groupId);
-                yield { kind: 'solo', wikiCandidate, citation, unreadSources };
+                yield { kind: 'solo', wikiCandidate, citation, unreadSources, leadChecked, ownCheck: ownChecks.get(citation) ?? null, knowledge, settled: settle() };
             }
             for (const members of groups) {
-                yield { kind: 'group', wikiCandidate, members };
+                yield {
+                    kind: 'group', wikiCandidate, members, leadChecked,
+                    ownChecks: firstPerFootnote(members).map(m => ownChecks.get(m).promise),
+                    knowledge, settled: settle(),
+                };
             }
+            if (leadChecked) yield { kind: 'lead', wikiCandidate, lead: article.lead };
+            if (opts.uncitedCheck && article.uncited?.sentences?.length) {
+                yield { kind: 'uncited', wikiCandidate, uncited: article.uncited };
+            }
+            if (knowledge && knowledge.settles.length) yield { kind: 'knowledge', wikiCandidate, knowledge };
         }
     }
 
@@ -877,8 +1026,8 @@ export async function runSweep(opts, {
     // that outlasted its retries is recorded (severity_error
     // retries_exhausted) and counts toward --max-consecutive-failures; an
     // auth/billing or non-transient error halts the run after this finding.
-    async function rankFinding({ claimText, sourceInfo, sourceTruncated, unreadSources = false, verification, wikiCandidate, context }) {
-        if (!opts.severity || !needsSeverity(verification)) return null;
+    async function rankFinding({ claimText, sourceInfo, sourceTruncated, unreadSources = false, verification, wikiCandidate, context, leadDemoted = false }) {
+        if (!opts.severity || !needsSeverity(verification) || leadDemoted) return null;
         const { onAttemptFailed, finish } = trackRetries();
         let severity;
         try {
@@ -908,89 +1057,304 @@ export async function runSweep(opts, {
         return severity;
     }
 
+    // Whether a citation finding is demoted (core/lead.js): in lead prose, in
+    // an article that gets a lead check, and partial or an omission.
+    function demotes(task, citation, verification) {
+        const demoted = Boolean(task.leadChecked && citation?.inLead
+            && isLeadDemotedVerdict(verification.verdict, verification.reasonType));
+        if (demoted) funnel.leadDemoted++;
+        return demoted;
+    }
+
+    // The lead check for one article: every lead sentence against its body,
+    // one row per sentence. A failed call is recorded on its sentences under
+    // the same policy as a citation's (retries_exhausted and the
+    // consecutive-failure breaker; per-call failures recorded and passed
+    // over); an auth/billing or non-transient error halts the run.
+    async function checkLead(task) {
+        const verifyStartedAt = Date.now();
+        const { onAttemptFailed, finish } = trackRetries();
+        let run;
+        try {
+            run = await verifyLead(task.lead, {
+                callModel,
+                articleTitle: task.wikiCandidate.title,
+                chunkSize: leadChunkSize(opts.provider),
+                retry: { ...retryOptions, onAttemptFailed },
+                articleLangCode,
+                // --delay-ms applies between a lead check's calls as between
+                // any other two model calls.
+                pause: () => sleep(opts.delayMs),
+                onChunkError: error => {
+                    if (!countTransientFailure(error)) return null;
+                    const perCall = isPerCallModelFailure(error);
+                    if (perCall) perCallFailures++; else transientFailures++;
+                    return perCall ? perCallReasonType(error) : RETRIES_EXHAUSTED;
+                },
+            });
+        } catch (error) {
+            if (!halted) { halted = true; haltError = error; }
+            return;
+        } finally {
+            recordVerifyDuration(verifyStartedAt);
+            finish();
+        }
+        funnel.leadArticles++;
+        if (run.results.some(r => r.verdict)) {
+            consecutiveFailures = 0;
+            await sleep(opts.delayMs);
+        }
+        for (const result of run.results) {
+            funnel.leadSentences++;
+            if (result.outcome === LEAD_OUTCOMES.NOT_COVERED) funnel.leadNotCovered++;
+            else if (result.outcome === LEAD_OUTCOMES.CONTRADICTED) funnel.leadContradicted++;
+            else if (!result.verdict) funnel.leadUnchecked++;
+            await record(assembleLeadFinding({
+                candidate: task.wikiCandidate, result,
+                provider: opts.provider, model: opts.model, promptVersion: run.promptVersion,
+            }));
+        }
+    }
+
+    // The uncited-text check for one article: its uncited body sentences
+    // against the model's knowledge, one row per finding kept (and one ERROR
+    // row per sentence a failed call left unchecked). Same failure policy as
+    // checkLead().
+    async function checkUncited(task) {
+        const verifyStartedAt = Date.now();
+        const { onAttemptFailed, finish } = trackRetries();
+        let run;
+        try {
+            run = await verifyUncited(task.uncited, {
+                callModel,
+                articleTitle: task.wikiCandidate.title,
+                chunkSize: uncitedChunkSize(opts.provider),
+                maxFindings: uncitedMaxFindings,
+                retry: { ...retryOptions, onAttemptFailed },
+                articleLangCode,
+                // --delay-ms applies between its calls, as for the lead check.
+                pause: () => sleep(opts.delayMs),
+                onChunkError: error => {
+                    if (!countTransientFailure(error)) return null;
+                    const perCall = isPerCallModelFailure(error);
+                    if (perCall) perCallFailures++; else transientFailures++;
+                    return perCall ? perCallReasonType(error) : RETRIES_EXHAUSTED;
+                },
+            });
+        } catch (error) {
+            if (!halted) { halted = true; haltError = error; }
+            return;
+        } finally {
+            recordVerifyDuration(verifyStartedAt);
+            finish();
+        }
+        funnel.uncitedArticles++;
+        funnel.uncitedSentences += run.checked;
+        funnel.uncitedFound += run.findings.length;
+        funnel.uncitedDropped += run.dropped;
+        funnel.uncitedUnchecked += run.unchecked.length;
+        if (task.uncited.capped) funnel.uncitedCapped++;
+        funnel.uncitedCalls += run.calls;
+        funnel.uncitedTokensIn += run.usage.input;
+        funnel.uncitedTokensOut += run.usage.output;
+        if (run.checked > 0) {
+            consecutiveFailures = 0;
+            await sleep(opts.delayMs);
+        }
+        for (const result of [...run.findings, ...run.unchecked]) {
+            await record(assembleUncitedFinding({
+                candidate: task.wikiCandidate, result,
+                provider: opts.provider, model: opts.model, promptVersion: run.promptVersion,
+            }));
+        }
+    }
+
+    // A finding --knowledge-check will look at is held for its article's
+    // 'knowledge' task, which records it; anything else is recorded now.
+    async function recordOrHold(task, finding, citation) {
+        if (task.knowledge && !finding.leadDemoted && isFlagged(finding.verdict)) {
+            task.knowledge.held.push({
+                finding,
+                claim: {
+                    key: task.knowledge.held.length,
+                    claimText: citation.claimText,
+                    sectionTitle: citation.sectionTitle ?? null,
+                    paragraphText: citation.paragraphText ?? null,
+                },
+            });
+            return;
+        }
+        await record(finding);
+    }
+
+    // The knowledge check for one article's held flagged findings, then their
+    // rows. Waits for every citation and group task of the article first. A
+    // halted run, or a check that failed as a whole, still records every
+    // held finding (without a result): the verdicts are already paid for.
+    // Same failure policy as checkUncited().
+    async function checkKnowledge(task) {
+        await Promise.all(task.knowledge.settles);
+        const { held, opening } = task.knowledge;
+        if (held.length === 0) return;
+        let run = null;
+        if (!halted) {
+            const verifyStartedAt = Date.now();
+            const { onAttemptFailed, finish } = trackRetries();
+            try {
+                run = await verifyKnowledge(held.map(h => h.claim), {
+                    callModel,
+                    articleTitle: task.wikiCandidate.title,
+                    opening,
+                    chunkSize: uncitedChunkSize(opts.provider),
+                    retry: { ...retryOptions, onAttemptFailed },
+                    articleLangCode,
+                    pause: () => sleep(opts.delayMs),
+                    onChunkError: error => {
+                        if (!countTransientFailure(error)) return null;
+                        const perCall = isPerCallModelFailure(error);
+                        if (perCall) perCallFailures++; else transientFailures++;
+                        return perCall ? perCallReasonType(error) : RETRIES_EXHAUSTED;
+                    },
+                });
+            } catch (error) {
+                if (!halted) { halted = true; haltError = error; }
+            } finally {
+                recordVerifyDuration(verifyStartedAt);
+                finish();
+            }
+        }
+        if (run) {
+            funnel.knowledgeArticles++;
+            funnel.knowledgeCalls += run.calls;
+            funnel.knowledgeTokensIn += run.usage.input;
+            funnel.knowledgeTokensOut += run.usage.output;
+            if ([...run.results.values()].some(r => r.outcome !== KNOWLEDGE_OUTCOMES.ERROR)) {
+                consecutiveFailures = 0;
+                await sleep(opts.delayMs);
+            }
+        }
+        for (const { finding, claim } of held) {
+            const result = run?.results.get(claim.key) ?? null;
+            if (result) {
+                funnel.knowledgeClaims++;
+                if (result.outcome === KNOWLEDGE_OUTCOMES.DOUBTED) funnel.knowledgeDoubted++;
+                else if (result.outcome === KNOWLEDGE_OUTCOMES.NOT_DOUBTED) funnel.knowledgeNotDoubted++;
+                else funnel.knowledgeErrors++;
+            }
+            await record(withKnowledge(finding, result, run?.promptVersion));
+        }
+    }
+
     async function worker(tasks) {
         for await (const task of tasks) {
-            if (halted) continue; // drain without dispatching new model calls
+            try {
+                if (task.kind === 'knowledge') {
+                    await checkKnowledge(task);
+                    continue;
+                }
+                if (halted) {
+                    // Drain without dispatching new model calls, but release any
+                    // group task already waiting on this one.
+                    task.ownCheck?.resolve();
+                    continue;
+                }
 
-            if (task.kind === 'solo') {
-                let verification;
-                const verifyStartedAt = Date.now();
-                const { onAttemptFailed, finish } = trackRetries();
-                try {
-                    verification = await verifyCitation(task.citation.claimText, task.citation.source, {
-                        callModel, retry: { ...retryOptions, onAttemptFailed }, articleLangCode,
+                if (task.kind === 'solo') {
+                    let verification;
+                    const verifyStartedAt = Date.now();
+                    const { onAttemptFailed, finish } = trackRetries();
+                    try {
+                        verification = await verifyCitation(task.citation.claimText, task.citation.source, {
+                            callModel, retry: { ...retryOptions, onAttemptFailed }, articleLangCode,
+                            citationText: task.citation.referenceText, sourceUrl: task.citation.url,
+                        });
+                    } catch (error) {
+                        verification = absorbFailure(error, { fetchStatus: task.citation.source?.status ?? null });
+                        if (!verification && !halted) { halted = true; haltError = error; }
+                    } finally {
+                        recordVerifyDuration(verifyStartedAt);
+                        finish();
+                        if (task.ownCheck) {
+                            task.citation.judgedUnavailable = isJudgedUnavailable(verification?.verdict);
+                            task.ownCheck.resolve();
+                        }
+                    }
+                    if (!verification) continue;
+                    if (verification.usage) {
+                        consecutiveFailures = 0;
+                        funnel.verified++;
+                        await sleep(opts.delayMs);
+                    }
+                    if (recordVerdict(verification.verdict)) funnel.flagged++;
+                    const leadDemoted = demotes(task, task.citation, verification);
+
+                    const content = task.citation.source?.content ?? null;
+                    const severity = await rankFinding({
+                        claimText: task.citation.claimText,
+                        sourceInfo: content,
+                        sourceTruncated: Boolean(content?.includes('\nTruncated: true')),
+                        unreadSources: task.unreadSources,
+                        verification, wikiCandidate: task.wikiCandidate, context: task.citation, leadDemoted,
                     });
-                } catch (error) {
-                    verification = absorbFailure(error, { fetchStatus: task.citation.source?.status ?? null });
-                    if (!verification && !halted) { halted = true; haltError = error; }
-                } finally {
-                    recordVerifyDuration(verifyStartedAt);
-                    finish();
-                }
-                if (!verification) continue;
-                if (verification.usage) {
-                    consecutiveFailures = 0;
-                    funnel.verified++;
-                    await sleep(opts.delayMs);
-                }
-                if (recordVerdict(verification.verdict)) funnel.flagged++;
 
-                const content = task.citation.source?.content ?? null;
-                const severity = await rankFinding({
-                    claimText: task.citation.claimText,
-                    sourceInfo: content,
-                    sourceTruncated: Boolean(content?.includes('\nTruncated: true')),
-                    unreadSources: task.unreadSources,
-                    verification, wikiCandidate: task.wikiCandidate, context: task.citation,
-                });
+                    await recordOrHold(task, assembleFinding({
+                        candidate: task.wikiCandidate, citation: task.citation, verification,
+                        provider: opts.provider, model: opts.model, promptVersion: PROMPT_VERSION,
+                        severity, leadDemoted,
+                    }), task.citation);
+                } else if (task.kind === 'group') {
+                    let verification;
+                    const verifyStartedAt = Date.now();
+                    const { onAttemptFailed, finish } = trackRetries();
+                    await Promise.all(task.ownChecks);
+                    if (halted) continue;
+                    try {
+                        verification = await verifyGroup(task.members, {
+                            callModel, retry: { ...retryOptions, onAttemptFailed }, articleLangCode,
+                        });
+                    } catch (error) {
+                        verification = absorbFailure(error, {
+                            skipped: false,
+                            groupId: task.members[0].groupId,
+                            memberCitationNumbers: task.members.map(m => m.citationNumber),
+                        });
+                        if (!verification && !halted) { halted = true; haltError = error; }
+                    } finally {
+                        recordVerifyDuration(verifyStartedAt);
+                        finish();
+                    }
+                    if (!verification) continue;
+                    funnel.groupsChecked++;
+                    if (verification.skipped) { funnel.groupsSkipped++; continue; }
+                    if (verification.usage) {
+                        consecutiveFailures = 0;
+                        await sleep(opts.delayMs);
+                    }
+                    if (recordVerdict(verification.verdict)) funnel.groupsFlagged++;
+                    const leadDemoted = demotes(task, task.members[0], verification);
 
-                await record(assembleFinding({
-                    candidate: task.wikiCandidate, citation: task.citation, verification,
-                    provider: opts.provider, model: opts.model, promptVersion: PROMPT_VERSION,
-                    severity,
-                }));
-            } else {
-                let verification;
-                const verifyStartedAt = Date.now();
-                const { onAttemptFailed, finish } = trackRetries();
-                try {
-                    verification = await verifyGroup(task.members, {
-                        callModel, retry: { ...retryOptions, onAttemptFailed }, articleLangCode,
+                    const severity = await rankFinding({
+                        claimText: task.members[0].claimText,
+                        // The same assembled text verifyGroup() judged.
+                        sourceInfo: assembleGroupText(task.members),
+                        sourceTruncated: task.members.some(m => m.source?.content?.includes('\nTruncated: true')),
+                        unreadSources: groupHasUnreadSource(task.members),
+                        verification, wikiCandidate: task.wikiCandidate, context: task.members[0], leadDemoted,
                     });
-                } catch (error) {
-                    verification = absorbFailure(error, {
-                        skipped: false,
-                        groupId: task.members[0].groupId,
-                        memberCitationNumbers: task.members.map(m => m.citationNumber),
-                    });
-                    if (!verification && !halted) { halted = true; haltError = error; }
-                } finally {
-                    recordVerifyDuration(verifyStartedAt);
-                    finish();
-                }
-                if (!verification) continue;
-                funnel.groupsChecked++;
-                if (verification.skipped) { funnel.groupsSkipped++; continue; }
-                if (verification.usage) {
-                    consecutiveFailures = 0;
-                    await sleep(opts.delayMs);
-                }
-                if (recordVerdict(verification.verdict)) funnel.groupsFlagged++;
 
-                const severity = await rankFinding({
-                    claimText: task.members[0].claimText,
-                    // The same assembled text verifyGroup() judged.
-                    sourceInfo: assembleGroupText(task.members),
-                    sourceTruncated: task.members.some(m => m.source?.content?.includes('\nTruncated: true')),
-                    unreadSources: groupHasUnreadSource(task.members),
-                    verification, wikiCandidate: task.wikiCandidate, context: task.members[0],
-                });
-
-                await record(assembleGroupFinding({
-                    candidate: task.wikiCandidate, members: task.members, verification,
-                    provider: opts.provider, model: opts.model, promptVersion: PROMPT_VERSION,
-                    severity,
-                }));
+                    await recordOrHold(task, assembleGroupFinding({
+                        candidate: task.wikiCandidate, members: task.members, verification,
+                        provider: opts.provider, model: opts.model, promptVersion: PROMPT_VERSION,
+                        severity, leadDemoted,
+                    }), task.members[0]);
+                } else if (task.kind === 'lead') {
+                    await checkLead(task);
+                } else if (task.kind === 'uncited') {
+                    await checkUncited(task);
+                }
+            } finally {
+                // Releases the article's knowledge task, whatever this one did.
+                task.settled?.resolve();
             }
         }
     }
@@ -1009,8 +1373,8 @@ export async function runSweep(opts, {
     // Computed after every worker has drained, not at the moment haltError
     // was set — other workers may have finished and recorded findings
     // concurrently between the failure and the pool actually stopping, so
-    // findings.length here is the true final count, not a lower bound.
-    const haltCode = haltError ? describeHalt(stderr, opts.provider, haltError, findings.length) : null;
+    // findingsWritten here is the true final count, not a lower bound.
+    const haltCode = haltError ? describeHalt(stderr, opts.provider, haltError, findingsWritten) : null;
 
     const cleanOut = cleanCsvPath(opts.out);
     let cleanError = null;
@@ -1030,7 +1394,24 @@ export async function runSweep(opts, {
         `(<=1 usable source), ${funnel.groupsFlagged} flagged.\n` +
         `sweep: verdicts: ${JSON.stringify(verdictCounts)}\n` +
         (opts.severity ? `sweep: severity tiers: ${JSON.stringify(severityCounts)}\n` : '') +
-        `sweep: wrote ${findings.length} finding(s) to ${opts.out}` +
+        (opts.leadCheck
+            ? `sweep: lead check: ${funnel.leadSentences} lead sentence(s) in ${funnel.leadArticles} article(s) -> ` +
+              `${funnel.leadNotCovered} not covered in the body, ${funnel.leadContradicted} contradicting it, ` +
+              `${funnel.leadUnchecked} unchecked; ${funnel.leadDemoted} lead citation verdict(s) demoted.\n`
+            : '') +
+        (opts.uncitedCheck
+            ? `sweep: uncited check: ${funnel.uncitedSentences} uncited sentence(s) in ${funnel.uncitedArticles} article(s) -> ` +
+              `${funnel.uncitedFound} finding(s) kept, ${funnel.uncitedDropped} past the per-article limit, ` +
+              `${funnel.uncitedUnchecked} unchecked; ${funnel.uncitedCapped} article(s) had more than the sentence cap; ` +
+              `${funnel.uncitedCalls} call(s), ${funnel.uncitedTokensIn} tokens in, ${funnel.uncitedTokensOut} out.\n`
+            : '') +
+        (opts.knowledgeCheck
+            ? `sweep: knowledge check: ${funnel.knowledgeClaims} flagged finding(s) in ${funnel.knowledgeArticles} article(s) -> ` +
+              `${funnel.knowledgeDoubted} doubted, ${funnel.knowledgeNotDoubted} not doubted, ${funnel.knowledgeErrors} unchecked; ` +
+              `${funnel.knowledgeCalls} call(s), ${funnel.knowledgeTokensIn} tokens in, ${funnel.knowledgeTokensOut} out.
+`
+            : '') +
+        `sweep: wrote ${findingsWritten} finding(s) to ${opts.out}` +
         `${toolsDbQuery ? ` and ${storeStats.written} to ToolsDB` : ''}` +
         `${resumeSkipped ? ` (${resumeSkipped} article(s) skipped as already done)` : ''}.\n` +
         (storeStats.failed

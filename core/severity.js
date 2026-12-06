@@ -265,9 +265,19 @@ export async function runSeverityPass({
 }
 
 /**
- * Sort comparator over findings: tier, then BLP first, then lower first-pass
- * support score first. Findings with no tier (not flagged, or the pass
- * failed) sort last.
+ * Sort comparator over findings: tier, then a claim the knowledge check
+ * doubts (`knowledgeDoubted: true`, core/knowledge-check.js) first, then BLP
+ * first, then lower first-pass support score first. Findings with no tier
+ * (not flagged, the pass failed, or it was not run) sort last, doubted ones
+ * first among them.
+ *
+ * The doubt breaks ties within a tier and never lifts a finding over a more
+ * serious tier. The tier rests on the source, which an editor can read; the
+ * doubt is the model's own belief, unchecked, and on the flagged claims it
+ * was measured on it was as often wrong as right
+ * (docs/design-plans/2026-11-27-knowledge-check-for-flagged-claims.md). It
+ * comes before BLP because it is evidence about this finding, where BLP is
+ * about the harm if it is real.
  */
 export function compareSeverity(a, b) {
     const rank = f => {
@@ -275,6 +285,7 @@ export function compareSeverity(a, b) {
         return i === -1 ? SEVERITY_TIER_ORDER.length : i;
     };
     return (rank(a) - rank(b))
+        || ((b.knowledgeDoubted === true) - (a.knowledgeDoubted === true))
         || ((b.isBlp === true) - (a.isBlp === true))
         || ((a.supportScore ?? 101) - (b.supportScore ?? 101));
 }

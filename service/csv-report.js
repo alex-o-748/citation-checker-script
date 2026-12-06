@@ -19,7 +19,9 @@
 // are dropped — they mean nothing to a reader and exist only to dedupe rows
 // in ToolsDB.
 
-import { appendFile as fsAppendFile, readFile as fsReadFile, writeFile as fsWriteFile } from 'node:fs/promises';
+import { appendFile as fsAppendFile, writeFile as fsWriteFile } from 'node:fs/promises';
+import { createReadStream as fsCreateReadStream, createWriteStream as fsCreateWriteStream } from 'node:fs';
+import { createCsvParser } from './csv-stream.js';
 import { extname } from 'node:path';
 import { hostForWiki } from '../core/wikipedia.js';
 
@@ -68,6 +70,34 @@ const COLUMNS = [
     ['severity_subclaims', f => (f.severitySubclaims ? JSON.stringify(f.severitySubclaims) : null)],
     ['severity_error', f => f.severityError],
     ['severity_prompt_version', f => f.severityPromptVersion],
+    // The lead check (core/lead-check.js). check_kind is "citation" or
+    // "lead_body"; in_lead marks a citation in lead prose; lead_demoted, a
+    // lead citation's partial or omission verdict in an article that got a
+    // lead check (left out of the clean CSV); body_section, the section a
+    // lead row's quote was found in.
+    ['check_kind', f => f.checkKind ?? 'citation'],
+    ['in_lead', f => (f.inLead ? 1 : 0)],
+    ['lead_demoted', f => (f.leadDemoted ? 1 : 0)],
+    ['body_section', f => f.bodySection],
+    // The title the article was listed under when that was a #REDIRECT the
+    // sweep followed (run-sweep.js --titles-file); empty otherwise.
+    // page_title is the article actually checked. sweep-checks.js's coverage
+    // check counts a listed title as covered when it appears here, which is
+    // what keeps a rerun by stale titles from reporting renamed articles as
+    // missing. CSV-only, like fetch_error: findings-store.js has no column.
+    ['redirected_from', f => f.redirectedFrom],
+    // The uncited-text check (core/uncited-check.js), check_kind "uncited":
+    // the model's confidence that the sentence is wrong, high or medium.
+    // CSV-only, like the severity columns.
+    ['uncited_confidence', f => f.uncitedConfidence],
+    // The knowledge check (core/knowledge-check.js, --knowledge-check), on a
+    // flagged citation finding: doubted / not_doubted / error, empty when it
+    // didn't run. A doubted finding is one the model, without seeing the
+    // source, independently believes is wrong; not_doubted is never "true".
+    ['knowledge_check', f => f.knowledgeCheck],
+    ['knowledge_confidence', f => f.knowledgeConfidence],
+    ['knowledge_comment', f => f.knowledgeComment],
+    ['knowledge_prompt_version', f => f.knowledgePromptVersion],
     // Last, not first, despite being the row's identifier — csvPageTitles()
     // below reads the FIRST field of every record as the page title, which is
     // what --resume skips on. Moving check_id to column 1 would silently make
@@ -126,7 +156,7 @@ export function cleanCsvPath(path) {
 }
 
 /**
- * Three independent rules, so none depends on what another removed:
+ * Four independent rules, so none depends on what another removed:
  *
  * 1. A finding on a truncated source is kept only if it is SUPPORTED or NOT
  *    SUPPORTED / contradiction — verdicts resting on a passage the model
@@ -134,7 +164,7 @@ export function cleanCsvPath(path) {
  *    a truncated source (omission above all: "not mentioned" may just mean
  *    "past the cutoff") is dropped.
  * 2. Once an adjacent-citation group has a collective finding, its individual
- *    findings are never shown — even when rule 1 or 3 dropped the collective
+ *    findings are never shown — even when rule 1, 3 or 4 dropped the collective
  *    itself. Falling back to the members there would surface one source's
  *    partial view of a claim several sources back.
  * 3. In a group where any source is SOURCE UNAVAILABLE, the group's verdict
@@ -147,20 +177,28 @@ export function cleanCsvPath(path) {
  *    members once a collective exists, so this applies to every row in the
  *    group. It is the cleaner's half of what core/groups.js's
  *    hasUnreadSource() does for the severity pass.
+ * 4. A demoted lead citation (lead_demoted) is not shown: in the lead, "the
+ *    source doesn't mention it" is the lead check's question, answered on its
+ *    own row. Skipped for a CSV from before that column existed.
+ *
+ * Lead-check rows need no rule of their own: a body cut to fit is marked
+ * source_truncated, so rule 1 keeps only what survives truncation there too.
+ * Nor do uncited-text rows: the check already kept only its best few.
  *
  * Group IDs are only meaningful within an article revision, so the key
  * includes page identity.
  */
-export function cleanCsvText(text) {
-    const records = parseCsv(text);
-    if (records.length === 0) throw new Error('CSV is empty');
-    const header = records[0];
+// The three rules below need two facts about the whole file (which groups
+// have a collective row, which have an unreadable source) before any row can
+// be judged, so they are applied in two passes: observe() every row, then
+// keep() decides each one. Shared by cleanCsvText() (a string, for tests and
+// small files) and writeCleanCsv() (streamed, for real sweeps).
+export function createCleanRules(header) {
     const indexes = Object.fromEntries(header.map((name, index) => [name, index]));
     for (const name of ['source_truncated', 'is_collective', 'group_id', 'verdict', 'reason_type']) {
         if (indexes[name] === undefined) throw new Error(`CSV is missing required column: ${name}`);
     }
     const truthy = value => /^(?:1|true|yes)$/i.test(value.trim());
-    const rows = records.slice(1);
     const groupKey = row => [
         indexes.page_id === undefined ? '' : row[indexes.page_id],
         indexes.revision_id === undefined ? '' : row[indexes.revision_id],
@@ -174,29 +212,86 @@ export function cleanCsvText(text) {
     // undo. An ERROR or SKIPPED row says nothing about the claim either way.
     const undoneByUnreadSource = row => row[indexes.verdict] === 'PARTIALLY SUPPORTED'
         || (row[indexes.verdict] === 'NOT SUPPORTED' && row[indexes.reason_type] !== 'contradiction');
-    const collectiveGroups = new Set(rows
-        .filter(row => row[indexes.group_id] && isCollective(row))
-        .map(groupKey));
-    const incompleteGroups = new Set(rows
-        .filter(row => row[indexes.group_id] && row[indexes.verdict] === 'SOURCE UNAVAILABLE')
-        .map(groupKey));
-    const cleanRows = rows.filter(row => {
-        if (truthy(row[indexes.source_truncated] || '') && !survivesTruncation(row)) return false;
-        if (row[indexes.group_id] && !isCollective(row) && collectiveGroups.has(groupKey(row))) return false;
-        if (row[indexes.group_id] && incompleteGroups.has(groupKey(row)) && undoneByUnreadSource(row)) return false;
-        return true;
-    });
-    return [header, ...cleanRows]
-        .map(row => row.map(csvCell).join(','))
-        .join('\n') + '\n';
+    const collectiveGroups = new Set();
+    const incompleteGroups = new Set();
+    return {
+        observe(row) {
+            if (!row[indexes.group_id]) return;
+            if (isCollective(row)) collectiveGroups.add(groupKey(row));
+            if (row[indexes.verdict] === 'SOURCE UNAVAILABLE') incompleteGroups.add(groupKey(row));
+        },
+        keep(row) {
+            if (truthy(row[indexes.source_truncated] || '') && !survivesTruncation(row)) return false;
+            if (row[indexes.group_id] && !isCollective(row) && collectiveGroups.has(groupKey(row))) return false;
+            if (row[indexes.group_id] && incompleteGroups.has(groupKey(row)) && undoneByUnreadSource(row)) return false;
+            if (indexes.lead_demoted !== undefined && truthy(row[indexes.lead_demoted] || '')) return false;
+            return true;
+        },
+    };
 }
 
+const csvLine = row => row.map(csvCell).join(',');
+
+export function cleanCsvText(text) {
+    const records = parseCsv(text);
+    if (records.length === 0) throw new Error('CSV is empty');
+    const [header, ...rows] = records;
+    const rules = createCleanRules(header);
+    for (const row of rows) rules.observe(row);
+    return [header, ...rows.filter(row => rules.keep(row))].map(csvLine).join('\n') + '\n';
+}
+
+// Streams the file twice rather than loading it: a whole ruwiki sweep's CSV
+// (113,680 rows, 2026-11) parsed into arrays outgrew the job's 2 GiB, and
+// since this runs at the very end of run-sweep.js the process died after a
+// multi-day run without writing the clean CSV or the post-run checks. Memory
+// is now the two sets of group keys, whatever the file's size. Output is
+// byte-identical to cleanCsvText() (tests/csv-report.test.js pins that).
+// `filter`, when given, is applied after the clean rules to each row as an
+// object keyed by header name (service/delivery-filter.js's deliveryPredicate()
+// for clean-csv.js --deliver).
 export async function writeCleanCsv(inputPath, outputPath = cleanCsvPath(inputPath), {
-    readFile = path => fsReadFile(path, 'utf8'),
-    writeFile = fsWriteFile,
+    createReadStream = fsCreateReadStream,
+    createWriteStream = fsCreateWriteStream,
+    filter = null,
 } = {}) {
-    const text = await readFile(inputPath);
-    await writeFile(outputPath, cleanCsvText(text), 'utf8');
+    // One pass over the file; onRow sees every record after the header.
+    const pass = async (onHeader, onRow) => {
+        let seenHeader = false;
+        const parser = createCsvParser(fields => {
+            if (!seenHeader) { seenHeader = true; onHeader(fields); return; }
+            onRow(fields);
+        });
+        for await (const chunk of createReadStream(inputPath, { encoding: 'utf8' })) {
+            parser.write(chunk);
+            await afterChunk();
+        }
+        parser.end();
+        await afterChunk();
+        return seenHeader;
+    };
+    let afterChunk = async () => {};
+
+    let rules = null;
+    let header = null;
+    if (!await pass(h => { header = h; rules = createCleanRules(h); }, row => rules.observe(row))) {
+        throw new Error('CSV is empty');
+    }
+
+    const out = createWriteStream(outputPath, { encoding: 'utf8' });
+    let pending = csvLine(header) + '\n';
+    // Written once per input chunk, so memory is bounded by the chunk size.
+    afterChunk = async () => {
+        if (!pending) return;
+        const ok = out.write(pending);
+        pending = '';
+        if (!ok) await new Promise(resolve => out.once('drain', resolve));
+    };
+    const asObject = row => Object.fromEntries(header.map((name, i) => [name, row[i] ?? '']));
+    await pass(() => {}, row => {
+        if (rules.keep(row) && (!filter || filter(asObject(row)))) pending += csvLine(row) + '\n';
+    });
+    await new Promise((resolve, reject) => out.end(err => (err ? reject(err) : resolve())));
     return outputPath;
 }
 
