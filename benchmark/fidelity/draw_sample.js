@@ -122,7 +122,10 @@ function sampleRow(c, page, counts, opts, sampleIndex, drawIndex) {
             page_id: page.pageId,
             revision_id: page.revisionId,
             revision_timestamp: page.revisionTimestamp,
-            article_url: `https://${opts.wiki}/w/index.php?oldid=${page.revisionId}#${c.refId.replace(/^cite_note/, 'cite_ref')}`,
+            // The marker's own id (cite_ref-…), which is not derivable from the
+            // footnote id for named or reused refs.
+            article_url: `https://${opts.wiki}/w/index.php?oldid=${page.revisionId}` +
+                ((c.refElement.closest('.reference') || {}).id ? `#${c.refElement.closest('.reference').id}` : ''),
             section: sectionHeading(c.refElement),
             citation_number: c.citationNumber,
             ref_id: c.refId,
