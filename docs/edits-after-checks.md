@@ -1,5 +1,7 @@
 # Do checks lead to edits?
 
+A one-page summary with charts is in `docs/edits-after-checks.html`, published as https://claude.ai/artifact/U38Qe5fsL9x1hcS4UMPrxA (private until shared).
+
 `service/run-edit-followup.js` estimates how often a flagged citation gets
 fixed after a check. It reads article histories instead of edit summaries.
 

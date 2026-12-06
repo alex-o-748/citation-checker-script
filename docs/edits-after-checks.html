@@ -1,0 +1,226 @@
+<title>Edits After Checks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<!-- Source of the published methodology page for service/run-edit-followup.js.
+     Written up in prose in docs/edits-after-checks.md; numbers are the
+     2026-11-22 run (checks 7 Aug - 20 Nov 2026, enwiki, maintainer's runs excluded). -->
+<style>
+/* VOICE work: a methods note for colleagues
+   IDEA a medicine-box label: the result on the front, the method as the leaflet
+   PICTURE flagged vs Supported change rates across four windows, the gap between them shaded
+   COLOUR white, emerald for flagged, pink block for the key figures, black ink
+   TYPE Schibsted Grotesk 800 + Schibsted Grotesk
+   LAYOUT laptop: title and figures across the top, chart full width beneath; phone: title, chart, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#e6f2ec);--soft:light-dark(#4a5550,#9fb5aa);--rule:light-dark(#d9e2dd,#1f3a2e);--em:light-dark(#00a86b,#2fd394);--emf:light-dark(#d4f3e5,#0c3a27);--pink:light-dark(#ffd6e0,#3b1f28);--base:light-dark(#8a948f,#6f8579)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;max-width:18ch}
+h2{font-weight:800;font-size:clamp(22px,2.4vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:18px;max-width:60ch}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.figs{background:var(--pink);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border:1px solid var(--pink)}
+.figs div{background:var(--pink);padding:14px 16px}
+.figs b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.figs span{font-size:14px;color:var(--ink)}
+.chartbox{margin-top:28px;border-top:2px solid var(--ink);padding-top:14px}
+.chartgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.small{min-height:240px}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft);margin:4px 0 8px}
+.key i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:6px}
+.cap{font-size:14px;color:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:18px 0 8px;border:1px solid var(--rule)}
+.steps div{padding:16px;border-left:1px solid var(--rule)}
+.steps div:first-child{border-left:0;background:var(--emf)}
+.steps b{display:block;font-size:28px;font-weight:800;color:var(--em);line-height:1}
+.steps h3{font-size:17px;margin:8px 0 6px}
+.steps p{font-size:15px;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.alt{background:light-dark(#f6faf8,#071d14)}
+ul{margin:0 0 12px;padding-left:20px;max-width:68ch}li{margin-bottom:6px}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+pre{background:var(--emf);padding:12px 14px;overflow-x:auto;margin:0 0 12px;white-space:pre}
+.note{border-left:4px solid var(--em);padding:4px 0 4px 14px;margin:12px 0}
+svg text{font:13px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+@media(max-width:820px){.top,.chartgrid,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps div:nth-child(3){border-left:0}.steps div:nth-child(n+3){border-top:1px solid var(--rule)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.figs b{font-size:28px}}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>About 200 flagged citations were fixed within an hour of a check</h1>
+      <p class="lede">That is the number beyond what ordinary editing of the same articles explains, on English Wikipedia between 7 August and 20 November 2026, with the maintainer's own runs left out. It is a lower bound.</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="chartbox">
+    <div class="chartgrid">
+      <div>
+        <h2>The gap opens in the first hour and then holds</h2>
+        <div class="key"><span><i style="background:var(--em)"></i>Flagged citations changed</span><span><i style="background:var(--base)"></i>Supported citations, same runs</span><span><i style="background:var(--emf);height:10px"></i>Excess</span></div>
+        <div class="fig" id="any"></div>
+        <p class="cap">Any signal: source removed or replaced, tag added, or the claim's sentence reworded. 9,730 flagged and 7,752 Supported citations.</p>
+      </div>
+      <div>
+        <h2>Strictest signal only</h2>
+        <div class="key"><span>Source removed, replaced or tagged</span></div>
+        <div class="fig small" id="strict"></div>
+        <p class="cap">Flagged citations are 2.5 times as likely as Supported ones to lose or tag their source in the first hour (z ≈ 6).</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Edit summaries count almost nothing</h2>
+    <p>The Edit Section button prefills a summary that links the script page. By November 2026, 222 enwiki article edits carried it, and 202 of those were the maintainer's. Editors write their own summaries, so a summary count says nothing about use: about 20 edits by others in nine months, against roughly 200 fixes beyond baseline in three and a half months measured here.</p>
+  </div>
+  <div>
+    <h2>Most flags still lead to no visible fix</h2>
+    <p>About 2% of flagged citations get a fix beyond baseline. Some flags are false positives, some are fixed later or in ways the three signals miss, and some are read and left. The figure measures what the tool demonstrably changed, not how useful its verdicts are.</p>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>How it is measured</h2>
+  <p>Every check is logged to Neon's <code>verification_logs</code> with the article, the exact revision checked, the time, the cited source URL and the verdict. <code>service/run-edit-followup.js</code> reads an export of that table and the article histories that follow.</p>
+  <div class="steps">
+    <div><b>1</b><h3>Group into runs</h3><p>One run per article and checked revision. A citation checked twice keeps its latest verdict.</p></div>
+    <div><b>2</b><h3>Read the history</h3><p>Resolve the checked revision to its page, then read every revision after it, up to the last check plus 48 hours.</p></div>
+    <div><b>3</b><h3>Find the first change</h3><p>For each citation, the first human edit after the check that changed it, matched on its source URL.</p></div>
+    <div><b>4</b><h3>Compare within runs</h3><p>Supported citations from the same runs, over the same edits, are the baseline. The gap is the estimate.</p></div>
+  </div>
+  <p class="cap">Step 2 goes by revision ID, not title: Neon's title drops the namespace, and a title stops pointing at the page once it is moved or redirected.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Three signals count as a change</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Signal</th><th>Means</th><th class="n">Flagged, 1 h</th></tr></thead>
+      <tbody>
+        <tr><td>Removed</td><td>The source URL occurs fewer times: dropped or replaced</td><td class="n">157</td></tr>
+        <tr><td>Tagged</td><td><code>{{failed verification}}</code>, <code>{{better source needed}}</code> or similar right after the ref</td><td class="n">16</td></tr>
+        <tr><td>Claim</td><td>The URL stays, but the sentence its ref ends was reworded</td><td class="n">251</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">The claim is the ref's own sentence with refs and tags stripped first, so removing or tagging a neighbouring citation does not count. An earlier version bounded it at the previous ref, and every removal also read as a claim edit on the next citation.</p>
+  </div>
+  <div>
+    <h2>Left out, so every rate is a floor</h2>
+    <ul>
+      <li>Bot edits, such as InternetArchiveBot repairing dead links.</li>
+      <li>Edits made before the run's first check.</li>
+      <li>Citations whose URL is not in the checked revision's wikitext: 469 flagged and 212 Supported, counted as unmatched rather than guessed.</li>
+      <li>Group checks, which have no single source URL.</li>
+      <li>Drafts, sandboxes and other non-article pages (159 runs).</li>
+      <li>Runs in which the maintainer edited after the check (53 runs).</li>
+      <li>Fixes that leave none of the three signals, such as rewording away from the ref.</li>
+    </ul>
+    <p>Neon stores no user, so who ran a check is unknown. The within-run baseline is what makes that acceptable: a busy article raises both rates alike.</p>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Full results</h2>
+  <div class="scroll"><table id="results"></table></div>
+  <p class="cap">1,855 runs, 1,568 analyzed. Of the rest: 159 non-article pages, 53 with the maintainer editing, 44 deleted pages, 28 too recent, 3 with hidden text. 37% of analyzed runs were followed by a human edit within the hour, so much of the use is on articles being actively written. Source Unavailable is reported apart, since dead links get fixed whatever the tool said: 0.8% changed within 1 h, 2.3% within 48 h, of 8,230.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>What the data can and cannot reach</h2>
+    <p><code>revision_id</code> has been logged since 7 August 2026, and on every check since 14 August. The 35,000 enwiki checks before that (February to mid-August) can't be pinned to the revision they checked, so they are not in these numbers. They could be recovered approximately by taking the article's current revision at the time of each check.</p>
+    <p>About 35 editors made four or more edits that changed a flagged citation. Editors whose Supported changes run close to their flagged ones are rewriting the article rather than acting on flags; the report lists both side by side.</p>
+  </div>
+  <div>
+    <h2>Reproducing it</h2>
+    <p>Export every check that has a revision ID (the query is printed by <code>--help</code>), then run from a laptop or Toolforge. Shared cloud IPs get rate limited by Wikipedia.</p>
+<pre>psql "$DATABASE_URL" -f export.sql
+node service/run-edit-followup.js checks.csv \
+  --cache-dir .followup-cache \
+  --exclude-editor Alaexis</pre>
+    <p class="cap">Writes a Markdown report, JSON and a per-citation CSV without usernames. Re-runs reuse the cache. Prose version: <code>docs/edits-after-checks.md</code>.</p>
+  </div>
+</div></section>
+
+<script>
+{
+const W = ['1 h', '6 h', '24 h', '48 h'];
+const N = { flagged: 9730, supported: 7752 };
+const any = { flagged: [424, 592, 852, 1072], supported: [179, 309, 516, 688] };
+const strict = { flagged: [173, 220, 285, 365], supported: [55, 93, 145, 183] };
+const pct = (k, n) => k / n * 100;
+const excess = (s, i) => Math.round(s.flagged[i] - N.flagged * s.supported[i] / N.supported);
+const fmt = v => v.toFixed(1) + '%';
+
+document.getElementById('figs').innerHTML = [
+  ['≈' + excess(any, 0), 'flagged citations fixed beyond baseline, within 1 h'],
+  ['2.5×', 'rate of source removal or tagging vs Supported, 1 h'],
+  ['9,730', 'flagged citations followed'],
+  ['1,568', 'runs analyzed, 7 Aug – 20 Nov'],
+].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+
+const rows = W.map((w, i) => `<tr><td>${w}</td>
+  <td class="n">${fmt(pct(strict.flagged[i], N.flagged))} (${strict.flagged[i]})</td>
+  <td class="n">${fmt(pct(strict.supported[i], N.supported))} (${strict.supported[i]})</td>
+  <td class="n">≈${excess(strict, i)}</td>
+  <td class="n">${fmt(pct(any.flagged[i], N.flagged))} (${any.flagged[i]})</td>
+  <td class="n">${fmt(pct(any.supported[i], N.supported))} (${any.supported[i]})</td>
+  <td class="n">≈${excess(any, i)}</td></tr>`).join('');
+document.getElementById('results').innerHTML = `<thead><tr><th>Window</th>
+  <th class="n">Flagged, strict</th><th class="n">Supported, strict</th><th class="n">Excess</th>
+  <th class="n">Flagged, any</th><th class="n">Supported, any</th><th class="n">Excess</th></tr></thead><tbody>${rows}</tbody>`;
+
+function chart(el, series, labelExcess) {
+  const draw = () => {
+    const w = el.clientWidth, h = el.clientHeight;
+    const m = { l: 44, r: w < 520 ? 70 : 110, t: 18, b: 30 };
+    const f = series.flagged.map((k, i) => pct(k, N.flagged));
+    const s = series.supported.map((k, i) => pct(k, N.supported));
+    const top = Math.ceil(Math.max(...f) / 2) * 2 + (Math.max(...f) % 2 === 0 ? 2 : 0);
+    const x = i => m.l + i * (w - m.l - m.r) / (W.length - 1);
+    const y = v => h - m.b - v / top * (h - m.t - m.b);
+    const step = top > 6 ? 2 : 1;
+    let g = '';
+    for (let v = 0; v <= top; v += step) {
+      g += `<line x1="${m.l}" x2="${w - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/>`;
+      g += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+    }
+    W.forEach((lab, i) => { g += `<text x="${x(i)}" y="${h - 8}" text-anchor="middle">${lab}</text>`; });
+    const pts = a => a.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+    const band = f.map((v, i) => `${x(i)},${y(v)}`).concat(s.map((v, i) => `${x(i)},${y(v)}`).reverse()).join(' ');
+    g += `<polygon points="${band}" fill="var(--emf)"/>`;
+    g += `<polyline points="${pts(s)}" fill="none" stroke="var(--base)" stroke-width="3"/>`;
+    g += `<polyline points="${pts(f)}" fill="none" stroke="var(--em)" stroke-width="4"/>`;
+    f.forEach((v, i) => { g += `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--em)"/>`; });
+    s.forEach((v, i) => { g += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--base)"/>`; });
+    const last = W.length - 1;
+    g += `<text x="${x(last) + 10}" y="${y(f[last]) + 4}" style="fill:var(--ink);font-weight:600">${fmt(f[last])}</text>`;
+    g += `<text x="${x(last) + 10}" y="${y(s[last]) + 4}">${fmt(s[last])}</text>`;
+    if (labelExcess && w >= 420) {
+      const mid = (y(f[0]) + y(s[0])) / 2;
+      g += `<text x="${x(0) + 12}" y="${mid - 28}" style="fill:var(--ink);font-weight:600">≈${excess(series, 0)} excess at 1 h,</text>`;
+      g += `<text x="${x(0) + 12}" y="${mid - 12}" style="fill:var(--ink);font-weight:600">≈${excess(series, last)} at 48 h</text>`;
+    }
+    el.innerHTML = `<svg role="img" aria-label="Share of citations changed by window">${g}</svg>`;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(el);
+}
+chart(document.getElementById('any'), any, true);
+chart(document.getElementById('strict'), strict, false);
+}
+</script>
