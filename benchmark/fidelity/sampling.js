@@ -84,7 +84,8 @@ export function samplingWeight(eligibleMarkers, wikitextMarkers, cap) {
 // Where a marker sits, and so whether it is in scope. In scope: a marker on
 // its own (not in an adjacent group like [3][4]) in running prose or a list
 // item. Out of scope, by decision for the first sample (2026-12-05):
-// explanatory notes, infoboxes, tables, captions, navigation, and adjacent
+// explanatory notes, infoboxes, tables, captions, navigation, markers with
+// no claim text before them (added 2026-12-06, after FF-163), and adjacent
 // groups, whose claim is supported collectively and would need a different
 // labelling question. Every marker gets exactly one reason, checked in this
 // order, so the out-of-scope shares can be reported.
@@ -99,6 +100,10 @@ export function markerLocation(citation) {
     if (el.closest('table')) return 'table';
     if (el.closest('figure, figcaption, .thumb, .gallery, .gallerytext')) return 'caption';
     if ((citation.groupSize || 1) > 1) return 'group';
+    // No claim text before it in its paragraph (e.g. a footnote alone above
+    // the table it sources): nothing to label. Same rule as the rest of the
+    // codebase's claim_too_short.
+    if (citation.skipReason) return 'no_claim';
     if (el.closest('p')) return 'prose';
     if (el.closest('li, dd')) return 'list';
     return 'other';

@@ -64,11 +64,12 @@ test('markerLocation: only single markers in prose or lists are eligible', () =>
 <p>A sentence in prose.${ref(2)} Another sentence, cited twice.${ref(3)}${ref(4)}</p>
 <ul><li>An item in a list${ref(5)}</li></ul>
 <table class="wikitable"><tr><td>A cell${ref(6)}</td></tr></table>
-<p>An explanatory note.<sup class="mw-ref reference"><a href="./A#cite_note-a">[a]</a></sup></p>`);
+<p>An explanatory note.<sup class="mw-ref reference"><a href="./A#cite_note-a">[a]</a></sup></p>
+<p>${ref(1)}</p>`);
     const locs = collectCitations(frag).map(c => [c.citationNumber, markerLocation(c)]);
     assert.deepEqual(locs, [
         ['1', 'infobox'], ['2', 'prose'], ['3', 'group'], ['4', 'group'],
-        ['5', 'list'], ['6', 'table'], ['a', 'note'],
+        ['5', 'list'], ['6', 'table'], ['a', 'note'], ['1', 'no_claim'],
     ]);
     assert.deepEqual(locs.filter(([, l]) => isEligible(l)).map(([n]) => n), ['2', '5']);
 });
