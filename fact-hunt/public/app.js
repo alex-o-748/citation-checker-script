@@ -82,6 +82,10 @@ const STRINGS = {
     findOne: 'Find one yourself',
     puzzleBanner: 'Someone shared this sentence. It disagrees with its own source.',
     alreadyFixed: 'This one was fixed already.',
+    closedTitle: 'This one’s been dealt with.',
+    closedDetail: 'Someone has already sent it to the article’s editors, or it turned out not to be a mistake. There are more where it came from.',
+    goneTitle: 'This card isn’t here any more.',
+    goneDetail: 'The article has probably changed since it was made. There are more where it came from.',
     seeArticle: 'See the article',
     readArticle: 'Read the article',
     aboutTitle: 'About Fact Hunt',
@@ -204,13 +208,27 @@ function show(...children) {
     if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
 }
 
-function go(path) {
-    if (location.pathname !== path) history.pushState({}, '', path);
+function go(path, { replace = false } = {}) {
+    if (location.pathname === path) return;
+    if (replace) history.replaceState({}, '', path);
+    else history.pushState({}, '', path);
 }
 
 // ---------- State ----------
 
 const state = { topics: null, topic: 'any', topicLabel: null, card: null, reveal: null, left: null, tapped: null };
+// Cards recently dealt to this browser. A card's own address (/c/<id>) is in
+// the address bar while it is on screen, so Back or a reload can return to
+// one: it shouldn't then be introduced as one someone shared.
+const DEALT_KEEP = 50;
+const dealt = {
+    ids: storage.get('facthunt.dealt', []),
+    has(id) { return Array.isArray(this.ids) && this.ids.includes(id); },
+    add(id) {
+        this.ids = [...(Array.isArray(this.ids) ? this.ids : []).filter(x => x !== id), id].slice(-DEALT_KEEP);
+        storage.set('facthunt.dealt', this.ids);
+    },
+};
 
 function topicLabel(id) {
     if (id === 'any') return t('surprise');
@@ -376,6 +394,14 @@ async function nextCard() {
     state.card = data.card;
     state.left = data.left;
     state.reveal = null;
+    // The warm-up is an already-fixed card, the same for everyone: its link
+    // would only show the fix, so the address stays where it was.
+    if (!data.card.warmUp) {
+        dealt.add(data.card.id);
+        // A topic page deals a fresh card whenever it is opened, so Back onto
+        // it would replace the card just left: the card takes its place.
+        go(`/c/${data.card.id}`, { replace: location.pathname.startsWith('/t/') });
+    }
     cardScreen();
 }
 
@@ -662,12 +688,29 @@ function showError(retry) {
 
 async function puzzlePage(id) {
     let data;
-    try { data = await api(`/api/card/${id}`); } catch { return home(); }
+    try { data = await api(`/api/card/${id}`); } catch (err) {
+        if (err.status === 404) return closedPage('gone');
+        return showError(() => puzzlePage(id));
+    }
     if (data.status === 'fixed' && data.fixed) return fixPage(id, data);
-    if (data.status !== 'open') return home();
+    if (data.status !== 'open') return closedPage('closed');
     state.card = data.card;
     state.left = null;
-    cardScreen({ banner: t('puzzleBanner') });
+    state.reveal = null;
+    cardScreen({ banner: dealt.has(id) ? null : t('puzzleBanner') });
+}
+
+// A linked card that can no longer be played: asked about, dismissed,
+// disputed ('closed'), or no longer in the cards file ('gone'). Said plainly
+// rather than dropping the visitor on the home page as if the link were broken.
+function closedPage(why) {
+    show(
+        bar(),
+        h('h1', { style: 'margin-top: 12px' }, t(why === 'gone' ? 'goneTitle' : 'closedTitle')),
+        h('p', { class: 'lede' }, t(why === 'gone' ? 'goneDetail' : 'closedDetail')),
+        h('div', { class: 'spacer' }),
+        h('div', { class: 'actions' }, h('button', { type: 'button', class: 'button', onclick: () => startTopic(state.topic) }, t('findOne'), icon(ICONS.next))),
+    );
 }
 
 async function fixPage(id, preloaded = null) {
