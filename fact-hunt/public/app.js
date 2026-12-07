@@ -89,6 +89,9 @@ const STRINGS = {
     aboutPrivacy: 'This site records what you answer, against a random id your browser makes. No account, no tracking, no third-party scripts.',
     mastodonServer: 'Your Mastodon server (for example mastodon.social)',
     never: 'just now',
+    betaTag: 'Beta',
+    betaNotice: 'An experiment. The disagreements are found by AI, which gets some wrong: read the source before you change anything.',
+    aboutBeta: 'Fact Hunt is an experimental beta. The cards are found by language models and are not reviewed by a person first, so some show a disagreement that isn’t really there. Treat each card as a lead, not a verdict, and only edit Wikipedia when the source clearly says otherwise.',
 };
 
 function t(key, vars = {}) {
@@ -197,8 +200,13 @@ async function copyText(text) {
 }
 
 const app = document.getElementById('app');
+// On every screen, since people arrive from shared links as well as the home page.
+function betaNotice() {
+    return h('p', { class: 'beta-notice', role: 'note' }, h('span', { class: 'beta-tag' }, t('betaTag')), ' ', t('betaNotice'));
+}
+
 function show(...children) {
-    app.replaceChildren(...children.flat().filter(Boolean));
+    app.replaceChildren(betaNotice(), ...children.flat().filter(Boolean));
     window.scrollTo(0, 0);
     const heading = app.querySelector('h1');
     if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
@@ -354,6 +362,7 @@ function about() {
     show(bar(),
         h('h1', {}, t('aboutTitle')),
         h('p', { class: 'note', style: 'margin-top: 16px' }, t('aboutBody')),
+        h('p', { class: 'note', style: 'margin-top: 12px' }, t('aboutBeta')),
         h('p', { class: 'note muted', style: 'margin-top: 12px' }, t('aboutPrivacy')),
         h('div', { class: 'spacer' }),
         h('div', { class: 'actions' }, h('button', { type: 'button', class: 'button', onclick: () => home() }, t('chooseTopic'))));

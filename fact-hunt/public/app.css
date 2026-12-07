@@ -69,6 +69,18 @@ h1[tabindex="-1"]:focus { outline: none; }
     clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
 
+/* Beta notice: the first thing on every screen */
+.beta-notice {
+    margin: 8px 0 0; padding: 10px 12px; border-radius: 10px;
+    background: var(--highlight); color: var(--highlight-ink);
+    font-size: 13px; line-height: 1.4;
+}
+.beta-tag {
+    display: inline-block; padding: 1px 7px; margin-right: 2px; border-radius: 999px;
+    background: var(--highlight-ink); color: var(--highlight);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+
 /* Header */
 .bar { display: flex; align-items: center; justify-content: space-between; min-height: 56px; gap: 12px; }
 .wordmark {
