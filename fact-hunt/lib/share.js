@@ -82,5 +82,5 @@ export function pageMeta(kind, { card = null, topicId = null, count = null } = {
         const label = TOPICS.find(t => t.id === topicId)?.label || 'Wikipedia';
         return { title: `${label}: ${APP_NAME}`, description: count == null ? TAGLINE : topicShareText(topicId, count).replace(/:$/, '.') };
     }
-    return { title: `${APP_NAME}: find and fix inaccuracies on Wikipedia`, description: TAGLINE };
+    return { title: `${APP_NAME} (beta): find and fix inaccuracies on Wikipedia`, description: TAGLINE };
 }
