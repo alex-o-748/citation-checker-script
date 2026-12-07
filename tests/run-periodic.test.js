@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import {
     parseRecheckSpec, parseOptions, buildSteps, runPaths, stepOutcome, runExitCode,
     acquireLock, runPeriodic, defaultRunId, countRows, DEFAULT_RECHECK_PASSES, EXIT,
-    countRecheckErrors, recheckMostlyErrored,
+    countRecheckErrors, recheckMostlyErrored, runEmail, shouldEmail, outcomeWords, DEFAULT_EMAIL_FROM,
 } from '../service/run-periodic.js';
 
 const sink = () => ({ write() {} });
@@ -22,7 +22,7 @@ async function exists(path) {
 }
 
 function opts(runsDir, extra = {}) {
-    return { ...parseOptions(['--wiki', 'ruwiki', '--runs-dir', runsDir, '--run-id', 'r1']), ...extra };
+    return { ...parseOptions(['--wiki', 'ruwiki', '--runs-dir', runsDir, '--run-id', 'r1'], {}), ...extra };
 }
 
 const CSV = 'claim_text,verdict\n"a, b",NOT SUPPORTED\nc,NOT SUPPORTED\n';
@@ -286,4 +286,95 @@ test('resuming redoes an errored pass from scratch, not with --resume', async ()
     assert.equal(await runPeriodic(opts(dir, { runId: null, resume: 'r1' }), { ...quiet, spawnStepFn: again.fn }), 0);
     assert.deepEqual(again.calls.map(c => c.name), ['recheck-qwen', 'recheck-glm', 'review']);
     assert.ok(!again.calls[0].args.includes('--resume'));
+});
+
+// --- the run's summary email ------------------------------------------------
+
+function fakeMail({ fail = false } = {}) {
+    const sent = [];
+    return {
+        sent,
+        fn: async message => {
+            sent.push(message);
+            if (fail) throw new Error('SMTP mail.example:25 answered 550 rejected');
+            return '250 OK';
+        },
+    };
+}
+
+test('the address comes from --email-to, else SWEEP_EMAIL_TO; without either, no email', () => {
+    const base = ['--wiki', 'ruwiki'];
+    assert.deepEqual(parseOptions(base, {}).emailTo, []);
+    assert.deepEqual(parseOptions(base, { SWEEP_EMAIL_TO: 'a@example.org, b@example.org' }).emailTo, ['a@example.org', 'b@example.org']);
+    assert.deepEqual(parseOptions([...base, '--email-to', 'c@example.org'], { SWEEP_EMAIL_TO: 'a@example.org' }).emailTo, ['c@example.org']);
+    assert.equal(parseOptions(base, {}).emailFrom, DEFAULT_EMAIL_FROM);
+    assert.equal(parseOptions(base, { SWEEP_EMAIL_FROM: 'x.y@toolforge.org' }).emailFrom, 'x.y@toolforge.org');
+    assert.equal(parseOptions(base, { SWEEP_SMTP_HOST: 'localhost', SWEEP_SMTP_PORT: '2525' }).smtpPort, 2525);
+    assert.throws(() => parseOptions([...base, '--email-on', 'sometimes'], {}), /--email-on/);
+});
+
+test('--email-on problems mails only a run that did not exit 0', () => {
+    const to = ['a@example.org'];
+    assert.equal(shouldEmail({ emailTo: [], emailOn: 'all' }, 5), false);
+    assert.equal(shouldEmail({ emailTo: to, emailOn: 'all' }, 0), true);
+    assert.equal(shouldEmail({ emailTo: to, emailOn: 'problems' }, 0), false);
+    for (const code of [3, 4, EXIT.CHECKS_FAILED, EXIT.LOCKED, EXIT.RECHECK_ERRORS]) {
+        assert.equal(shouldEmail({ emailTo: to, emailOn: 'problems' }, code), true, String(code));
+    }
+});
+
+test('the email carries the outcome in its subject, then the summary, the checks and the titles', () => {
+    const checks = '# Sweep checks: WARN\n\nintro\n\n```\nWARN  Answer format   17%\nPASS  Structure  ok\n```\n\n- more\n';
+    const { subject, text } = runEmail({
+        wiki: 'ruwiki', runId: 'r1', exitCode: 0, summary: '# ruwiki sweep r1\n\nStatus: finished\n', checks,
+        titles: ['Кало, Фрида'], runDir: '/runs/r1',
+    });
+    assert.equal(subject, '[source-verifier] ruwiki sweep r1: finished');
+    assert.match(text, /^# ruwiki sweep r1/);
+    assert.match(text, /Post-run checks:\n\nWARN {2}Answer format {3}17%\nPASS {2}Structure {2}ok\n/);
+    assert.doesNotMatch(text, /- more/, 'only the verdict lines, not the whole checks report');
+    assert.match(text, /- Кало, Фрида/);
+    assert.match(text, /Run directory: \/runs\/r1/);
+    assert.equal(outcomeWords(4), 'stopped (exit 4)');
+    assert.match(outcomeWords(EXIT.LOCKED), /lock/);
+});
+
+test('a finished run emails its summary and titles; the address never reaches run.json', async () => {
+    const dir = await tmp();
+    const mail = fakeMail();
+    const code = await runPeriodic(opts(dir, { emailTo: ['me@example.org'] }), { ...quiet, spawnStepFn: fakeSteps().fn, sendMailFn: mail.fn });
+    assert.equal(code, 0);
+    assert.equal(mail.sent.length, 1);
+    assert.deepEqual(mail.sent[0].to, ['me@example.org']);
+    assert.equal(mail.sent[0].from, DEFAULT_EMAIL_FROM);
+    assert.equal(mail.sent[0].subject, '[source-verifier] ruwiki sweep r1: finished');
+    assert.match(mail.sent[0].text, /Articles picked \| 2 \|/);
+    assert.match(mail.sent[0].text, /- Москва\n- Киев/);
+    assert.doesNotMatch(await readFile(join(dir, 'r1', 'run.json'), 'utf8'), /me@example\.org/);
+});
+
+test('a failed send is reported and never changes the exit code', async () => {
+    const dir = await tmp();
+    const errors = [];
+    const code = await runPeriodic(opts(dir, { emailTo: ['me@example.org'] }), {
+        stdout: sink(), stderr: { write: line => errors.push(line) },
+        spawnStepFn: fakeSteps({ codes: { sweep: 5 } }).fn, sendMailFn: fakeMail({ fail: true }).fn,
+    });
+    assert.equal(code, EXIT.CHECKS_FAILED);
+    assert.ok(errors.some(line => /could not email the summary: SMTP mail\.example:25 answered 550/.test(line)), errors.join(''));
+});
+
+test('with --email-on problems a clean run sends nothing, and a run refused by the lock still mails', async () => {
+    const dir = await tmp();
+    const mail = fakeMail();
+    const problemsOnly = { emailTo: ['me@example.org'], emailOn: 'problems' };
+    assert.equal(await runPeriodic(opts(dir, problemsOnly), { ...quiet, spawnStepFn: fakeSteps().fn, sendMailFn: mail.fn }), 0);
+    assert.equal(mail.sent.length, 0);
+
+    const locked = await tmp();
+    await acquireLock(join(locked, '.lock'), 'other');
+    assert.equal(await runPeriodic(opts(locked, problemsOnly), { ...quiet, spawnStepFn: fakeSteps().fn, sendMailFn: mail.fn }), EXIT.LOCKED);
+    assert.equal(mail.sent.length, 1);
+    assert.match(mail.sent[0].subject, /not started/);
+    assert.match(mail.sent[0].text, /run other has held/);
 });
