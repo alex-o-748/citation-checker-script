@@ -94,9 +94,13 @@ export const THRESHOLDS = Object.freeze({
     rationaleMinLetters: 20,
     wrongLanguageWarn: 0.05,
     wrongLanguageFail: 0.25,
-    // Model rows breaking the prompt's own format rules.
+    // Model rows breaking the prompt's own format rules. A warning only, never
+    // a failure: since prompt v4 the model quotes before it decides, so it
+    // often quotes on an omission or SOURCE UNAVAILABLE verdict (17–25% of
+    // model rows on the December 2026 ruwiki runs), the display already hides
+    // those quotes (displayedQuote()), and failing on it made every scheduled
+    // run exit 5 and email a failure. Its rows are still listed as suspects.
     formatWarn: 0.02,
-    formatFail: 0.10,
     // One rationale, word for word, on this share of model rows (and at least
     // repeatedRationaleMinRows of them) suggests a degenerate model answer.
     repeatedRationaleShare: 0.02,
@@ -726,7 +730,7 @@ export function createSweepChecker({
         add('unknown_verdict', unknownVerdicts ? LEVELS.FAIL : LEVELS.PASS, 'Verdict vocabulary',
             unknownVerdicts ? `${unknownVerdicts} row(s) with a verdict outside the known set` : 'every verdict is a known one');
         const formatShare = share(formatRows, modelRows);
-        add('format', formatShare > thresholds.formatFail ? LEVELS.FAIL : formatShare > thresholds.formatWarn ? LEVELS.WARN : LEVELS.PASS,
+        add('format', formatShare > thresholds.formatWarn ? LEVELS.WARN : LEVELS.PASS,
             'Answer format', `${formatRows} of ${modelRows} model rows (${pct(formatRows, modelRows)}) break the prompt's rules (score band, reason_type, quote, empty rationale)`);
         const topRationale = [...rationales.values()].sort((a, b) => b.count - a.count)[0];
         const repeated = topRationale && topRationale.count >= thresholds.repeatedRationaleMinRows

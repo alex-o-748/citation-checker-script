@@ -208,6 +208,18 @@ test('formatProblems checks the prompt\'s own rules', () => {
     assert.deepEqual(formatProblems(row({ rationale: ' ' })), ['empty rationale']);
 });
 
+// The December 2026 ruwiki runs: prompt v4 quotes before it decides, so a
+// quarter of model rows carried a quote on an omission. That used to fail the
+// run (exit 5, a failure email every week); it is reported, never failed on.
+test('answer format warns however many rows break it, and never fails the run', () => {
+    const quotedOmission = () => finding({ verdict: 'NOT SUPPORTED', supportScore: 10, reasonType: 'omission', sourceQuote: 'opened in 1998', quoteStatus: 'exact' });
+    const result = check([...many(10, () => finding()), ...many(40, quotedOmission)], { titles: ['Test Article'] });
+    assert.equal(levelOf(result, 'format'), LEVELS.WARN);
+    assert.notEqual(result.status, LEVELS.FAIL, JSON.stringify(result.checks.filter(c => c.level === LEVELS.FAIL)));
+    assert.equal(result.suspects.find(s => s.check === 'format')?.count, 40, 'its rows are still picked out for review');
+    assert.equal(levelOf(check(many(50, () => finding()), { titles: ['Test Article'] }), 'format'), LEVELS.PASS);
+});
+
 test('an unknown verdict fails; SKIPPED and ERROR are known', () => {
     const result = check([finding(), finding({ verdict: 'MAYBE' }), finding({ verdict: 'SKIPPED', provider: null, tokensIn: null, reasonType: 'claim_too_short' })]);
     assert.equal(levelOf(result, 'unknown_verdict'), LEVELS.FAIL);
