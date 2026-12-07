@@ -336,6 +336,7 @@ The wrapper holds no verification logic: only the step order, the file each step
 - **Runs never overlap**: `~/sweeps/<wiki>/.lock`, exit 6. A lock older than `--stale-lock-hours` (72) is taken over, since an OOM-killed job runs no cleanup.
 - **The recheck passes are chained**, each reading the previous pass's `-kept.csv`. The defaults (Qwen3-32B, then GLM-5.2, via tf-llm-router `/hf`) are the two-model agreement measured on the 50 labelled ruwiki contradictions (83% precision). GLM-5.2 has to be on the router's allowlist.
 - **`--resume <run id>`** skips finished steps and passes `--resume` to the sweep and rechecks.
+- **Each run can email its summary** through Toolforge's mail relay (`service/mail.js`, no dependency, `mail.tools.wmcloud.org:25`, no login from a job), to `SWEEP_EMAIL_TO` (a `toolforge envvars` value, so the address is in no repo file and never in `run.json`). It sends after every run unless `--email-on problems` is passed. The jobs framework's `emails: onfailure` reaches only the tool's maintainers and sent nothing for the first scheduled run's exit 5. A failed send is logged and never changes the exit code.
 - **It changes no policy.** The pick still leaves out every article with a stored finding, so each run checks only new articles; nothing re-checks expired or edited ones. Nothing is published, and old run directories are never deleted.
 
 ### ToolsDB is the record of what has been checked (read before adding a per-batch exclude list)

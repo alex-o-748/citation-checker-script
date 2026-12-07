@@ -18,6 +18,10 @@
 # its rows, i.e. its Hugging Face model was unreachable or rate-limited
 # (exit 7; resume the run once it answers).
 #
+# Every run also emails its summary to SWEEP_EMAIL_TO, set once for the tool
+# (toolforge envvars create SWEEP_EMAIL_TO <address>), through Toolforge's
+# mail relay; see service/mail.js. Unset, no summary email is sent.
+#
 # 2Gi: what run-pick-pilot.js needs, and what the sweep fits in since its
 # source cache was bounded (service/claim-extractor.js). Steps run one at a
 # time, each in its own process, so the largest single step sets the size.

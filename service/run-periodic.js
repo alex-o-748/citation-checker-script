@@ -43,6 +43,14 @@
 //     file and exit 0. Resuming re-runs such a pass from scratch.
 //   - review is informational: its failure is reported, never fatal.
 //
+// Each run can email its summary (--email-to, or SWEEP_EMAIL_TO in the
+// environment, i.e. `toolforge envvars`, so no address sits in this public
+// repo): after every run by default, or only when the exit code isn't 0
+// (--email-on problems). It goes through Toolforge's mail relay
+// (service/mail.js), not the jobs framework's own emails, which reach only
+// the tool's maintainers. A failed send is logged and never changes the
+// run's exit code.
+//
 // Two runs never overlap: a sweep can take longer than the schedule's period,
 // so a lock file in the runs directory makes the second one exit 6.
 //
@@ -70,6 +78,7 @@ import { cleanCsvPath } from './csv-report.js';
 import { checksPaths } from './run-checks.js';
 import { deliverCsvPath } from './clean-csv.js';
 import { DELIVERY_TIER_NAMES } from './delivery-filter.js';
+import { sendMail, DEFAULT_SMTP_HOST, DEFAULT_SMTP_PORT } from './mail.js';
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -110,6 +119,11 @@ export const DEFAULT_STALE_LOCK_HOURS = 72;
 // luck on a few rows.
 export const DEFAULT_MAX_RECHECK_ERROR_SHARE = 0.5;
 
+// The sender: an address the tool controls, as Wikitech asks of mail sent
+// through the Toolforge relay (Help:Toolforge/Email, "Mail from Tools").
+export const DEFAULT_EMAIL_FROM = 'source-verifier.sweeps@toolforge.org';
+export const EMAIL_ON = Object.freeze(['all', 'problems']);
+
 export const EXIT = Object.freeze({ OK: 0, USAGE: 2, CHECKS_FAILED: 5, LOCKED: 6, RECHECK_ERRORS: 7 });
 
 export const HELP_TEXT = `usage: node service/run-periodic.js --wiki <db> [options]
@@ -149,6 +163,14 @@ Options:
                           kept, so without this an outage looks like a run
                           that found nothing.
   --stale-lock-hours <n>  Take over a lock older than this (default: ${DEFAULT_STALE_LOCK_HOURS})
+  --email-to <addr>       Email the run's summary to this address. Repeatable.
+                          Default: SWEEP_EMAIL_TO in the environment
+                          (comma-separated); without either, no email.
+  --email-on <when>       all (default): after every run; problems: only when
+                          the run's exit code isn't 0.
+  --email-from <addr>     Sender (default: SWEEP_EMAIL_FROM, else
+                          ${DEFAULT_EMAIL_FROM}). Sent through
+                          SWEEP_SMTP_HOST (default ${DEFAULT_SMTP_HOST}:${DEFAULT_SMTP_PORT}).
   --dry-run               Print the steps and exit without running anything.
   --help, -h              Show this help and exit.
 
@@ -402,12 +424,68 @@ export function renderSummary({ opts, runId, paths, records, counts, exitCode })
     return lines.join('\n') + '\n';
 }
 
+/** A few words on the outcome, for the subject line. */
+export function outcomeWords(exitCode) {
+    if (exitCode === EXIT.OK) return 'finished';
+    if (exitCode === EXIT.CHECKS_FAILED) return 'finished, checks failed';
+    if (exitCode === EXIT.LOCKED) return 'not started: the previous run still holds the lock';
+    if (exitCode === EXIT.RECHECK_ERRORS) return 'stopped: a recheck pass mostly errored';
+    return `stopped (exit ${exitCode})`;
+}
+
+export function shouldEmail(opts, exitCode) {
+    return Boolean(opts.emailTo?.length) && (opts.emailOn !== 'problems' || exitCode !== EXIT.OK);
+}
+
+// The checks' verdict lines (findings-checks.md's fenced block), or null.
+function checksBlock(markdown) {
+    const match = markdown?.match(/^```\n([\s\S]*?)\n```/m);
+    return match ? match[1] : null;
+}
+
+/** The email for one run: the summary, the checks' verdict lines, the titles. */
+export function runEmail({ wiki, runId, exitCode, summary, checks, titles = [], runDir }) {
+    const parts = [summary.trim()];
+    const block = checksBlock(checks);
+    if (block) parts.push('Post-run checks:\n\n' + block);
+    if (titles.length) parts.push('Articles:\n' + titles.map(t => `- ${t}`).join('\n'));
+    if (runDir) parts.push(`Run directory: ${runDir}`);
+    return {
+        subject: `[source-verifier] ${wiki} sweep ${runId}: ${outcomeWords(exitCode)}`,
+        text: parts.join('\n\n') + '\n',
+    };
+}
+
+async function readOrNull(path) {
+    try { return await readFile(path, 'utf8'); } catch { return null; }
+}
+
+async function mailRun(opts, { runId, exitCode, summary, paths }, { sendMailFn, stdout, stderr }) {
+    if (!shouldEmail(opts, exitCode)) return;
+    const titlesText = paths ? await readOrNull(paths.titles) : null;
+    const { subject, text } = runEmail({
+        wiki: opts.wiki, runId, exitCode, summary,
+        checks: paths ? await readOrNull(paths.checks) : null,
+        titles: titlesText ? parseTitlesFile(titlesText) : [],
+        runDir: paths?.runDir,
+    });
+    try {
+        await sendMailFn({ from: opts.emailFrom, to: opts.emailTo, subject, text, host: opts.smtpHost, port: opts.smtpPort });
+        stdout.write(`run-periodic: emailed the summary to ${opts.emailTo.length} address(es)\n`);
+    } catch (error) {
+        stderr.write(`run-periodic: could not email the summary: ${error.message}\n`);
+    }
+}
+
 async function loadState(path) {
     try { return JSON.parse(await readFile(path, 'utf8')); } catch { return null; }
 }
 
 export async function runPeriodic(opts, io = {}) {
-    const { stdout = process.stdout, stderr = process.stderr, spawnStepFn = spawnStep, now = () => new Date() } = io;
+    const {
+        stdout = process.stdout, stderr = process.stderr, spawnStepFn = spawnStep, sendMailFn = sendMail,
+        now = () => new Date(),
+    } = io;
     const runId = opts.resume ?? opts.runId ?? defaultRunId(now());
     const runDir = join(opts.runsDir, runId);
     const paths = runPaths(runDir, opts);
@@ -435,6 +513,9 @@ export async function runPeriodic(opts, io = {}) {
     if (!lock.acquired) {
         stderr.write(`run-periodic: run ${lock.holder?.runId ?? '(unknown)'} has held ${lockPath} for `
             + `${lock.ageHours.toFixed(1)} h; not starting. Delete the file if that run is gone.\n`);
+        const summary = `# ${opts.wiki} sweep ${runId}\n\nNot started: run ${lock.holder?.runId ?? '(unknown)'} has held `
+            + `${lockPath} for ${lock.ageHours.toFixed(1)} h. Delete the file if that run is gone.\n`;
+        await mailRun(opts, { runId, exitCode: EXIT.LOCKED, summary }, { sendMailFn, stdout, stderr });
         return EXIT.LOCKED;
     }
     if (lock.tookOver) {
@@ -450,7 +531,7 @@ export async function runPeriodic(opts, io = {}) {
         const counts = {};
         const saveState = () => writeFile(paths.state, JSON.stringify({
             runId, wiki: opts.wiki, startedAt: previous?.startedAt ?? now().toISOString(),
-            options: { ...opts, resume: undefined }, steps: records,
+            options: { ...opts, resume: undefined, emailTo: opts.emailTo?.length ? '(set)' : undefined }, steps: records,
         }, null, 2) + '\n');
 
         let stopped = false;
@@ -511,13 +592,14 @@ export async function runPeriodic(opts, io = {}) {
         await writeFile(paths.summary, summary);
         await writeFile(join(opts.runsDir, 'latest.json'), JSON.stringify({ runId, exitCode, summary: paths.summary }, null, 2) + '\n');
         stdout.write(`\n${summary}`);
+        await mailRun(opts, { runId, exitCode, summary, paths }, { sendMailFn, stdout, stderr });
         return exitCode;
     } finally {
         await releaseLock(lockPath, runId);
     }
 }
 
-export function parseOptions(argv) {
+export function parseOptions(argv, env = process.env) {
     const { values } = parseArgs({
         args: argv,
         options: {
@@ -535,6 +617,9 @@ export function parseOptions(argv) {
             'sweep-arg': { type: 'string', multiple: true },
             'stale-lock-hours': { type: 'string', default: String(DEFAULT_STALE_LOCK_HOURS) },
             'max-recheck-error-share': { type: 'string', default: String(DEFAULT_MAX_RECHECK_ERROR_SHARE) },
+            'email-to': { type: 'string', multiple: true },
+            'email-on': { type: 'string', default: 'all' },
+            'email-from': { type: 'string' },
             'dry-run': { type: 'boolean', default: false },
             help: { type: 'boolean', short: 'h', default: false },
         },
@@ -557,6 +642,11 @@ export function parseOptions(argv) {
     if (!(maxRecheckErrorShare >= 0 && maxRecheckErrorShare <= 1)) {
         throw new Error('--max-recheck-error-share must be between 0 and 1');
     }
+    if (!EMAIL_ON.includes(values['email-on'])) throw new Error(`--email-on must be one of ${EMAIL_ON.join(', ')}`);
+    const emailTo = (values['email-to'] ?? (env.SWEEP_EMAIL_TO ? env.SWEEP_EMAIL_TO.split(',') : []))
+        .map(address => address.trim()).filter(Boolean);
+    const smtpPort = Number(env.SWEEP_SMTP_PORT || DEFAULT_SMTP_PORT);
+    if (!Number.isInteger(smtpPort) || smtpPort < 1) throw new Error('SWEEP_SMTP_PORT must be a port number');
     if (values.resume && values['run-id']) throw new Error('--resume names the run; drop --run-id');
     for (const id of [values.resume, values['run-id']]) {
         if (id != null && !/^[A-Za-z0-9._-]+$/.test(id)) throw new Error(`run id "${id}" must be a plain directory name`);
@@ -575,6 +665,11 @@ export function parseOptions(argv) {
         sweepArgs: values['sweep-arg'] ?? [],
         staleLockHours,
         maxRecheckErrorShare,
+        emailTo,
+        emailOn: values['email-on'],
+        emailFrom: values['email-from'] ?? env.SWEEP_EMAIL_FROM ?? DEFAULT_EMAIL_FROM,
+        smtpHost: env.SWEEP_SMTP_HOST || DEFAULT_SMTP_HOST,
+        smtpPort,
         dryRun: values['dry-run'],
     };
 }
