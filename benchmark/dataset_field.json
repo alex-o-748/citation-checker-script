@@ -3,12 +3,12 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-07T13:38:43.391Z",
+    "updated_at": "2026-12-08T11:35:43.759Z",
     "counts": {
       "rows": 267,
       "scoreable": 104,
-      "agreed": 98,
-      "owner_decided": 6,
+      "agreed": 95,
+      "owner_decided": 9,
       "needs_owner": 163,
       "excluded": 34
     }
@@ -16960,13 +16960,21 @@
           }
         },
         "label": {
-          "status": "agreed",
+          "status": "owner",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "editor",
           "reasons": [],
-          "held": false
+          "held": false,
+          "decided_at": "2026-12-08T11:35:43.758Z",
+          "decided_by": "alex-o-748"
         },
-        "triaged_at": "2026-11-20T11:46:36.124Z"
+        "triaged_at": "2026-11-20T11:46:36.124Z",
+        "audit": {
+          "result": "ok",
+          "at": "2026-12-08T11:35:43.758Z",
+          "previous": "Partially supported",
+          "was_held": false
+        }
       }
     },
     {
@@ -20496,13 +20504,21 @@
           }
         },
         "label": {
-          "status": "agreed",
+          "status": "owner",
           "proposed_ground_truth": "Not supported",
           "suggested_by": "editor",
           "reasons": [],
-          "held": false
+          "held": false,
+          "decided_at": "2026-12-08T11:35:43.758Z",
+          "decided_by": "alex-o-748"
         },
-        "triaged_at": "2026-11-19T11:45:32.515Z"
+        "triaged_at": "2026-11-19T11:45:32.515Z",
+        "audit": {
+          "result": "ok",
+          "at": "2026-12-08T11:35:43.758Z",
+          "previous": "Not supported",
+          "was_held": false
+        }
       }
     },
     {
@@ -20837,13 +20853,21 @@
           }
         },
         "label": {
-          "status": "agreed",
+          "status": "owner",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [],
-          "held": false
+          "held": false,
+          "decided_at": "2026-12-08T11:35:43.758Z",
+          "decided_by": "alex-o-748"
         },
-        "triaged_at": "2026-11-19T11:45:10.590Z"
+        "triaged_at": "2026-11-19T11:45:10.590Z",
+        "audit": {
+          "result": "ok",
+          "at": "2026-12-08T11:35:43.758Z",
+          "previous": "Supported",
+          "was_held": false
+        }
       }
     },
     {
