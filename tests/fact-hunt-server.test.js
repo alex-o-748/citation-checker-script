@@ -6,6 +6,7 @@ import { createApp } from '../fact-hunt/server.js';
 import { createDeck } from '../fact-hunt/lib/cards.js';
 import { createStore } from '../fact-hunt/lib/store.js';
 import { tokenize } from '../fact-hunt/lib/tokens.js';
+import { createAccess, parseKeys, readCookie } from '../fact-hunt/lib/access.js';
 
 const claim = 'Combat Zone Wrestling (CZW) is an American independent professional wrestling promotion founded in 1999 by John Zandig.';
 const quote = 'CZW was born in a simpler time, way back in 1998, by John Zandig in Philadelphia';
@@ -20,7 +21,7 @@ const CARD = {
 const OTHER = { ...CARD, id: '74de5a9f24f8', pageTitle: 'Other article', topics: ['places'], monthlyViews: 10 };
 const tokenOf = word => tokenize(claim).findIndex(t => claim.slice(t.start, t.end) === word);
 
-async function start({ wikitext = 'promotion founded in 1999 by [[John Zandig]]', tags = [] } = {}) {
+async function start({ wikitext = 'promotion founded in 1999 by [[John Zandig]]', tags = [], access = undefined } = {}) {
     const wiki = { wikitext, tags, calls: 0 };
     const fetchImpl = async url => {
         wiki.calls++;
@@ -35,7 +36,7 @@ async function start({ wikitext = 'promotion founded in 1999 by [[John Zandig]]'
     const store = createStore({ now });
     const app = createApp({
         deck: createDeck({ cards: [CARD, OTHER] }), store, fetchImpl, now, random: () => 0,
-        baseUrl: 'https://fact-hunt.example', projectPage: 'User:Example/Fact Hunt',
+        baseUrl: 'https://fact-hunt.example', projectPage: 'User:Example/Fact Hunt', access,
         readPublic: async name => {
             if (name === 'index.html') return Buffer.from('<head><!--META--></head><body></body>');
             throw new Error('no file');
@@ -44,14 +45,19 @@ async function start({ wikitext = 'promotion founded in 1999 by [[John Zandig]]'
     const server = createServer(app.handle);
     await new Promise(resolve => server.listen(0, resolve));
     const base = `http://127.0.0.1:${server.address().port}`;
-    const call = async (path, { method = 'GET', body, session = 'session-one' } = {}) => {
+    const call = async (path, { method = 'GET', body, session = 'session-one', key = null } = {}) => {
         const res = await fetch(base + path, {
             method,
-            headers: { ...(session ? { 'X-Session': session } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+            redirect: 'manual',
+            headers: {
+                ...(session ? { 'X-Session': session } : {}),
+                ...(body ? { 'Content-Type': 'application/json' } : {}),
+                ...(key ? { Cookie: `fh_key=${encodeURIComponent(key)}` } : {}),
+            },
             body: body ? JSON.stringify(body) : undefined,
         });
         const type = res.headers.get('content-type') || '';
-        return { status: res.status, body: type.includes('json') ? await res.json() : await res.text(), type };
+        return { status: res.status, body: type.includes('json') ? await res.json() : await res.text(), type, headers: res.headers };
     };
     return { call, app, store, wiki, advance: ms => { clock += ms; }, close: () => new Promise(r => server.close(r)) };
 }
@@ -180,4 +186,133 @@ test('following a link to the article, the source or the editor is recorded, wit
     assert.equal((await opened({ card: 'x', target: 'article' })).status, 400);
     assert.equal((await opened({ card: '000000000000', target: 'article' })).status, 404);
     assert.equal(events.length, 3, 'refused requests record nothing');
+});
+
+// ---------- Invite-only: the shared deck ----------
+
+const KEYS = { ownerKey: 'owner-secret', inviteKeys: ['friend-one', 'friend-two'] };
+
+test('access: keys give levels, the cookie is read back, and no keys means open', () => {
+    const access = createAccess(KEYS);
+    assert.equal(access.gated, true);
+    assert.equal(access.levelOf('owner-secret'), 'owner');
+    assert.equal(access.levelOf('friend-two'), 'invited');
+    assert.equal(access.levelOf('guess'), null);
+    assert.equal(access.levelOf(''), null);
+    assert.equal(access.of({ headers: {} }), 'visitor');
+    assert.equal(access.of({ headers: { cookie: 'a=1; fh_key=friend-one' } }), 'invited');
+    assert.equal(createAccess().of({ headers: {} }), 'open');
+    assert.equal(createAccess({ inviteKeys: ['k'] }).gated, true, 'invite keys alone make it invite-only');
+    assert.deepEqual(parseKeys(' a, b,,c '), ['a', 'b', 'c']);
+    assert.equal(readCookie('x=1; fh_key=a%20b'), 'a b');
+    assert.match(access.cookie('friend-one', { secure: true }), /^fh_key=friend-one; Max-Age=\d+; Path=\/; HttpOnly; SameSite=Lax; Secure$/);
+    assert.match(access.cookie(null), /^fh_key=; Max-Age=0;/);
+});
+
+test('an invite link keeps the key in a cookie and drops it from the address; a wrong key sets nothing', async t => {
+    const s = await start({ access: createAccess(KEYS) });
+    t.after(s.close);
+    const good = await s.call(`/c/${CARD.id}?key=friend-one`);
+    assert.equal(good.status, 302);
+    assert.equal(good.headers.get('location'), `/c/${CARD.id}`);
+    assert.match(good.headers.get('set-cookie'), /^fh_key=friend-one;.*HttpOnly/);
+    const bad = await s.call('/?key=guess&x=1');
+    assert.equal(bad.status, 302);
+    assert.equal(bad.headers.get('location'), '/?x=1');
+    assert.equal(bad.headers.get('set-cookie'), null);
+    const leave = await s.call('/?key=');
+    assert.match(leave.headers.get('set-cookie'), /^fh_key=; Max-Age=0/);
+});
+
+test('a visitor without a key sees only the shared deck; invited players see everything', async t => {
+    const s = await start({ access: createAccess(KEYS) });
+    t.after(s.close);
+    s.store.record({ t: 'vet', card: OTHER.id, session: 'owner', on: true });
+
+    const topics = await s.call('/api/topics');
+    assert.equal(topics.body.access, 'visitor');
+    assert.equal(topics.body.any, 1);
+    assert.equal(topics.body.open, 1);
+    const next = await s.call('/api/next?topic=any&warmup=no');
+    assert.equal(next.body.card.id, OTHER.id);
+    assert.equal(next.body.card.vetted, true);
+    assert.equal(next.body.left, 1);
+
+    // The unvetted card: refused everywhere, including its preview.
+    assert.equal((await s.call(`/api/card/${CARD.id}`)).status, 403);
+    assert.equal((await s.call(`/api/card/${CARD.id}`)).body.error, 'not_shared');
+    assert.equal((await s.call('/api/answer', { method: 'POST', body: { card: CARD.id, kind: 'tap', token: tokenOf('1999') } })).status, 403);
+    assert.equal((await s.call('/api/hold', { method: 'POST', body: { card: CARD.id, action: 'ask' } })).status, 403);
+    assert.equal((await s.call('/api/check', { method: 'POST', body: { card: CARD.id } })).status, 403);
+    assert.equal((await s.call('/api/asked', { method: 'POST', body: { card: CARD.id } })).status, 403);
+    assert.equal((await s.call('/api/opened', { method: 'POST', body: { card: CARD.id, target: 'article' } })).status, 403);
+    assert.equal((await s.call(`/og/c/${CARD.id}.png`)).status, 404);
+    const page = await s.call(`/c/${CARD.id}`);
+    assert.doesNotMatch(page.body, /Combat Zone Wrestling|og\/c\//, 'the page gives nothing of the card away');
+    assert.match(page.body, /<meta name="fact-hunt-access" content="visitor">/);
+
+    // The vetted card plays as usual, Fix included.
+    assert.equal((await s.call(`/api/card/${OTHER.id}`)).status, 200);
+    const caught = await s.call('/api/answer', { method: 'POST', body: { card: OTHER.id, kind: 'tap', token: tokenOf('1999') } });
+    assert.equal(caught.body.result, 'caught');
+    assert.equal(caught.body.fixEnabled, true);
+
+    // An invited player sees both.
+    const invited = await s.call('/api/topics', { key: 'friend-two' });
+    assert.equal(invited.body.access, 'invited');
+    assert.equal(invited.body.any, 2);
+    assert.equal((await s.call(`/api/card/${CARD.id}`, { key: 'friend-two' })).status, 200);
+    assert.match((await s.call(`/c/${CARD.id}`, { key: 'friend-two' })).body, /og\/c\/27c9765dd902/);
+});
+
+test('a visitor\'s warm-up comes from the shared deck, and a fix page stays public', async t => {
+    const s = await start({ access: createAccess(KEYS) });
+    t.after(s.close);
+    s.store.record({ t: 'fixed', card: OTHER.id, session: 'x', revisionId: 1, snapshot: OTHER });
+    const unvetted = await s.call('/api/next?topic=any', { session: 'new-visitor' });
+    assert.equal(unvetted.body.card, null, 'no warm-up outside the deck, and nothing else to deal');
+    s.store.record({ t: 'vet', card: OTHER.id, session: 'owner', on: true });
+    const warm = await s.call('/api/next?topic=any', { session: 'new-visitor' });
+    assert.equal(warm.body.card.warmUp, true);
+    assert.equal(warm.body.card.id, OTHER.id);
+
+    s.store.record({ t: 'fixed', card: CARD.id, session: 'x', revisionId: 2, snapshot: CARD });
+    const fixData = await s.call(`/api/card/${CARD.id}`);
+    assert.equal(fixData.status, 200, 'the fix is already public on Wikipedia');
+    assert.equal(fixData.body.fixed.to, '1998');
+    assert.match((await s.call(`/f/${CARD.id}`)).body, /<title>Fixed: Combat Zone Wrestling<\/title>/);
+});
+
+test('only the owner adds cards to the shared deck, and the deck lists them', async t => {
+    const s = await start({ access: createAccess(KEYS) });
+    t.after(s.close);
+    const vet = (body, key) => s.call('/api/vet', { method: 'POST', body, key });
+    assert.equal((await vet({ card: CARD.id, on: true })).status, 403);
+    assert.equal((await vet({ card: CARD.id, on: true }, 'friend-one')).status, 403);
+    assert.equal((await s.call('/api/vetted', { key: 'friend-one' })).status, 403);
+    assert.equal((await vet({ card: CARD.id, on: 'yes' }, 'owner-secret')).status, 400);
+    assert.equal((await vet({ card: '000000000000', on: true }, 'owner-secret')).status, 404);
+
+    const added = await vet({ card: CARD.id, on: true }, 'owner-secret');
+    assert.deepEqual(added.body, { card: CARD.id, vetted: true });
+    await vet({ card: CARD.id, on: true }, 'owner-secret');
+    assert.equal(s.store.state.vetted.size, 1, 'adding twice is one card');
+    assert.equal((await s.call(`/api/card/${CARD.id}`)).status, 200, 'now open to visitors');
+
+    const list = await s.call('/api/vetted', { key: 'owner-secret' });
+    assert.deepEqual(list.body.cards.map(c => [c.id, c.status, c.pageTitle]), [[CARD.id, 'open', 'Combat Zone Wrestling']]);
+    assert.equal(list.body.playable, 1);
+    assert.equal((await s.call('/api/topics', { key: 'owner-secret' })).body.access, 'owner');
+
+    await vet({ card: CARD.id, on: false }, 'owner-secret');
+    assert.equal((await s.call(`/api/card/${CARD.id}`)).status, 403, 'taken out again');
+    assert.deepEqual((await s.call('/api/vetted', { key: 'owner-secret' })).body.cards, []);
+});
+
+test('with no keys configured, the app stays open and nobody can vet', async t => {
+    const s = await start();
+    t.after(s.close);
+    assert.equal((await s.call('/api/topics')).body.access, 'open');
+    assert.equal((await s.call(`/api/card/${CARD.id}`)).status, 200);
+    assert.equal((await s.call('/api/vet', { method: 'POST', body: { card: CARD.id, on: true } })).status, 403);
 });

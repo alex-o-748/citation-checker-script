@@ -16,7 +16,7 @@ import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 export const HOLD_MS = 20 * 60 * 1000;
 export const DISMISS_AFTER = 2; // "They don’t contradict each other" from this many sessions retires a card.
 
-export const EVENT_TYPES = Object.freeze(['answer', 'hold', 'fixed', 'asked', 'shared', 'reverted', 'opened']);
+export const EVENT_TYPES = Object.freeze(['answer', 'hold', 'fixed', 'asked', 'shared', 'reverted', 'opened', 'vet']);
 export const OPEN_TARGETS = Object.freeze(['article', 'source', 'editor']);
 const OPEN_COUNT_KEYS = Object.freeze({ article: 'openedArticle', source: 'openedSource', editor: 'openedEditor' });
 export const ANSWER_KINDS = Object.freeze(['caught', 'miss', 'confirm_yes', 'confirm_no', 'same', 'skip']);
@@ -26,7 +26,8 @@ function emptyCard() {
 }
 
 export function createState() {
-    return { cards: new Map(), sessions: new Map(), fixes: [], counts: { fixed: 0, caught: 0, asked: 0, shared: 0, reverted: 0, openedArticle: 0, openedSource: 0, openedEditor: 0 } };
+    // vetted: card id -> when the owner added it to the shared deck.
+    return { cards: new Map(), sessions: new Map(), fixes: [], vetted: new Map(), counts: { fixed: 0, caught: 0, asked: 0, shared: 0, reverted: 0, openedArticle: 0, openedSource: 0, openedEditor: 0 } };
 }
 
 function cardState(state, id) {
@@ -44,6 +45,13 @@ function sessionState(state, id) {
 /** Applies one event to the state. Unknown events are ignored, not fatal. */
 export function applyEvent(state, e) {
     if (!e || !EVENT_TYPES.includes(e.t) || !e.card) return state;
+    if (e.t === 'vet') {
+        // The owner adding a card to the shared deck (on: true) or taking it
+        // out. The shared deck is all that visitors without an invite can play.
+        if (e.on === true) state.vetted.set(e.card, e.at || null);
+        else if (e.on === false) state.vetted.delete(e.card);
+        return state;
+    }
     const c = cardState(state, e.card);
     const at = Date.parse(e.at) || 0;
     if (e.t === 'answer') {
@@ -138,6 +146,9 @@ export function createStore({ file = null, now = () => new Date() } = {}) {
         },
         card(id) {
             return state.cards.get(id) || emptyCard();
+        },
+        isVetted(id) {
+            return state.vetted.has(id);
         },
         answered(session) {
             return state.sessions.get(session)?.answered || new Set();

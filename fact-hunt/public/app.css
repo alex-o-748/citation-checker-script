@@ -214,3 +214,18 @@ h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line
     .flag, .evidence { animation: appear 220ms ease-out; }
     @keyframes appear { from { opacity: 0.2; } to { opacity: 1; } }
 }
+
+/* The owner's shared deck: the switch under a card, and the deck page. */
+.vet-row { margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; font-size: 14px; }
+.vet-row .inline-button { font-size: 14px; min-height: 36px; }
+.deck-form { margin-top: 18px; display: flex; gap: 8px; }
+.deck-input {
+    flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); color: var(--ink); font: 15px var(--sans);
+}
+.deck-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; }
+.deck-item { padding: 14px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.deck-item .row { align-items: baseline; }
+.deck-claim { font-family: var(--serif); overflow-wrap: anywhere; }
+.deck-actions { display: flex; gap: 18px; }
+.deck-actions .inline-button { font-size: 14px; min-height: 36px; }

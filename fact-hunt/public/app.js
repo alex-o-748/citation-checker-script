@@ -95,6 +95,32 @@ const STRINGS = {
     never: 'just now',
     betaTag: 'Beta',
     betaNotice: 'An experiment. The disagreements are found by AI, which gets some wrong: read the source before you change anything.',
+    start: 'Start',
+    visitorSub: 'These are sentences we’ve checked by hand. Catch one. Fix it.',
+    sharedCount: '{n} to play',
+    visitorEmptyDetail: 'You’ve seen every card we’ve shared so far. More are on the way.',
+    privateTitle: 'This card isn’t open to everyone yet.',
+    privateDetail: 'Fact Hunt is invite-only for now. The cards we’ve checked by hand are open to everyone.',
+    inviteOnlyLink: 'Only invited players can open this link.',
+    aboutBetaVisitor: 'Fact Hunt is an experimental beta. The cards are found by language models, and the ones here were each read by a person before being shared. Even so, treat each card as a lead, not a verdict, and only edit Wikipedia when the source clearly says otherwise.',
+    sharedDeck: 'Shared deck',
+    deckAdd: 'Add to the shared deck',
+    deckIn: 'In the shared deck',
+    deckRemove: 'Remove',
+    deckTitle: 'The shared deck',
+    deckLede: 'The cards anyone can play without an invite. Add one from the card itself, or paste its link here.',
+    deckPaste: 'A card’s link or id',
+    deckAddButton: 'Add',
+    deckNotFound: 'There’s no card with that id.',
+    deckEmpty: 'No cards yet. Play some, and add the ones you’ve checked.',
+    deckCount: '{n} cards · {playable} playable now',
+    deckCountOne: '1 card · {playable} playable now',
+    deckStatus_open: 'playable',
+    deckStatus_asked: 'sent to the editors',
+    deckStatus_dismissed: 'dismissed by players',
+    deckStatus_fixed: 'fixed',
+    deckStatus_disputed: 'fix undone',
+    deckStatus_gone: 'no longer in the cards file',
     aboutBeta: 'Fact Hunt is an experimental beta. The cards are found by language models and are not reviewed by a person first, so some show a disagreement that isn’t really there. Treat each card as a lead, not a verdict, and only edit Wikipedia when the source clearly says otherwise.',
 };
 
@@ -159,6 +185,12 @@ function sessionId() {
 }
 
 const SESSION = sessionId();
+// What this browser may see, as the server says in the page it sent (the API
+// enforces it): 'open' (no keys configured), 'owner', 'invited', or 'visitor',
+// who sees only the shared deck, the cards the owner vetted.
+const ACCESS = document.querySelector('meta[name="fact-hunt-access"]')?.content || 'open';
+const VISITOR = ACCESS === 'visitor';
+const OWNER = ACCESS === 'owner';
 const memory = { warmedUp: storage.get('facthunt.warmedUp', false), tally: storage.get('facthunt.tally', { caught: 0, fixed: 0, asked: 0 }) };
 
 function bump(key) {
@@ -347,6 +379,10 @@ async function home() {
     let data;
     try { data = await api('/api/topics'); } catch { return showError(home); }
     state.topics = data;
+    const header = h('header', { class: 'bar' }, h('span', { class: 'wordmark' }, 'fact hunt'),
+        h('div', { class: 'row' },
+            OWNER && h('a', { class: 'link-quiet', href: '/deck', onclick: e => { e.preventDefault(); deckPage(); } }, t('sharedDeck')),
+            h('a', { class: 'link-quiet', href: '/about', onclick: e => { e.preventDefault(); about(); } }, t('about'))));
     const chips = h('div', { class: 'chips' },
         h('button', { type: 'button', class: 'chip primary', onclick: () => startTopic('any') }, t('surprise')),
         data.topics.map(topic => h('button', {
@@ -357,8 +393,21 @@ async function home() {
         data.latest && h('a', { href: `/f/${data.latest.id}`, onclick: e => { e.preventDefault(); fixPage(data.latest.id); } },
             `${data.latest.pageTitle}: `, h('span', { class: 'flag' }, data.latest.from)),
         kinApp());
+    // A visitor plays the shared deck: too few cards to split by topic.
+    if (VISITOR) {
+        return show(
+            header,
+            h('h1', { class: 'hero' }, t('tagline')),
+            h('p', { class: 'lede' }, t('visitorSub')),
+            h('section', { class: 'actions', style: 'margin-top: 36px' },
+                h('button', { type: 'button', class: 'button', disabled: data.any === 0, onclick: () => startTopic('any') }, t('start'), icon(ICONS.next)),
+                h('p', { class: 'quiet', style: 'margin: 0; text-align: center' }, t('sharedCount', { n: fmt(data.any) }))),
+            h('div', { class: 'spacer' }),
+            footer,
+        );
+    }
     show(
-        h('header', { class: 'bar' }, h('span', { class: 'wordmark' }, 'fact hunt'), h('a', { class: 'link-quiet', href: '/about', onclick: e => { e.preventDefault(); about(); } }, t('about'))),
+        header,
         h('h1', { class: 'hero' }, t('tagline')),
         h('p', { class: 'lede' }, t('taglineSub')),
         h('section', { style: 'margin-top: 36px' }, h('h2', { class: 'label' }, t('chooseTopic')), chips),
@@ -380,15 +429,15 @@ function about() {
     show(bar(),
         h('h1', {}, t('aboutTitle')),
         h('p', { class: 'note', style: 'margin-top: 16px' }, t('aboutBody')),
-        h('p', { class: 'note', style: 'margin-top: 12px' }, t('aboutBeta')),
+        h('p', { class: 'note', style: 'margin-top: 12px' }, t(VISITOR ? 'aboutBetaVisitor' : 'aboutBeta')),
         h('p', { class: 'note muted', style: 'margin-top: 12px' }, t('aboutPrivacy')),
         h('div', { class: 'spacer' }),
         h('div', { class: 'actions' }, h('button', { type: 'button', class: 'button', onclick: () => home() }, t('chooseTopic'))));
 }
 
 async function startTopic(topic) {
-    state.topic = topic;
-    if (topic !== 'any') go(`/t/${topic}`);
+    state.topic = VISITOR ? 'any' : topic;
+    if (state.topic !== 'any') go(`/t/${state.topic}`);
     await nextCard();
 }
 
@@ -426,6 +475,7 @@ function cardScreen({ banner = null } = {}) {
         h('p', { class: 'lede' }, t('tapInstruction')),
         wikiPanel(card, { tappable: true, onTap: i => { state.tapped = i; answer({ kind: 'tap', token: i }); } }),
         sourcePanel(card),
+        vetRow(card),
         h('div', { class: 'spacer' }),
         // The way out, not the main action: tapping a word is. A quiet link,
         // so it never reads as the button to press.
@@ -462,6 +512,7 @@ function missScreen() {
         h('p', { class: 'lede' }, t('missDetail', { from, to })),
         wikiPanel(state.card, { flagSpan: state.reveal.claimSpan }),
         sourcePanel(state.card, { evidenceSpan: state.reveal.quoteSpan }),
+        vetRow(state.card),
         h('div', { class: 'spacer' }),
         h('div', { class: 'actions' },
             h('button', { type: 'button', class: 'button', onclick: () => answer({ kind: 'confirm', value: true }) }, t('missYes')),
@@ -478,6 +529,7 @@ function sameScreen() {
         h('p', { class: 'lede' }, t('sameDetail', { from, to })),
         wikiPanel(state.card, { flagSpan: state.reveal.claimSpan }),
         sourcePanel(state.card, { evidenceSpan: state.reveal.quoteSpan, withLink: false }),
+        vetRow(state.card),
         h('div', { class: 'spacer' }),
         h('div', { class: 'actions' }, h('button', { type: 'button', class: 'button', onclick: () => nextCard() }, t('next'), icon(ICONS.next))),
     );
@@ -505,9 +557,13 @@ function caughtScreen() {
         h('p', { class: 'lede' }, t('caughtDetail', { from: r.from, to: r.to })),
         wikiPanel(card, { flagSpan: r.claimSpan }),
         sourcePanel(card, { evidenceSpan: r.quoteSpan, withLink: false }),
+        vetRow(card),
         h('div', { style: 'margin-top: 14px; display: flex; flex-direction: column; gap: 4px' },
             card.monthlyViews != null && h('p', { class: 'note' }, t('readers', { n: fmt(card.monthlyViews) })),
-            h('p', { class: 'note muted' }, r.fixEnabled ? t('caution') : t('fixDisabled'))),
+            h('p', { class: 'note muted' }, r.fixEnabled ? t('caution') : t('fixDisabled')),
+            // A puzzle link to a card outside the shared deck opens only for
+            // people with a key: say so before it's sent.
+            ACCESS !== 'open' && !card.vetted && h('p', { class: 'note muted' }, t('inviteOnlyLink'))),
         h('div', { class: 'spacer' }),
         h('div', { class: 'actions' },
             r.fixEnabled && h('button', { type: 'button', class: 'button', onclick: () => hold('fix') }, t('fixIt')),
@@ -680,11 +736,11 @@ function askedScreen() {
 }
 
 function empty() {
-    const others = (state.topics?.topics || []).filter(x => x.open > 0 && x.id !== state.topic);
+    const others = VISITOR ? [] : (state.topics?.topics || []).filter(x => x.open > 0 && x.id !== state.topic);
     show(
         bar(),
         h('h1', { style: 'margin-top: 12px' }, t('emptyTitle')),
-        h('p', { class: 'lede' }, t('emptyDetail')),
+        h('p', { class: 'lede' }, t(VISITOR ? 'visitorEmptyDetail' : 'emptyDetail')),
         others.length > 0 && h('section', { style: 'margin-top: 24px' }, h('h2', { class: 'label' }, t('otherTopics')),
             h('div', { class: 'chips' }, others.map(x => h('button', { type: 'button', class: 'chip', onclick: () => startTopic(x.id) }, x.label, h('span', { class: 'count' }, fmt(x.open)))))),
     );
@@ -699,6 +755,7 @@ async function puzzlePage(id) {
     let data;
     try { data = await api(`/api/card/${id}`); } catch (err) {
         if (err.status === 404) return closedPage('gone');
+        if (err.status === 403) return closedPage('private');
         return showError(() => puzzlePage(id));
     }
     if (data.status === 'fixed' && data.fixed) return fixPage(id, data);
@@ -709,14 +766,15 @@ async function puzzlePage(id) {
     cardScreen({ banner: dealt.has(id) ? null : t('puzzleBanner') });
 }
 
-// A linked card that can no longer be played: asked about, dismissed,
-// disputed ('closed'), or no longer in the cards file ('gone'). Said plainly
-// rather than dropping the visitor on the home page as if the link were broken.
+// A linked card that can't be played: asked about, dismissed, disputed
+// ('closed'), no longer in the cards file ('gone'), or, for a visitor without
+// a key, outside the shared deck ('private'). Said plainly rather than
+// dropping the visitor on the home page as if the link were broken.
 function closedPage(why) {
     show(
         bar(),
-        h('h1', { style: 'margin-top: 12px' }, t(why === 'gone' ? 'goneTitle' : 'closedTitle')),
-        h('p', { class: 'lede' }, t(why === 'gone' ? 'goneDetail' : 'closedDetail')),
+        h('h1', { style: 'margin-top: 12px' }, t(`${why}Title`)),
+        h('p', { class: 'lede' }, t(`${why}Detail`)),
         h('div', { class: 'spacer' }),
         h('div', { class: 'actions' }, h('button', { type: 'button', class: 'button', onclick: () => startTopic(state.topic) }, t('findOne'), icon(ICONS.next))),
     );
@@ -745,6 +803,72 @@ async function fixPage(id, preloaded = null) {
     );
 }
 
+// ---------- The shared deck (the owner's) ----------
+
+// Under a card, for the owner: whether it is in the shared deck, the cards
+// visitors without a key can play, and the switch to put it in or take it out.
+function vetRow(card) {
+    if (!OWNER || card.warmUp) return null;
+    const row = h('p', { class: 'vet-row' });
+    const set = async on => {
+        try {
+            const r = await api('/api/vet', { method: 'POST', body: { card: card.id, on } });
+            card.vetted = r.vetted;
+        } catch { return toast(t('error')); }
+        render();
+    };
+    const render = () => row.replaceChildren(...(card.vetted
+        ? [h('span', { class: 'quiet' }, `✓ ${t('deckIn')}`),
+            h('button', { type: 'button', class: 'inline-button', onclick: () => copyText(`${origin()}/c/${card.id}`) }, icon(ICONS.copy, 16), t('copyLink')),
+            h('button', { type: 'button', class: 'inline-button muted', onclick: () => set(false) }, t('deckRemove'))]
+        : [h('button', { type: 'button', class: 'inline-button', onclick: () => set(true) }, t('deckAdd'))]));
+    render();
+    return row;
+}
+
+// A card id on its own or in a link (/c/<id>, /f/<id>).
+const cardIdIn = text => (String(text).trim().match(/(?:^|\/)([0-9a-f]{12})(?:$|[/?#])/) || [])[1] || null;
+
+async function deckPage() {
+    go('/deck');
+    if (!OWNER) return home();
+    let data;
+    try { data = await api('/api/vetted'); } catch { return showError(deckPage); }
+    const input = h('input', { class: 'deck-input', type: 'text', placeholder: t('deckPaste'), 'aria-label': t('deckPaste'), autocomplete: 'off' });
+    const add = async e => {
+        e.preventDefault();
+        const id = cardIdIn(input.value);
+        if (!id) return toast(t('deckNotFound'));
+        try { await api('/api/vet', { method: 'POST', body: { card: id, on: true } }); } catch (err) {
+            return toast(err.status === 404 ? t('deckNotFound') : t('error'));
+        }
+        deckPage();
+    };
+    const remove = async id => {
+        try { await api('/api/vet', { method: 'POST', body: { card: id, on: false } }); } catch { return toast(t('error')); }
+        deckPage();
+    };
+    const open = (e, id) => { e.preventDefault(); go(`/c/${id}`); puzzlePage(id); };
+    const list = data.cards.length
+        ? h('ul', { class: 'deck-list' }, data.cards.map(c => h('li', { class: 'deck-item' },
+            h('div', { class: 'row' },
+                h('a', { href: `/c/${c.id}`, onclick: e => open(e, c.id) }, c.pageTitle || c.id),
+                h('span', { class: 'quiet' }, t(`deckStatus_${c.status}`))),
+            c.claim && h('p', { class: 'note muted deck-claim' }, c.claim),
+            h('div', { class: 'deck-actions' },
+                h('button', { type: 'button', class: 'inline-button', onclick: () => copyText(`${origin()}/c/${c.id}`) }, icon(ICONS.copy, 16), t('copyLink')),
+                h('button', { type: 'button', class: 'inline-button muted', onclick: () => remove(c.id) }, t('deckRemove'))))))
+        : h('p', { class: 'note muted', style: 'margin-top: 20px' }, t('deckEmpty'));
+    show(
+        bar(),
+        h('h1', { style: 'margin-top: 12px' }, t('deckTitle')),
+        h('p', { class: 'lede' }, t('deckLede')),
+        h('form', { class: 'deck-form', onsubmit: add }, input, h('button', { type: 'submit', class: 'small-button' }, t('deckAddButton'))),
+        data.cards.length > 0 && h('p', { class: 'quiet', style: 'margin-top: 16px' }, t(data.cards.length === 1 ? 'deckCountOne' : 'deckCount', { n: fmt(data.cards.length), playable: fmt(data.playable) })),
+        list,
+    );
+}
+
 // ---------- Routing ----------
 
 async function route() {
@@ -752,12 +876,14 @@ async function route() {
     const path = location.pathname;
     let m;
     if ((m = path.match(/^\/t\/([a-z-]+)$/))) {
+        if (VISITOR) return home();
         if (!state.topics) { try { state.topics = await api('/api/topics'); } catch { /* chips can wait */ } }
         return startTopic(m[1]);
     }
     if ((m = path.match(/^\/c\/([0-9a-f]{12})$/))) return puzzlePage(m[1]);
     if ((m = path.match(/^\/f\/([0-9a-f]{12})$/))) return fixPage(m[1]);
     if (path === '/about') return about();
+    if (path === '/deck' && OWNER) return deckPage();
     return home();
 }
 
