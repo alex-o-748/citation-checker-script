@@ -984,7 +984,7 @@ Rationale and the outstanding benchmark re-run: `docs/design-plans/2026-08-04-so
 
 ### UI localization — every user-facing string goes through `this.t()`
 
-The sidebar UI is localized (currently French, Spanish, Russian and Hebrew); the LLM prompts in `core/prompts.js` stay English, because the few-shot examples are tuned against the benchmark. Three pieces in `main.js`, all just above the `WikipediaSourceVerifier` class:
+The sidebar UI is localized (currently French, Spanish, Russian and Hebrew); the LLM prompts in `core/prompts.js` stay English, because the few-shot examples are tuned against the benchmark. The message tables and detection functions below live in `core/i18n.js` (inlined into `main.js` by `scripts/sync-main.js` like every other `core/` module):
 
 | Piece | Holds |
 |-------|-------|
@@ -996,7 +996,7 @@ The sidebar UI is localized (currently French, Spanish, Russian and Hebrew); the
 
 `this.t('Verify Claim')` looks the string up in the active table and falls back to the English key, so a missing translation degrades to English rather than showing a key. Interpolate with `{name}` placeholders: `this.t('Set {name} API Key', { name })`.
 
-**To add a user-facing string:** wrap it in `this.t()` and add it to *every* table. **To add a language:** write its table, register it in `MESSAGES` and `PROMPT_LANGUAGES` (and `core/prompts.js`'s `COMMENT_LANGUAGE_NAMES`, then `npm run build`); `detectUiLang()` and `localizeSystemPrompt()` pick it up with no further wiring. A right-to-left language also goes in `RTL_LANGS`.
+**To add a user-facing string:** wrap it in `this.t()` and add it to *every* table. **To add a language:** in `core/i18n.js`, write its table and register it in `MESSAGES` and `PROMPT_LANGUAGES` (also `core/prompts.js`'s `COMMENT_LANGUAGE_NAMES`), then `npm run build`; `detectUiLang()` and `localizeSystemPrompt()` pick it up with no further wiring. A right-to-left language also goes in `RTL_LANGS`.
 
 **LLM comment language is not gated on a full UI translation.** `localizeSystemPrompt()` names the language explicitly for `fr`/`es` (via `PROMPT_LANGUAGES`, matching the sidebar), but for any other non-English wiki — one with no `MESSAGES` table at all — it falls back to a generic "write in the same language as the claim and source text" directive driven by `detectArticleLangCode()`. So a claim checked on, say, de.wikipedia gets German comments even though the sidebar itself stays English. Only `source_quote` is exempt in all cases: it must stay verbatim in the source's own language, since it's checked character-for-character against the source text.
 
