@@ -234,3 +234,17 @@ test('preview text wraps without losing the marked words, and escapes the card t
     assert.match(fixSvg(CARD), /Wikipedia said/);
     assert.doesNotMatch(puzzleSvg(CARD), /1998/, 'a puzzle preview never shows the answer');
 });
+
+test('vet events add a card to the shared deck and take it out, and replay', () => {
+    const state = createState();
+    applyEvent(state, { t: 'vet', card: 'a', on: true, at: '2026-12-08T10:00:00Z' });
+    applyEvent(state, { t: 'vet', card: 'b', on: true, at: '2026-12-08T10:01:00Z' });
+    applyEvent(state, { t: 'vet', card: 'a', on: false, at: '2026-12-08T10:02:00Z' });
+    applyEvent(state, { t: 'vet', card: 'c', on: 'maybe' });
+    assert.deepEqual([...state.vetted.keys()], ['b']);
+    assert.equal(state.cards.size, 0, 'vetting leaves the card\'s play state alone');
+    const store = createStore();
+    store.record({ t: 'vet', card: 'b', on: true });
+    assert.equal(store.isVetted('b'), true);
+    assert.equal(store.isVetted('a'), false);
+});

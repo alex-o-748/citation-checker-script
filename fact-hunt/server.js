@@ -14,6 +14,10 @@
 //   WIKI_CHECKS    "off" to skip calls to Wikipedia (local development only:
 //                  "Did it work?" then always says yes)
 //   FONT_DIR       folder of .ttf/.otf files for the preview images
+//   OWNER_KEY      the owner's key: the whole app, plus choosing which cards
+//                  go in the shared deck. Setting it (or INVITE_KEYS) makes
+//                  the app invite-only: without a key, only the shared deck
+//   INVITE_KEYS    comma-separated keys for invited players: the whole app
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -25,6 +29,7 @@ import { createDeck, publicCard, reveal, judgeTap, topicCounts, nextCard, snapsh
 import { checkSentence, revertedRevisions } from './lib/wiki.js';
 import { metaTags, pageMeta } from './lib/share.js';
 import { fixSvg, puzzleSvg, renderPng } from './lib/og.js';
+import { createAccess, parseKeys, seesAll } from './lib/access.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(HERE, 'public');
@@ -85,6 +90,7 @@ export function createApp({
     fixOverride = null,
     wikiChecks = true,
     fontDir = null,
+    access = createAccess(),
     now = () => new Date(),
     random = Math.random,
     readPublic = name => readFile(join(PUBLIC, name)),
@@ -96,8 +102,14 @@ export function createApp({
     const isOpen = card => store.card(card.id).status === 'open';
     const fixedSnapshot = id => store.state.cards.get(id)?.fix?.snapshot || null;
     const absolute = path => (baseUrl ? `${baseUrl.replace(/\/$/, '')}${path}` : null);
+    // A visitor without a key sees only the shared deck. A fixed card's page
+    // is everyone's, since the fix is already public on Wikipedia.
+    const visible = (id, level) => seesAll(level) || store.isVetted(id);
+    const cardsFor = level => (seesAll(level) ? deck.all() : deck.all().filter(c => store.isVetted(c.id)));
+    const shown = (card, opts) => ({ ...publicCard(card, opts), vetted: store.isVetted(card.id) });
+    const notShared = res => send(res, 403, { error: 'not_shared' });
 
-    async function page(res, kind, params = {}) {
+    async function page(res, kind, params = {}, level = 'open') {
         const template = (await readPublic('index.html')).toString('utf8');
         let image = null;
         let path = '/';
@@ -105,7 +117,9 @@ export function createApp({
         if (kind === 'puzzle') { image = absolute(`/og/c/${params.card.id}.png`); path = `/c/${params.card.id}`; }
         if (kind === 'topic') path = `/t/${params.topicId}`;
         const meta = metaTags({ ...pageMeta(kind, params), url: absolute(path), image });
-        send(res, 200, template.replace('<!--META-->', meta), { 'Content-Type': CONTENT_TYPES['.html'], 'Cache-Control': 'no-cache' });
+        // The page shapes itself to the level; the API enforces it.
+        const accessMeta = `<meta name="fact-hunt-access" content="${level}">`;
+        send(res, 200, template.replace('<!--META-->', `${meta}\n    ${accessMeta}`), { 'Content-Type': CONTENT_TYPES['.html'], 'Cache-Control': 'no-cache' });
     }
 
     async function staticFile(res, name) {
@@ -119,14 +133,14 @@ export function createApp({
         }
     }
 
-    function stats() {
+    function stats(level) {
         const fixes = [...store.state.cards.entries()]
             .filter(([, c]) => c.status === 'fixed' && c.fix?.snapshot)
             .sort((a, b) => Date.parse(b[1].fix.at) - Date.parse(a[1].fix.at));
         const latest = fixes[0];
         return {
             fixed: store.state.counts.fixed,
-            open: deck.all().filter(isOpen).length,
+            open: cardsFor(level).filter(isOpen).length,
             latest: latest ? {
                 id: latest[0],
                 pageTitle: latest[1].fix.snapshot.pageTitle,
@@ -136,13 +150,13 @@ export function createApp({
         };
     }
 
-    async function api(req, res, url, session) {
+    async function api(req, res, url, session, level) {
         const parts = url.pathname.split('/').filter(Boolean); // ['api', ...]
         const route = parts[1];
 
         if (req.method === 'GET' && route === 'topics') {
-            const counts = topicCounts(deck.all(), isOpen);
-            return send(res, 200, { topics: TOPICS.map(t => ({ ...t, open: counts[t.id] })), any: counts[ANY_TOPIC], ...stats(), fixEnabled: gate().enabled });
+            const counts = topicCounts(cardsFor(level), isOpen);
+            return send(res, 200, { topics: TOPICS.map(t => ({ ...t, open: counts[t.id] })), any: counts[ANY_TOPIC], ...stats(level), fixEnabled: gate().enabled, access: level });
         }
 
         if (req.method === 'GET' && route === 'next') {
@@ -153,14 +167,15 @@ export function createApp({
             // Warm-up: a new visitor's first card is one already fixed.
             if (answered.size === 0 && url.searchParams.get('warmup') !== 'no') {
                 // From the chosen topic when there is one, else any.
-                const fixed = [...store.state.cards.entries()].filter(([, c]) => c.status === 'fixed' && c.fix?.snapshot);
+                const fixed = [...store.state.cards.entries()].filter(([id, c]) => c.status === 'fixed' && c.fix?.snapshot && visible(id, level));
                 const warm = fixed.find(([, c]) => topic === ANY_TOPIC || (c.fix.snapshot.topics || []).includes(topic)) || fixed[0];
                 if (warm) return send(res, 200, { card: publicCard(warm[1].fix.snapshot, { warmUp: true }), left: null });
             }
             const isAvailable = c => isOpen(c) && !answered.has(c.id) && !store.heldByOther(c.id, session);
-            const card = nextCard(deck.all(), { topic, isAvailable, random });
-            const left = deck.all().filter(c => (topic === ANY_TOPIC || (c.topics || []).includes(topic)) && isAvailable(c)).length;
-            return send(res, 200, { card: card ? publicCard(card) : null, left });
+            const cards = cardsFor(level);
+            const card = nextCard(cards, { topic, isAvailable, random });
+            const left = cards.filter(c => (topic === ANY_TOPIC || (c.topics || []).includes(topic)) && isAvailable(c)).length;
+            return send(res, 200, { card: card ? shown(card) : null, left });
         }
 
         if (req.method === 'GET' && route === 'card' && CARD_ID.test(parts[2] || '')) {
@@ -168,9 +183,10 @@ export function createApp({
             const card = deck.get(id);
             const snap = fixedSnapshot(id);
             const status = store.card(id).status;
-            if (card && status === 'open') return send(res, 200, { card: publicCard(card), status });
-            if (snap) return send(res, 200, { card: publicCard(snap), status, fixed: { ...reveal(snap, { projectPage }), at: store.card(id).fix.at } });
-            if (card) return send(res, 200, { card: publicCard(card), status });
+            if (card && status === 'open') return visible(id, level) ? send(res, 200, { card: shown(card), status }) : notShared(res);
+            if (snap) return send(res, 200, { card: shown(snap), status, fixed: { ...reveal(snap, { projectPage }), at: store.card(id).fix.at } });
+            if (card && !visible(id, level)) return notShared(res);
+            if (card) return send(res, 200, { card: shown(card), status });
             return send(res, 404, { error: 'not_found' });
         }
 
@@ -179,6 +195,7 @@ export function createApp({
             const body = await readJson(req);
             const card = deck.get(body.card) || fixedSnapshot(body.card);
             if (!card) return send(res, 404, { error: 'not_found' });
+            if (!visible(card.id, level)) return notShared(res);
             const warmUp = Boolean(fixedSnapshot(body.card)) && store.card(body.card).status !== 'open';
             let kind;
             let result;
@@ -206,6 +223,7 @@ export function createApp({
             const body = await readJson(req);
             const card = deck.get(body.card);
             if (!card || store.card(card.id).status !== 'open') return send(res, 404, { error: 'not_open' });
+            if (!visible(card.id, level)) return notShared(res);
             if (body.action !== 'fix' && body.action !== 'ask') return send(res, 400, { error: 'action' });
             if (body.action === 'fix' && !gate().enabled) return send(res, 403, { error: 'fix_disabled' });
             if (store.heldByOther(card.id, session)) return send(res, 409, { error: 'held' });
@@ -220,6 +238,7 @@ export function createApp({
             const state = store.card(body.card);
             if (state.status === 'fixed') return send(res, 200, { fixed: true, revisionId: state.fix.revisionId });
             if (!card) return send(res, 404, { error: 'not_found' });
+            if (!visible(card.id, level)) return notShared(res);
             const last = lastCheck.get(card.id) || 0;
             if (now().getTime() - last < CHECK_COOLDOWN_MS) return send(res, 429, { error: 'too_soon' });
             lastCheck.set(card.id, now().getTime());
@@ -241,6 +260,7 @@ export function createApp({
             if (!session) return send(res, 400, { error: 'session' });
             const body = await readJson(req);
             if (!deck.get(body.card)) return send(res, 404, { error: 'not_found' });
+            if (!visible(body.card, level)) return notShared(res);
             store.record({ t: 'asked', card: body.card, session });
             return send(res, 200, { asked: true });
         }
@@ -256,6 +276,7 @@ export function createApp({
             const body = await readJson(req);
             if (!CARD_ID.test(String(body.card || '')) || !OPEN_TARGETS.includes(body.target)) return send(res, 400, { error: 'opened' });
             if (!deck.get(body.card) && !fixedSnapshot(body.card)) return send(res, 404, { error: 'not_found' });
+            if (!visible(body.card, level) && !fixedSnapshot(body.card)) return notShared(res);
             // Whether this reader had answered the card yet: context sought
             // before deciding reads differently from curiosity after.
             const answered = Boolean(session && store.answered(session).has(body.card));
@@ -263,10 +284,34 @@ export function createApp({
             return send(res, 200, { ok: true });
         }
 
+        // The owner's shared deck: what visitors without a key can play.
+        if (req.method === 'POST' && route === 'vet') {
+            if (level !== 'owner') return send(res, 403, { error: 'owner_only' });
+            const body = await readJson(req);
+            const id = String(body.card || '');
+            if (!CARD_ID.test(id) || typeof body.on !== 'boolean') return send(res, 400, { error: 'vet' });
+            if (!deck.get(id) && !fixedSnapshot(id)) return send(res, 404, { error: 'not_found' });
+            if (store.isVetted(id) !== body.on) store.record({ t: 'vet', card: id, session, on: body.on });
+            return send(res, 200, { card: id, vetted: store.isVetted(id) });
+        }
+
+        if (req.method === 'GET' && route === 'vetted') {
+            if (level !== 'owner') return send(res, 403, { error: 'owner_only' });
+            const cards = [...store.state.vetted.entries()]
+                .sort((a, b) => (Date.parse(b[1]) || 0) - (Date.parse(a[1]) || 0))
+                .map(([id, at]) => {
+                    const card = deck.get(id) || fixedSnapshot(id);
+                    // 'gone': out of the cards file (its sentence changed) and never fixed here.
+                    return { id, at, status: card ? store.card(id).status : 'gone', pageTitle: card?.pageTitle ?? null, claim: card?.claim.text ?? null };
+                });
+            return send(res, 200, { cards, playable: cards.filter(c => c.status === 'open' && deck.get(c.id)).length });
+        }
+
         return send(res, 404, { error: 'not_found' });
     }
 
-    async function og(res, kind, id) {
+    async function og(res, kind, id, level) {
+        if (kind === 'c' && !visible(id, level) && !fixedSnapshot(id)) return send(res, 404, 'Not found');
         const card = kind === 'f' ? fixedSnapshot(id) : (deck.get(id) || fixedSnapshot(id));
         if (!card) return send(res, 404, 'Not found');
         const key = `${kind}/${id}`;
@@ -285,26 +330,40 @@ export function createApp({
             const rawSession = req.headers['x-session'];
             const session = typeof rawSession === 'string' && SESSION.test(rawSession) ? rawSession : null;
             const path = url.pathname;
+            const level = access.of(req);
 
-            if (path.startsWith('/api/')) return await api(req, res, url, session);
+            if (path.startsWith('/api/')) return await api(req, res, url, session, level);
             if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
 
             let m;
-            if ((m = path.match(/^\/og\/(c|f)\/([0-9a-f]{12})\.png$/))) return await og(res, m[1], m[2]);
-            if (path === '/' || path === '/about') return await page(res, 'home');
+            if ((m = path.match(/^\/og\/(c|f)\/([0-9a-f]{12})\.png$/))) return await og(res, m[1], m[2], level);
+            // An invite link: ?key=… on any page. Keep the key in a cookie and
+            // send the browser on without it in the address, so it isn't
+            // copied into a shared link. An empty key forgets the cookie; a
+            // wrong one is ignored.
+            if (url.searchParams.has('key')) {
+                const key = url.searchParams.get('key');
+                url.searchParams.delete('key');
+                const headers = { Location: `${path}${url.search}`, 'Cache-Control': 'no-store' };
+                const secure = Boolean(baseUrl && baseUrl.startsWith('https:'));
+                if (!key) headers['Set-Cookie'] = access.cookie(null, { secure });
+                else if (access.levelOf(key)) headers['Set-Cookie'] = access.cookie(key, { secure });
+                return send(res, 302, '', headers);
+            }
+            if (path === '/' || path === '/about' || path === '/deck') return await page(res, 'home', {}, level);
             if ((m = path.match(/^\/t\/([a-z-]+)$/))) {
                 const topic = TOPICS.find(t => t.id === m[1]);
                 if (!topic) return send(res, 404, 'Not found');
-                const counts = topicCounts(deck.all(), isOpen);
-                return await page(res, 'topic', { topicId: topic.id, count: counts[topic.id] });
+                const counts = topicCounts(cardsFor(level), isOpen);
+                return await page(res, 'topic', { topicId: topic.id, count: counts[topic.id] }, level);
             }
             if ((m = path.match(/^\/c\/([0-9a-f]{12})$/))) {
-                const card = deck.get(m[1]) || fixedSnapshot(m[1]);
-                return card ? await page(res, 'puzzle', { card }) : await page(res, 'home');
+                const card = (visible(m[1], level) && deck.get(m[1])) || fixedSnapshot(m[1]);
+                return card ? await page(res, 'puzzle', { card }, level) : await page(res, 'home', {}, level);
             }
             if ((m = path.match(/^\/f\/([0-9a-f]{12})$/))) {
                 const card = fixedSnapshot(m[1]);
-                return card ? await page(res, 'fix', { card }) : await page(res, 'home');
+                return card ? await page(res, 'fix', { card }, level) : await page(res, 'home', {}, level);
             }
             if (/^\/[a-z0-9-]+\.(js|css|svg|png|ico|txt)$/.test(path)) return await staticFile(res, path.slice(1));
             return send(res, 404, 'Not found');
@@ -355,6 +414,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             process.exit(1);
         }
     }
+    const access = createAccess({ ownerKey: env.OWNER_KEY || null, inviteKeys: parseKeys(env.INVITE_KEYS) });
+    console.log(access.gated ? 'fact-hunt: invite-only; visitors without a key see the shared deck' : 'fact-hunt: open to everyone (no OWNER_KEY or INVITE_KEYS)');
     const deck = createDeck({ file: env.CARDS_FILE || join(HERE, 'dev', 'sample-cards.json') });
     const store = createStore({ file: env.EVENTS_FILE || null });
     if (!deck.all().length) console.error(`fact-hunt: no cards in ${env.CARDS_FILE || 'the sample'}`);
@@ -366,6 +427,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         fixOverride: env.FIX_OVERRIDE || null,
         wikiChecks: env.WIKI_CHECKS !== 'off',
         fontDir: env.FONT_DIR || null,
+        access,
     });
     const port = Number(env.PORT || 8000);
     createServer(app.handle).listen(port, () => console.log(`fact-hunt: listening on ${port}`));

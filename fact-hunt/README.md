@@ -38,6 +38,25 @@ The list holds 445 of the 1,290 cards live on 2026-11-28: those GLM-5.3 called N
 
 The list doesn't grow on its own: a new finding isn't dealt until it has been rechecked and its card id added. Every listed card still has to pass the builder's other checks, so the app can show fewer than 445.
 
+## Invite-only, and the shared deck
+
+The app can be shared two ways. People you trust get an **invite link**, which opens the whole app. Anyone else sees only the **shared deck**: cards you have read yourself and added to it. Without either key set, the app is open to everyone, as before.
+
+| Who | How they get in | Sees |
+|---|---|---|
+| You | `https://fact-hunt.toolforge.org/?key=<OWNER_KEY>` | Everything, plus "Add to the shared deck" under every card and a **Shared deck** page (`/deck`) |
+| Invited players | `https://fact-hunt.toolforge.org/?key=<one of INVITE_KEYS>` | Everything |
+| Anyone else | Any link | The shared deck. The home page has one Start button and no topics; a link to a card outside the deck says it isn't open to everyone yet |
+
+**Adding cards to the shared deck.** Play a card. Under it, "Add to the shared deck" puts it in, and "Copy link" then copies its address. The **Shared deck** page lists every card in the deck with its status (a card leaves play when it is fixed, sent to the editors, or dropped from the cards file), and takes a pasted card link or id. Adding and removing are events in the event log (`t: 'vet'`), so the deck survives restarts and redeploys.
+
+- **A key goes in the address once.** The server keeps it in a cookie (400 days, `HttpOnly`) and redirects to the same page without it, so it isn't copied into a link someone shares. `?key=` with nothing after it forgets the cookie, so you can see the app as a visitor does.
+- **The server enforces it, not the page.** A visitor's requests for a card outside the deck get a 403 from every API route, its preview image is a 404, and its `/c/` page carries the home page's preview text.
+- **Removing a key from `INVITE_KEYS` locks its holders out** on their next request. Give each person or group their own key to make that possible.
+- **Fix pages (`/f/`) stay public**, since the fix is already on Wikipedia.
+- **Visitors can fix a shared card**, under the same stop rule as everyone else.
+- **Link previews follow the same rule.** Link-preview crawlers have no cookie, so a card outside the deck gets no rich preview, even when an invited player shares it. The caught screen says so under such a card.
+
 ## Configuration
 
 | Variable | |
@@ -50,6 +69,8 @@ The list doesn't grow on its own: a new finding isn't dealt until it has been re
 | `FIX_OVERRIDE` | `on` or `off`: the owner's switch over the stop rule (more than 10 reverted in a block of 50 fixes turns Fix off) |
 | `WIKI_CHECKS` | `off` for local development only |
 | `FONT_DIR` | A folder of `.ttf`/`.otf` files for the preview images, e.g. Inter and Source Serif 4 |
+| `OWNER_KEY` | Your key: the whole app, plus choosing the shared deck. Setting it (or `INVITE_KEYS`) makes the app invite-only |
+| `INVITE_KEYS` | Comma-separated keys for invited players. Each opens the whole app |
 
 ## API
 
@@ -62,8 +83,12 @@ The list doesn't grow on its own: a new finding isn't dealt until it has been re
 | `POST /api/hold` | `{card, action: fix|ask}`: holds the card for 20 minutes |
 | `POST /api/check` | Has the sentence changed? If so, the card is fixed |
 | `POST /api/asked`, `POST /api/shared` | Record a talk-page note, a share |
+| `POST /api/vet` | `{card, on: true\|false}`: adds a card to the shared deck or takes it out. Owner only |
+| `GET /api/vetted` | The shared deck, newest first, with each card's status. Owner only |
 | `POST /api/opened` | `{card, target: article\|source\|editor}`: a reader followed the link to the article or the source, or clicked "Open Wikipedia’s editor" on the fix screen. Recorded with whether they had answered the card yet |
 | `/c/:id`, `/f/:id`, `/t/:topic` | Puzzle, fix and topic pages, with Open Graph tags |
+| `/deck` | The owner's view of the shared deck |
+| `?key=` on any page | Stores an access key in a cookie and redirects without it |
 | `/og/c/:id.png`, `/og/f/:id.png` | Link preview images |
 
 Every API call carries `X-Session`, a random id the page makes and keeps in `localStorage`. That id is all that's stored about anyone.
@@ -99,6 +124,9 @@ toolforge envvars create CARDS_FILE /data/project/<batch-tool>/fact-hunt/cards.j
 toolforge envvars create EVENTS_FILE /data/project/fact-hunt/events.jsonl
 toolforge envvars create BASE_URL https://fact-hunt.toolforge.org
 toolforge envvars create PROJECT_PAGE User:Alaexis/Fact Hunt
+toolforge envvars create OWNER_KEY "$(openssl rand -hex 16)"          # invite-only from here on
+toolforge envvars create INVITE_KEYS "$(openssl rand -hex 12)"        # one per person or group, comma-separated
+toolforge envvars list                                                # your invite links are BASE_URL/?key=<key>
 toolforge webservice node20 shell            # then, inside: cd ~/www/js && npm install && exit
 toolforge webservice node20 start
 ```
