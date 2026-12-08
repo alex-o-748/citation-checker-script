@@ -137,13 +137,13 @@ Source text: "Professor Martin completed her PhD at Oxford in 1998 and joined th
 // write its free-text "comments" in that language. Keys are MediaWiki
 // content-language codes.
 //
-// Deliberately NOT named PROMPT_LANGUAGES, and withCommentLanguage() below
-// deliberately not named localizeSystemPrompt: main.js declares both of those
-// names itself, outside the <core-injected> block tests/i18n.test.js lifts
-// out of main.js by exact text match (FR_MESSAGES ... class
-// WikipediaSourceVerifier), so this module — injected into main.js wholesale
-// — would collide with them under the same names. This is the batch
-// pipeline's (service/verifier.js's) own copy of main.js's
+// Deliberately NOT named PROMPT_LANGUAGES: that name is core/i18n.js's, and
+// both modules get injected into the same <core-injected> block in main.js,
+// so a second top-level PROMPT_LANGUAGES here would collide with it.
+// withCommentLanguage() below is deliberately not named localizeSystemPrompt
+// either — that one stays a main.js-only method (it closes over `this.lang` /
+// `this.articleLangCode`, instance state the batch pipeline doesn't have).
+// This is the batch pipeline's (service/verifier.js's) own copy of main.js's
 // PROMPT_LANGUAGES/localizeSystemPrompt, kept in sync by
 // tests/prompts.test.js's cross-check rather than by sharing one
 // implementation.

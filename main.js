@@ -6,6 +6,2222 @@
     'use strict';
 
 // <core-injected>
+// --- core/i18n.js ---
+// UI localization: the per-language message tables and the functions that
+// pick a language for the sidebar and the LLM comment language. main.js's
+// WikipediaSourceVerifier.t() looks strings up in MESSAGES[this.lang]; the
+// interface is English by default, and only the on-screen UI, notifications,
+// dialogs and report output are localized — the LLM prompts (core/prompts.js)
+// stay in English by design, since the few-shot examples are tuned against
+// the benchmark.
+//
+// Strings are keyed by their English source text: `this.t('Verify Claim')`.
+// The per-language table supplies the override; a missing key falls back to
+// the English key itself, so untranslated strings degrade gracefully. Use
+// `{name}`-style placeholders for interpolation: t('Set {name} API Key', {name}).
+//
+// Adding a language: write its table, register it in MESSAGES, and add its
+// name to PROMPT_LANGUAGES so verdict comments come back in that language
+// too. detectUiLang() picks it up automatically — no other wiring, except
+// that a right-to-left language also goes in RTL_LANGS.
+// `tests/i18n.test.js` fails if a table drifts out of parity with French.
+
+const FR_MESSAGES = {
+    // Sidebar structure
+    'Selected Claim': 'Affirmation sélectionnée',
+    'Click on a reference number [1] next to a claim to verify it against its source.':
+        'Cliquez sur un numéro de référence [1] à côté d’une affirmation pour la vérifier par rapport à sa source.',
+    'Source Content': 'Contenu de la source',
+    'No source loaded yet.': 'Aucune source chargée pour le moment.',
+    'Verification Result': 'Résultat de la vérification',
+
+    // Buttons and inputs
+    'Close': 'Fermer',
+    'Set API Key': 'Définir la clé API',
+    'Verify Claim': 'Vérifier l’affirmation',
+    'Verifying...': 'Vérification…',
+    'Change Key': 'Modifier la clé',
+    'Remove API Key': 'Supprimer la clé API',
+    'Paste the source text here...': 'Collez le texte de la source ici…',
+    'Load Text': 'Charger le texte',
+    'Cancel': 'Annuler',
+    'Paste source text manually': 'Coller le texte de la source manuellement',
+    'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
+        'Remplacer le contenu récupéré de la source par un texte que vous collez (par ex. l’article complet de la Bibliothèque Wikipédia)',
+    'Verify All Citations': 'Vérifier toutes les citations',
+    'Stop': 'Arrêter',
+    'Back to Report': 'Retour au rapport',
+    'Save': 'Enregistrer',
+    'Give feedback': 'Signaler un problème',
+
+    // Feedback controls
+    'Was this right?': 'Est-ce correct ?',
+    'Yes': 'Oui',
+    'No': 'Non',
+    'This verdict looks right': 'Ce verdict semble correct',
+    'This verdict looks wrong': 'Ce verdict semble erroné',
+    'What should it have been?': 'Quel aurait dû être le verdict ?',
+    'Thanks — recorded.': 'Merci — c’est enregistré.',
+    'Could not record that, sorry.': 'Impossible d’enregistrer, désolé.',
+    'Comment': 'Commenter',
+    'Edit Section': 'Modifier la section',
+
+    // Provider info
+    '✓ Using your {name} API key': '✓ Utilisation de votre clé API {name}',
+    '✓ Free to use. Optional: ': '✓ Gratuit. Facultatif : ',
+    'add your {name} API key': 'ajoutez votre clé API {name}',
+    '✓ Free to use': '✓ Gratuit',
+    'API key configured for {name}': 'Clé API configurée pour {name}',
+    'API key required for {name}': 'Clé API requise pour {name}',
+    'Results are logged for research. Your username is not recorded.':
+        'Les résultats sont enregistrés à des fins de recherche. Votre nom d’utilisateur n’est pas enregistré.',
+    'Claim scope': 'Portée de l’affirmation',
+    'Full claim': 'Affirmation complète',
+    'Last sentence only': 'Dernière phrase uniquement',
+    '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
+        '« Dernière phrase uniquement » évite de signaler une affirmation de plusieurs phrases comme non étayée simplement parce qu’une phrase précédente manque de source.',
+    'Rank problems by severity': 'Classer les problèmes par gravité',
+    // Lead check (core/lead-check.js)
+    'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
+        '« Vérifier toutes les citations » compare aussi chaque phrase du résumé introductif au reste de l\'article, car une affirmation du résumé introductif peut être sourcée dans le corps de l\'article. Une citation du résumé introductif qui ne soutient qu\'une partie de son affirmation est alors mise de côté plutôt que comptée comme un problème. Quelques appels supplémentaires au modèle par article.',
+    'Check the lead against the body':
+        'Comparer le résumé introductif au corps de l\'article',
+    'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
+        'Cette citation se trouve dans le résumé introductif, où une affirmation peut être sourcée par le corps de l\'article plutôt que par sa propre citation. Ce verdict peut seulement signifier que la source ne soutient qu\'une partie de la phrase. « Vérifier toutes les citations » compare aussi le résumé introductif au corps de l\'article.',
+    'Set aside: lead':
+        'Mise de côté : résumé introductif',
+    'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
+        'Dans le résumé introductif, une affirmation peut être sourcée par le corps de l\'article plutôt que par sa propre citation : une citation du résumé introductif qui ne soutient qu\'une partie de son affirmation, ou rien de celle-ci, n\'est donc pas comptée comme un problème. La comparaison ci-dessus couvre ce que dit le corps de l\'article. Ces citations méritent un coup d\'œil si l\'affirmation est contestée.',
+    '{covered} of {total} lead sentences are covered in the body.':
+        '{covered} phrases du résumé introductif sur {total} sont couvertes par le corps de l\'article.',
+    'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
+        'Le corps de l\'article est long : seules les sections les plus proches du résumé introductif ont été envoyées. Une phrase signalée comme absente du corps peut se trouver dans une section omise.',
+    'Covered in the body ({count})':
+        'Couvertes par le corps de l\'article ({count})',
+    'Lead vs body':
+        'Résumé introductif et corps de l\'article',
+    'Contradicts the body':
+        'Contredit le corps de l\'article',
+    'Not covered in the body':
+        'Absent du corps de l\'article',
+    'From the body':
+        'Dans le corps de l\'article',
+    'Section: {section}':
+        'Section : {section}',
+    'Checking the lead against the body':
+        'Comparaison du résumé introductif au corps de l\'article',
+    '! Lead sentence !! Finding !! Quote from the body !! Comments':
+        '! Phrase du résumé introductif !! Constat !! Citation du corps de l\'article !! Commentaires',
+    'Lead sentence: {text}':
+        'Phrase du résumé introductif : {text}',
+    'This article has no body to check the lead against.':
+        'Cet article n\'a pas de corps auquel comparer le résumé introductif.',
+    '{count} lead citation set aside':
+        '{count} citation du résumé introductif mise de côté',
+    '{count} lead citations set aside':
+        '{count} citations du résumé introductif mises de côté',
+    'Citations':
+        'Citations',
+    'Details':
+        'Détails',
+    'Edit section':
+        'Modifier la section',
+    'Back':
+        'Retour',
+    'Copy report':
+        'Copier le rapport',
+    'Wikitext':
+        'Wikicode',
+    'Plain text':
+        'Texte brut',
+    '{count} hidden by filter':
+        '{count} masquées par le filtre',
+    'runs after the citations':
+        'après les citations',
+    'checking, {done} of {total}':
+        'vérification, {done} sur {total}',
+    '{covered} of {total} sentences covered':
+        '{covered} phrases sur {total} couvertes',
+    'not checked (stopped)':
+        'non vérifié (arrêt)',
+    '{count} lead sentence could not be checked.':
+        '{count} phrase du résumé introductif n\'a pas pu être vérifiée.',
+    '{count} lead sentences could not be checked.':
+        '{count} phrases du résumé introductif n\'ont pas pu être vérifiées.',
+    '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
+        '{count} citation du résumé introductif a été mise de côté : sa source ne soutient qu\'une partie de son affirmation, et dans le résumé introductif le reste peut être couvert par le corps de l\'article.',
+    '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
+        '{count} citations du résumé introductif ont été mises de côté : leurs sources ne soutiennent qu\'une partie de leurs affirmations, et dans le résumé introductif le reste peut être couvert par le corps de l\'article.',
+    // Uncited-text check (core/uncited-check.js)
+    'Check uncited text against general knowledge':
+        'Vérifier le texte sans référence avec les connaissances générales',
+    'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
+        'Avec un fournisseur gratuit, cette vérification utilise {model} ; avec un fournisseur qui utilise sa propre clé API, le modèle de ce fournisseur.',
+    'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
+        '« Vérifier toutes les citations » vérifie aussi les phrases sans référence à l\'aide des connaissances générales du modèle, et signale jusqu\'à trois phrases qui semblent fausses, pour qu\'on leur trouve une source. Le modèle peut se tromper sur une phrase correcte : c\'est une invitation à vérifier, pas un constat. Quelques appels supplémentaires au modèle par article.',
+    'Uncited text':
+        'Texte sans référence',
+    '{count} of {total} sentences may be wrong':
+        '{count} phrases sur {total} peut-être fausses',
+    'nothing found in {total} sentences':
+        'rien trouvé dans {total} phrases',
+    'no uncited sentences to check':
+        'aucune phrase sans référence à vérifier',
+    'could not read the article text':
+        'impossible de lire le texte de l’article',
+    'nothing found in {checked} of {total} sentences':
+        'rien trouvé dans {checked} phrases sur {total}',
+    'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
+        'Vérifié avec {model}, à partir de ses connaissances générales et non d\'une source. Un signalement est une raison de chercher une source avant de modifier quoi que ce soit.',
+    'Only the first {count} of {total} sentences with no citation were checked.':
+        'Seules les {count} premières des {total} phrases sans référence ont été vérifiées.',
+    'Stopped after {done} of {total} sentences.':
+        'Arrêté après {done} phrases sur {total}.',
+    '{count} sentence with no citation could not be checked.':
+        '{count} phrase sans référence n\'a pas pu être vérifiée.',
+    '{count} sentences with no citation could not be checked.':
+        '{count} phrases sans référence n\'ont pas pu être vérifiées.',
+    'Doubted: “{text}”':
+        'Mis en doute : « {text} »',
+    'No citation, may be wrong':
+        'Sans référence, peut-être faux',
+    'Run only this check on this article':
+        'Exécuter seulement cette vérification sur cet article',
+    'A check is already running.':
+        'Une vérification est déjà en cours.',
+    'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
+        'Paragraphes lus : {paragraphs} ; phrases : {sentences} ({cited} avec une référence, {uncited} sans).',
+    'Left out: {short} too short, {leadIns} introducing a list or quotation.':
+        'Écartées : {short} trop courtes, {leadIns} introduisant une liste ou une citation.',
+    'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
+        'Appels au modèle : {calls} ({failed} en échec) ; phrases signalées : {flagged}, affichées : {shown}.',
+    'Sentences checked ({count})':
+        'Phrases vérifiées ({count})',
+    'Checking uncited text':
+        'Vérification du texte sans référence',
+    'Check flagged citations against general knowledge':
+        'Vérifier les citations signalées avec les connaissances générales',
+    'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+        '« Vérifier toutes les citations » demande aussi au modèle, sans lui montrer la source, s’il a une raison de penser que chaque affirmation signalée est fausse. Celles dont il doute reçoivent un petit « ? », avec sa raison dans les détails, et passent en premier parmi les problèmes de même gravité dans l’ordre « Les plus graves d’abord ». Les autres restent telles quelles : une affirmation dont il ne doute pas n’est pas pour autant vraie. Quelques appels au modèle en plus par article.',
+    'Checking flagged claims against general knowledge':
+        'Vérification des affirmations signalées avec les connaissances générales',
+    'Without reading the source, the model believes: {comment}':
+        'Sans lire la source, le modèle pense : {comment}',
+    'Without reading the source, the model doubts this claim':
+        'Sans lire la source, le modèle doute de cette affirmation',
+    'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
+        'Effectue une vérification supplémentaire sur chaque citation signalée pour distinguer un fait essentiel contredit d’un détail mineur absent. Coûte un appel au modèle de plus par citation signalée.',
+    'Checking severity…': 'Évaluation de la gravité…',
+    'Checking severity of [{num}]': 'Évaluation de la gravité de [{num}]',
+    'Severity': 'Gravité',
+    'Key fact contradicted': 'Fait essentiel contredit',
+    'Detail contradicted': 'Détail contredit',
+    'Key fact not in source': 'Fait essentiel absent de la source',
+    'Only a minor detail missing': 'Seul un détail mineur manque',
+    'Unclear: source only partly read': 'Incertain : source lue en partie seulement',
+    'Unclear: not every cited source was read': 'Incertain : toutes les sources citées n’ont pas été lues',
+    'Second check found it supported': 'La seconde vérification la juge étayée',
+    'Not ranked': 'Non classé',
+    'Contradicted': 'Contredit',
+    'Not in source': 'Absent de la source',
+    '(minor)': '(mineur)',
+    'Order': 'Ordre',
+    'Article order': 'Ordre de l’article',
+    'Most serious first': 'Les plus graves d’abord',
+
+    // Verifier tab + first-run notification
+    'Verify': 'Vérifier',
+    'Verify claims against sources': 'Vérifier les affirmations par rapport aux sources',
+    'Source Verifier': 'Source Verifier',
+    'Source Verifier installed — click the ':
+        'Source Verifier installé — cliquez sur l’onglet ',
+    ' tab to get started.': ' pour commencer.',
+
+    // Source display
+    '✓ PDF content extracted{pageInfo}': '✓ Contenu PDF extrait{pageInfo}',
+    ' (page {page} of {total})': ' (page {page} sur {total})',
+    ' ({pages} pages)': ' ({pages} pages)',
+    '✓ Content fetched successfully': '✓ Contenu récupéré avec succès',
+    'Content will be fetched by AI during verification.':
+        'Le contenu sera récupéré par l’IA lors de la vérification.',
+    '⚠ The source is long and can only be checked partially.':
+        '⚠ La source est longue et ne peut être vérifiée que partiellement.',
+    'Source URL:': 'URL de la source :',
+    'No URL found. Please paste the source text below:':
+        'Aucune URL trouvée. Veuillez coller le texte de la source ci-dessous :',
+    'Manual Source Text:': 'Texte de source manuel :',
+    'No source loaded.': 'Aucune source chargée.',
+    'Click "Verify Claim" to verify the selected claim against the source.':
+        'Cliquez sur « Vérifier l’affirmation » pour vérifier l’affirmation sélectionnée par rapport à la source.',
+    'Part of a group of {count} citations: {numbers}':
+        'Fait partie d’un groupe de {count} citations : {numbers}',
+
+    // Verdicts (full, shown for a single verification)
+    'SUPPORTED': 'CONFIRMÉE',
+    'PARTIALLY SUPPORTED': 'PARTIELLEMENT CONFIRMÉE',
+    'NOT SUPPORTED': 'NON CONFIRMÉE',
+    'SOURCE UNAVAILABLE': 'SOURCE INDISPONIBLE',
+    'ERROR': 'ERREUR',
+    // Verdicts (short, shown on report cards/chips)
+    'Supported': 'Confirmée',
+    'Partial': 'Partielle',
+    'Not Supported': 'Non confirmée',
+    'Unavailable': 'Indisponible',
+    // Reason tag on a 'not supported' verdict
+    'Contradiction': 'Contradiction',
+    'Omission': 'Omission',
+
+    // Report progress
+    'Checking citation [{num}]': 'Vérification de la citation [{num}]',
+    'Fetching source for [{num}]': 'Récupération de la source pour [{num}]',
+    'Verifying citation [{num}]': 'Analyse de la citation [{num}]',
+    'Rate limited, retrying in {secs}s...':
+        'Limite de débit atteinte, nouvelle tentative dans {secs} s…',
+    'Checking combined sources {token}': 'Vérification des sources combinées {token}',
+    'Cancelled after {done} of {total} citations': 'Annulé après {done} sur {total} citations',
+    'Cancelled after {done} of {total} citation': 'Annulé après {done} sur {total} citation',
+    ' · ~{duration} remaining': ' · ~{duration} restant(e)(s)',
+
+    // Report summary
+    'supported': 'confirmées',
+    'partial': 'partielles',
+    'not supported': 'non confirmées',
+    'unavailable': 'indisponibles',
+    'errors': 'erreurs',
+    'skipped': 'ignorées',
+    'Skipped': 'Ignorée',
+    'Show {label} citations': 'Afficher les citations {label}',
+    'Hide {label} citations': 'Masquer les citations {label}',
+    '{count} citations checked': '{count} citations vérifiées',
+    '{count} citation checked': '{count} citation vérifiée',
+    '{citations} citations across {claims} claims':
+        '{citations} citations réparties sur {claims} affirmations',
+    '{citations} citations across {claims} claim':
+        '{citations} citations réparties sur {claims} affirmation',
+    ' · {input} input + {output} output tokens':
+        ' · {input} jetons d’entrée + {output} jetons de sortie',
+    'Revision: ': 'Révision : ',
+
+    // Report cards / groups
+    '⚠ Source is long, only partially checked.':
+        '⚠ Source longue, vérifiée partiellement seulement.',
+    '⚠ Combined sources are long, only partially checked.':
+        '⚠ Sources combinées longues, vérifiées partiellement seulement.',
+    'Checking combined sources…': 'Vérification des sources combinées…',
+    'All citations are hidden by the current filters. Click a filter above to show them.':
+        'Toutes les citations sont masquées par les filtres actuels. Cliquez sur un filtre ci-dessus pour les afficher.',
+
+    // Notifications / dialogs
+    'Report copied to clipboard!': 'Rapport copié dans le presse-papiers !',
+    'No citations found on this page.': 'Aucune citation trouvée sur cette page.',
+    'Are you sure you want to remove the stored API key?':
+        'Voulez-vous vraiment supprimer la clé API enregistrée ?',
+    'Enter your {name} API Key...': 'Saisissez votre clé API {name}…',
+    'Set {name} API Key': 'Définir la clé API {name}',
+    'Enter your {name} API Key to enable source verification:':
+        'Saisissez votre clé API {name} pour activer la vérification des sources :',
+    'Estimated time: ~{minutes} minutes.\n\nContinue?':
+        'Durée estimée : ~{minutes} minutes.\n\nContinuer ?',
+    'Estimated time: ~{minutes} minute.\n\nContinue?':
+        'Durée estimée : ~{minutes} minute.\n\nContinuer ?',
+
+    // Generated result comments
+    'No URL found in reference': 'Aucune URL trouvée dans la référence',
+    'None of the grouped sources could be retrieved.':
+        'Aucune des sources groupées n’a pu être récupérée.',
+    'Could not fetch source content': 'Impossible de récupérer le contenu de la source',
+
+    // Exported reports (wikitext + plain text)
+    'Citation verification report': 'Rapport de vérification des citations',
+    'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
+        'Ceci est une vérification expérimentale des sources de l’article par [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Les résultats sont à prendre avec précaution : tenez compte de ses [[:en:User:Alaexis/AI_Source_Verification#Limitations|limites]] et n’hésitez pas à laisser un retour sur [[:en:User_talk:Alaexis/AI_Source_Verification|la page de discussion de l’outil]].',
+    'Revision checked: ': 'Révision vérifiée : ',
+    '! # !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Verdict !! Source !! Citation !! Commentaires',
+    '{{tick}} Supported': '{{Oui-}} Confirmée',
+    '{{bang}} Partially supported': 'Partiellement confirmée',
+    '{{cross}} Not supported': '{{Non-}} Non confirmée',
+    '{{hmmm}} Source unavailable': 'Source indisponible',
+    "''(Combined sources are long, only partially checked.)''":
+        "''(Sources combinées longues, vérifiées partiellement seulement.)''",
+    "''(Source is long, only partially checked.)''":
+        "''(Source longue, vérifiée partiellement seulement.)''",
+    '(combined)': '(combinées)',
+    // Link text for the source column of the wikitext table: [url source]
+    'source': 'source',
+    "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
+        "'''Résumé :''' {supported} confirmées, {partial} partiellement confirmées, {notSupported} non confirmées, {unavailable} sources indisponibles sur {claims}.",
+    '{count} citations': '{count} citations',
+    '{count} citation': '{count} citation',
+    '{claims} claims ({citations} citations)': '{claims} affirmations ({citations} citations)',
+    '{claims} claim ({citations} citations)': '{claims} affirmation ({citations} citations)',
+    'a PublicAI-hosted open-source LLM': 'un LLM open source hébergé par PublicAI',
+    'a HuggingFace-hosted open-source LLM ({model})':
+        'un LLM open source hébergé par HuggingFace ({model})',
+    'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
+        'un LLM open source hébergé par Wikimedia Lift Wing ({model})',
+    'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] using {model} on ~~~~~.':
+        'Généré par [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] avec {model} le ~~~~~.',
+    ' Tokens used: {input} input, {output} output.':
+        ' Jetons utilisés : {input} en entrée, {output} en sortie.',
+    'Citation Verification Report: {title}': 'Rapport de vérification des citations : {title}',
+    'Provider: {name}': 'Fournisseur : {name}',
+    'Revision: {rev}': 'Révision : {rev}',
+    'Claim: {text}': 'Affirmation : {text}',
+    'Sources: {urls}': 'Sources : {urls}',
+    'Source: {url}': 'Source : {url}',
+    'Quote: "{text}"': 'Citation : « {text} »',
+    'Comments: {text}': 'Commentaires : {text}',
+    'From the source': 'Extrait de la source',
+    'Note: Combined sources are long, only partially checked.':
+        'Note : Sources combinées longues, vérifiées partiellement seulement.',
+    'Note: Source is long, only partially checked.':
+        'Note : Source longue, vérifiée partiellement seulement.',
+    'Tokens used: {input} input, {output} output':
+        'Jetons utilisés : {input} en entrée, {output} en sortie',
+    // Sidebar chrome and the state-driven panel
+    'Settings': 'Paramètres',
+    'Done': 'Terminé',
+    'Open settings': 'Ouvrir les paramètres',
+    'Upload PDF': 'Téléverser un PDF',
+    'or paste the text below': 'ou collez le texte ci-dessous',
+    'Click any citation number in the article to check whether its source actually supports the claim.':
+        'Cliquez sur un numéro de référence dans l’article pour vérifier si sa source appuie réellement l’affirmation.',
+    'Ready · free, no setup needed': 'Prêt · gratuit, aucune configuration',
+    'Ready · using your API key': 'Prêt · avec votre clé API',
+    'Add an API key in settings to start':
+        'Ajoutez une clé API dans les paramètres pour commencer',
+    'Checking citations…': 'Vérification des citations…',
+    'Model: {model}': 'Modèle : {model}',
+    // Verdict framing: the assessment is attributed, and each verdict says
+    // what the editor should do next.
+    'AI assessment': 'Évaluation par IA',
+    'Read the source before changing the article — this is a machine reading, not a fact.':
+        'Lisez la source avant de modifier l’article — il s’agit d’une lecture automatique, pas d’un fait.',
+    'Spot-check the source yourself — this is a machine reading, not a fact.':
+        'Vérifiez la source par vous-même — il s’agit d’une lecture automatique, pas d’un fait.',
+    'The tool could not read this source. Try pasting the text or uploading a PDF.':
+        'L’outil n’a pas pu lire cette source. Essayez de coller le texte ou de téléverser un PDF.',
+    'How accurate is this?': 'Quelle est la fiabilité de cet outil ?',
+    'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
+        'Sur 186 citations annotées par des humains, un signalement « non confirmée » a été validé par un relecteur dans environ deux tiers des cas. Considérez chaque verdict comme une raison de lire la source, et non comme une conclusion.',
+
+    // Status strip
+    'Could not extract claim text': 'Impossible d’extraire le texte de l’affirmation',
+    'Skipped (claim too short to check)': 'Ignorée (affirmation trop courte pour être vérifiée)',
+    'Skipped: the text before this citation ("{claim}") is too short to check as a claim.': 'Ignorée : le texte qui précède cette citation (« {claim} ») est trop court pour être vérifié comme une affirmation.',
+    'The text before this citation is too short to check as a claim.': 'Le texte qui précède cette citation est trop court pour être vérifié comme une affirmation.',
+    'No URL found in reference. Please paste the source text below.':
+        'Aucune URL trouvée dans la référence. Veuillez coller le texte de la source ci-dessous.',
+    'Google Books sources cannot be fetched. Please paste the source text below.':
+        'Les sources Google Books ne peuvent pas être récupérées. Veuillez coller le texte de la source ci-dessous.',
+    'Fetching source content...': 'Récupération du contenu de la source…',
+    'Could not fetch source{status}{reason}. Please paste the source text below.':
+        'Impossible de récupérer la source{status}{reason}. Veuillez coller le texte de la source ci-dessous.',
+    'Source fetched. Ready to verify.': 'Source récupérée. Prêt à vérifier.',
+    'Ready to verify claim against source': 'Prêt à vérifier l’affirmation par rapport à la source',
+    'Error: {message}': 'Erreur : {message}',
+    'Please enter some source text': 'Veuillez saisir un texte de source',
+    'Source text loaded (trimmed to {count} characters). Ready to verify.':
+        'Texte de la source chargé (tronqué à {count} caractères). Prêt à vérifier.',
+    'Source text loaded. Ready to verify.': 'Texte de la source chargé. Prêt à vérifier.',
+    'Cancelled': 'Annulé',
+    'Please choose a PDF file.': 'Veuillez choisir un fichier PDF.',
+    'Reading {name}…': 'Lecture de {name}…',
+    'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
+        'Ce PDF ne contient pas de texte sélectionnable (il semble numérisé). Veuillez plutôt coller le passage concerné.',
+    'Loaded text from {name}. Ready to verify.': 'Texte chargé depuis {name}. Prêt à vérifier.',
+    'Could not read that PDF: {message}. Try pasting the text instead.':
+        'Impossible de lire ce PDF : {message}. Essayez plutôt de coller le texte.',
+    'Switched to {name}': 'Basculé vers {name}',
+    'Paste replacement source text below, then click Load Text.':
+        'Collez le texte de remplacement ci-dessous, puis cliquez sur « Charger le texte ».',
+    'This provider does not require an API key.': 'Ce fournisseur ne nécessite pas de clé API.',
+    'API key set successfully!': 'Clé API enregistrée !',
+    'This provider does not use a stored API key.': 'Ce fournisseur n’utilise pas de clé API enregistrée.',
+    'API key removed successfully!': 'Clé API supprimée !',
+    'Missing API key (for this provider), claim, or source content':
+        'Clé API (pour ce fournisseur), affirmation ou contenu de la source manquant',
+    'Verifying claim against source...': 'Vérification de l’affirmation par rapport à la source…',
+    'Verification complete!': 'Vérification terminée !',
+
+    // Pre-filled wiki edit summary
+    'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
+        'la source n’appuie pas l’affirmation (vérifié avec [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+};
+
+// Spanish. es.wikipedia's interface deliberately avoids addressing the
+// reader in any second person, because tú/vos/usted all carry regional
+// baggage. Two registers do the work, and the split matters: an *action
+// label* — button, link, menu item, input placeholder — takes a bare
+// infinitive ("Subir archivo", "Buscar en Wikipedia"), but a *sentence* of
+// running prose takes impersonal "se" ("Se puede hacer clic en…"), because
+// a bare infinitive reads as a clipped fragment there. No tuteo, no
+// possessive "tu", and «angle quotes» over "".
+const ES_MESSAGES = {
+    // Sidebar structure
+    'Selected Claim': 'Afirmación seleccionada',
+    'Click on a reference number [1] next to a claim to verify it against its source.':
+        'Se puede hacer clic en un número de referencia [1] junto a una afirmación para verificarla con su fuente.',
+    'Source Content': 'Contenido de la fuente',
+    'No source loaded yet.': 'Todavía no se ha cargado ninguna fuente.',
+    'Verification Result': 'Resultado de la verificación',
+
+    // Buttons and inputs
+    'Close': 'Cerrar',
+    'Set API Key': 'Configurar la clave API',
+    'Verify Claim': 'Verificar la afirmación',
+    'Verifying...': 'Verificando…',
+    'Change Key': 'Cambiar la clave',
+    'Remove API Key': 'Eliminar la clave API',
+    'Paste the source text here...': 'Pegar aquí el texto de la fuente…',
+    'Load Text': 'Cargar el texto',
+    'Cancel': 'Cancelar',
+    'Paste source text manually': 'Pegar el texto de la fuente manualmente',
+    'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
+        'Sustituir el contenido obtenido de la fuente por un texto pegado manualmente (por ejemplo, el artículo completo de la Biblioteca de Wikipedia)',
+    'Verify All Citations': 'Verificar todas las citas',
+    'Stop': 'Detener',
+    'Back to Report': 'Volver al informe',
+    'Save': 'Guardar',
+    'Give feedback': 'Enviar comentarios',
+
+    // Feedback controls
+    'Was this right?': '¿Es correcto?',
+    'Yes': 'Sí',
+    'No': 'No',
+    'This verdict looks right': 'El veredicto parece correcto',
+    'This verdict looks wrong': 'El veredicto parece incorrecto',
+    'What should it have been?': '¿Cuál habría sido el veredicto correcto?',
+    'Thanks — recorded.': 'Gracias, registrado.',
+    'Could not record that, sorry.': 'No se ha podido registrar. Disculpas.',
+    'Comment': 'Comentario',
+    'Edit Section': 'Editar la sección',
+
+    // Provider info
+    '✓ Using your {name} API key': '✓ Usando la clave API de {name}',
+    '✓ Free to use. Optional: ': '✓ Uso gratuito. Opcional: ',
+    'add your {name} API key': 'añadir una clave API de {name}',
+    '✓ Free to use': '✓ Uso gratuito',
+    'API key configured for {name}': 'Clave API configurada para {name}',
+    'API key required for {name}': 'Se necesita una clave API para {name}',
+    'Results are logged for research. Your username is not recorded.':
+        'Los resultados se registran con fines de investigación. El nombre de usuario no se registra.',
+    'Claim scope': 'Alcance de la afirmación',
+    'Full claim': 'Afirmación completa',
+    'Last sentence only': 'Solo la última frase',
+    '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
+        'Con «Solo la última frase» se evita marcar como no respaldada una afirmación de varias frases solo porque a una frase anterior le falta una fuente.',
+    'Rank problems by severity': 'Clasificar los problemas por gravedad',
+    // Lead check (core/lead-check.js)
+    'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
+        '«Verificar todas las citas» también compara cada oración de la introducción con el resto del artículo, ya que una afirmación de la introducción puede estar referenciada en el cuerpo del artículo. Una cita de la introducción que solo respalda parte de su afirmación se aparta entonces en lugar de contarse como un problema. Supone algunas llamadas adicionales al modelo por artículo.',
+    'Check the lead against the body':
+        'Comparar la introducción con el cuerpo del artículo',
+    'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
+        'Esta cita está en la introducción, donde una afirmación puede estar respaldada por el cuerpo del artículo en lugar de por su propia cita. Este veredicto puede significar solo que la fuente respalda parte de la oración. «Verificar todas las citas» también compara la introducción con el cuerpo del artículo.',
+    'Set aside: lead':
+        'Apartada: introducción',
+    'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
+        'En la introducción, una afirmación puede estar respaldada por el cuerpo del artículo en lugar de por su propia cita, así que una cita de la introducción que solo respalda parte de su afirmación, o nada de ella, no se cuenta como un problema. La comparación de arriba cubre lo que dice el cuerpo del artículo. Conviene revisarlas cuando la afirmación es polémica.',
+    '{covered} of {total} lead sentences are covered in the body.':
+        '{covered} de {total} oraciones de la introducción están cubiertas en el cuerpo del artículo.',
+    'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
+        'El cuerpo del artículo es largo, así que solo se enviaron las secciones más cercanas a la introducción. Una oración marcada como ausente del cuerpo puede estar en una sección que quedó fuera.',
+    'Covered in the body ({count})':
+        'Cubiertas en el cuerpo del artículo ({count})',
+    'Lead vs body':
+        'Introducción y cuerpo del artículo',
+    'Contradicts the body':
+        'Contradice el cuerpo del artículo',
+    'Not covered in the body':
+        'No está en el cuerpo del artículo',
+    'From the body':
+        'Del cuerpo del artículo',
+    'Section: {section}':
+        'Sección: {section}',
+    'Checking the lead against the body':
+        'Comparando la introducción con el cuerpo del artículo',
+    '! Lead sentence !! Finding !! Quote from the body !! Comments':
+        '! Oración de la introducción !! Hallazgo !! Cita del cuerpo del artículo !! Comentarios',
+    'Lead sentence: {text}':
+        'Oración de la introducción: {text}',
+    'This article has no body to check the lead against.':
+        'Este artículo no tiene cuerpo con el que comparar la introducción.',
+    '{count} lead citation set aside':
+        '{count} cita de la introducción apartada',
+    '{count} lead citations set aside':
+        '{count} citas de la introducción apartadas',
+    'Citations':
+        'Citas',
+    'Details':
+        'Detalles',
+    'Edit section':
+        'Editar la sección',
+    'Back':
+        'Volver',
+    'Copy report':
+        'Copiar el informe',
+    'Wikitext':
+        'Wikitexto',
+    'Plain text':
+        'Texto sin formato',
+    '{count} hidden by filter':
+        '{count} ocultas por el filtro',
+    'runs after the citations':
+        'después de las citas',
+    'checking, {done} of {total}':
+        'comprobando, {done} de {total}',
+    '{covered} of {total} sentences covered':
+        '{covered} de {total} oraciones cubiertas',
+    'not checked (stopped)':
+        'sin comprobar (detenido)',
+    '{count} lead sentence could not be checked.':
+        'No se pudo comprobar {count} oración de la introducción.',
+    '{count} lead sentences could not be checked.':
+        'No se pudieron comprobar {count} oraciones de la introducción.',
+    '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
+        'Se apartó {count} cita de la introducción: su fuente solo respalda parte de su afirmación, y en la introducción el resto puede estar cubierto por el cuerpo del artículo.',
+    '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
+        'Se apartaron {count} citas de la introducción: sus fuentes solo respaldan parte de sus afirmaciones, y en la introducción el resto puede estar cubierto por el cuerpo del artículo.',
+    // Uncited-text check (core/uncited-check.js)
+    'Check uncited text against general knowledge':
+        'Contrastar el texto sin referencias con el conocimiento general',
+    'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
+        'Con un proveedor gratuito, esta revisión usa {model}; con un proveedor que usa una clave API propia, el modelo de ese proveedor.',
+    'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
+        '«Verificar todas las citas» también contrasta las oraciones sin referencias con el conocimiento general del modelo y señala hasta tres que parecen erróneas, para que se les busque una fuente. El modelo puede equivocarse con una oración correcta, así que es una invitación a revisar, no un hallazgo. Supone algunas llamadas adicionales al modelo por artículo.',
+    'Uncited text':
+        'Texto sin referencias',
+    '{count} of {total} sentences may be wrong':
+        '{count} de {total} oraciones pueden ser erróneas',
+    'nothing found in {total} sentences':
+        'nada encontrado en {total} oraciones',
+    'no uncited sentences to check':
+        'no hay oraciones sin referencia que verificar',
+    'could not read the article text':
+        'no se pudo leer el texto del artículo',
+    'nothing found in {checked} of {total} sentences':
+        'nada encontrado en {checked} de {total} oraciones',
+    'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
+        'Revisado con {model}, a partir de su conocimiento general y no de una fuente. Un hallazgo es motivo para buscar una fuente antes de cambiar nada.',
+    'Only the first {count} of {total} sentences with no citation were checked.':
+        'Solo se revisaron las primeras {count} de {total} oraciones sin referencias.',
+    'Stopped after {done} of {total} sentences.':
+        'Se detuvo tras {done} de {total} oraciones.',
+    '{count} sentence with no citation could not be checked.':
+        'No se pudo revisar {count} oración sin referencias.',
+    '{count} sentences with no citation could not be checked.':
+        'No se pudieron revisar {count} oraciones sin referencias.',
+    'Doubted: “{text}”':
+        'Puesto en duda: «{text}»',
+    'No citation, may be wrong':
+        'Sin referencias, puede ser errónea',
+    'Run only this check on this article':
+        'Ejecutar solo esta comprobación en este artículo',
+    'A check is already running.':
+        'Ya hay una comprobación en curso.',
+    'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
+        'Párrafos leídos: {paragraphs}; oraciones: {sentences} ({cited} con referencia, {uncited} sin ella).',
+    'Left out: {short} too short, {leadIns} introducing a list or quotation.':
+        'Descartadas: {short} demasiado cortas, {leadIns} que introducen una lista o una cita.',
+    'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
+        'Llamadas al modelo: {calls} ({failed} fallidas); oraciones señaladas: {flagged}, mostradas: {shown}.',
+    'Sentences checked ({count})':
+        'Oraciones comprobadas ({count})',
+    'Checking uncited text':
+        'Revisando el texto sin referencias',
+    'Check flagged citations against general knowledge':
+        'Contrastar las referencias señaladas con el conocimiento general',
+    'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+        '«Verificar todas las citas» también pregunta al modelo, sin mostrarle la fuente, si tiene motivos para creer que cada afirmación señalada es errónea. Las que pone en duda reciben un pequeño «?», con su motivo en los detalles, y aparecen primero entre los problemas de igual gravedad en el orden «Los más graves primero». Las demás quedan como están: que el modelo no dude de una afirmación no la hace verdadera. Se hacen algunas llamadas más al modelo por artículo.',
+    'Checking flagged claims against general knowledge':
+        'Contrastando las afirmaciones señaladas con el conocimiento general',
+    'Without reading the source, the model believes: {comment}':
+        'Sin leer la fuente, el modelo considera: {comment}',
+    'Without reading the source, the model doubts this claim':
+        'Sin leer la fuente, el modelo pone en duda esta afirmación',
+    'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
+        'Hace una comprobación más en cada cita señalada para distinguir un hecho clave contradicho de un detalle menor ausente. Supone una llamada adicional al modelo por cada cita señalada.',
+    'Checking severity…': 'Evaluando la gravedad…',
+    'Checking severity of [{num}]': 'Evaluando la gravedad de [{num}]',
+    'Severity': 'Gravedad',
+    'Key fact contradicted': 'Hecho clave contradicho',
+    'Detail contradicted': 'Detalle contradicho',
+    'Key fact not in source': 'Hecho clave ausente en la fuente',
+    'Only a minor detail missing': 'Solo falta un detalle menor',
+    'Unclear: source only partly read': 'Incierto: la fuente solo se leyó en parte',
+    'Unclear: not every cited source was read': 'Incierto: no se leyeron todas las fuentes citadas',
+    'Second check found it supported': 'La segunda comprobación la considera respaldada',
+    'Not ranked': 'Sin clasificar',
+    'Contradicted': 'Contradicho',
+    'Not in source': 'No está en la fuente',
+    '(minor)': '(menor)',
+    'Order': 'Orden',
+    'Article order': 'Orden del artículo',
+    'Most serious first': 'Los más graves primero',
+
+    // Verifier tab + first-run notification
+    'Verify': 'Verificar',
+    'Verify claims against sources': 'Verificar afirmaciones con sus fuentes',
+    'Source Verifier': 'Source Verifier',
+    'Source Verifier installed — click the ':
+        'Source Verifier instalado: la pestaña ',
+    ' tab to get started.': ' permite empezar.',
+
+    // Source display
+    '✓ PDF content extracted{pageInfo}': '✓ Contenido del PDF extraído{pageInfo}',
+    ' (page {page} of {total})': ' (página {page} de {total})',
+    ' ({pages} pages)': ' ({pages} páginas)',
+    '✓ Content fetched successfully': '✓ Contenido obtenido correctamente',
+    'Content will be fetched by AI during verification.':
+        'La IA obtendrá el contenido durante la verificación.',
+    '⚠ The source is long and can only be checked partially.':
+        '⚠ La fuente es extensa y solo puede comprobarse parcialmente.',
+    'Source URL:': 'URL de la fuente:',
+    'No URL found. Please paste the source text below:':
+        'No se ha encontrado ninguna URL; el texto de la fuente puede pegarse a continuación:',
+    'Manual Source Text:': 'Texto de la fuente introducido manualmente:',
+    'No source loaded.': 'No hay ninguna fuente cargada.',
+    'Click "Verify Claim" to verify the selected claim against the source.':
+        'Al hacer clic en «Verificar la afirmación» se comprueba la afirmación seleccionada con la fuente.',
+    'Part of a group of {count} citations: {numbers}':
+        'Forma parte de un grupo de {count} citas: {numbers}',
+
+    // Verdicts (full, shown for a single verification)
+    'SUPPORTED': 'RESPALDADA',
+    'PARTIALLY SUPPORTED': 'PARCIALMENTE RESPALDADA',
+    'NOT SUPPORTED': 'NO RESPALDADA',
+    'SOURCE UNAVAILABLE': 'FUENTE NO DISPONIBLE',
+    'ERROR': 'ERROR',
+    // Verdicts (short, shown on report cards/chips)
+    'Supported': 'Respaldada',
+    'Partial': 'Parcial',
+    'Not Supported': 'No respaldada',
+    'Unavailable': 'No disponible',
+    // Reason tag on a 'not supported' verdict
+    'Contradiction': 'Contradicción',
+    'Omission': 'Omisión',
+
+    // Report progress
+    'Checking citation [{num}]': 'Comprobando la cita [{num}]',
+    'Fetching source for [{num}]': 'Obteniendo la fuente de [{num}]',
+    'Verifying citation [{num}]': 'Verificando la cita [{num}]',
+    'Rate limited, retrying in {secs}s...':
+        'Límite de solicitudes alcanzado, reintentando en {secs} s…',
+    'Checking combined sources {token}': 'Comprobando las fuentes combinadas {token}',
+    'Cancelled after {done} of {total} citations': 'Cancelado tras {done} de {total} citas',
+    'Cancelled after {done} of {total} citation': 'Cancelado tras {done} de {total} cita',
+    ' · ~{duration} remaining': ' · ~{duration} restante',
+
+    // Report summary
+    'supported': 'respaldadas',
+    'partial': 'parciales',
+    'not supported': 'no respaldadas',
+    'unavailable': 'no disponibles',
+    'errors': 'errores',
+    'skipped': 'omitidas',
+    'Skipped': 'Omitida',
+    'Show {label} citations': 'Mostrar las citas «{label}»',
+    'Hide {label} citations': 'Ocultar las citas «{label}»',
+    '{count} citations checked': '{count} citas comprobadas',
+    '{count} citation checked': '{count} cita comprobada',
+    '{citations} citations across {claims} claims':
+        '{citations} citas repartidas en {claims} afirmaciones',
+    '{citations} citations across {claims} claim':
+        '{citations} citas repartidas en {claims} afirmación',
+    ' · {input} input + {output} output tokens':
+        ' · {input} tokens de entrada + {output} de salida',
+    'Revision: ': 'Revisión: ',
+
+    // Report cards / groups
+    '⚠ Source is long, only partially checked.':
+        '⚠ La fuente es extensa; solo se ha comprobado parcialmente.',
+    '⚠ Combined sources are long, only partially checked.':
+        '⚠ Las fuentes combinadas son extensas; solo se han comprobado parcialmente.',
+    'Checking combined sources…': 'Comprobando las fuentes combinadas…',
+    'All citations are hidden by the current filters. Click a filter above to show them.':
+        'Los filtros actuales ocultan todas las citas. Se puede hacer clic en uno de los filtros de arriba para mostrarlas.',
+
+    // Notifications / dialogs
+    'Report copied to clipboard!': '¡Informe copiado al portapapeles!',
+    'No citations found on this page.': 'No se han encontrado citas en esta página.',
+    'Are you sure you want to remove the stored API key?':
+        '¿Eliminar la clave API guardada?',
+    'Enter your {name} API Key...': 'Introducir la clave API de {name}…',
+    'Set {name} API Key': 'Configurar la clave API de {name}',
+    'Enter your {name} API Key to enable source verification:':
+        'Se necesita la clave API de {name} para activar la verificación de fuentes:',
+    'Estimated time: ~{minutes} minutes.\n\nContinue?':
+        'Tiempo estimado: ~{minutes} minutos.\n\n¿Continuar?',
+    'Estimated time: ~{minutes} minute.\n\nContinue?':
+        'Tiempo estimado: ~{minutes} minuto.\n\n¿Continuar?',
+
+    // Generated result comments
+    'No URL found in reference': 'No se ha encontrado ninguna URL en la referencia',
+    'None of the grouped sources could be retrieved.':
+        'No se ha podido obtener ninguna de las fuentes del grupo.',
+    'Could not fetch source content': 'No se ha podido obtener el contenido de la fuente',
+
+    // Exported reports (wikitext + plain text)
+    'Citation verification report': 'Informe de verificación de citas',
+    'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
+        'Esta es una comprobación experimental de las fuentes del artículo hecha por [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Conviene tomarla con cautela y tener en cuenta sus [[:en:User:Alaexis/AI_Source_Verification#Limitations|limitaciones]]; los comentarios son bienvenidos en [[:en:User_talk:Alaexis/AI_Source_Verification|la página de discusión]].',
+    'Revision checked: ': 'Revisión comprobada: ',
+    '! # !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Veredicto !! Fuente !! Cita !! Comentarios',
+    '{{tick}} Supported': '{{tick}} Respaldada',
+    '{{bang}} Partially supported': '{{bang}} Parcialmente respaldada',
+    '{{cross}} Not supported': '{{cross}} No respaldada',
+    '{{hmmm}} Source unavailable': '{{hmmm}} Fuente no disponible',
+    "''(Combined sources are long, only partially checked.)''":
+        "''(Las fuentes combinadas son extensas; solo se han comprobado parcialmente.)''",
+    "''(Source is long, only partially checked.)''":
+        "''(La fuente es extensa; solo se ha comprobado parcialmente.)''",
+    '(combined)': '(combinada)',
+    // Link text for the source column of the wikitext table: [url source]
+    'source': 'fuente',
+    "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
+        "'''Resumen:''' {supported} respaldadas, {partial} parcialmente respaldadas, {notSupported} no respaldadas, {unavailable} con la fuente no disponible, de un total de {claims}.",
+    '{count} citations': '{count} citas',
+    '{count} citation': '{count} cita',
+    '{claims} claims ({citations} citations)': '{claims} afirmaciones ({citations} citas)',
+    '{claims} claim ({citations} citations)': '{claims} afirmación ({citations} citas)',
+    'a PublicAI-hosted open-source LLM': 'un LLM de código abierto alojado por PublicAI',
+    'a HuggingFace-hosted open-source LLM ({model})':
+        'un LLM de código abierto alojado por HuggingFace ({model})',
+    'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
+        'un LLM de código abierto alojado por Wikimedia Lift Wing ({model})',
+    'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] using {model} on ~~~~~.':
+        'Generado por [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] con {model} el ~~~~~.',
+    ' Tokens used: {input} input, {output} output.':
+        ' Tokens utilizados: {input} de entrada, {output} de salida.',
+    'Citation Verification Report: {title}': 'Informe de verificación de citas: {title}',
+    'Provider: {name}': 'Proveedor: {name}',
+    'Revision: {rev}': 'Revisión: {rev}',
+    'Claim: {text}': 'Afirmación: {text}',
+    'Sources: {urls}': 'Fuentes: {urls}',
+    'Source: {url}': 'Fuente: {url}',
+    'Quote: "{text}"': 'Cita: «{text}»',
+    'Comments: {text}': 'Comentarios: {text}',
+    'From the source': 'Extracto de la fuente',
+    'Note: Combined sources are long, only partially checked.':
+        'Nota: Las fuentes combinadas son extensas; solo se han comprobado parcialmente.',
+    'Note: Source is long, only partially checked.':
+        'Nota: La fuente es extensa; solo se ha comprobado parcialmente.',
+    'Tokens used: {input} input, {output} output':
+        'Tokens utilizados: {input} de entrada, {output} de salida',
+    // Sidebar chrome and the state-driven panel
+    'Settings': 'Configuración',
+    'Done': 'Hecho',
+    'Open settings': 'Abrir la configuración',
+    'Upload PDF': 'Subir un PDF',
+    'or paste the text below': 'o pegar el texto a continuación',
+    'Click any citation number in the article to check whether its source actually supports the claim.':
+        'Se puede hacer clic en cualquier número de cita del artículo para comprobar si su fuente respalda realmente la afirmación.',
+    'Ready · free, no setup needed': 'Listo · gratuito, sin configuración',
+    'Ready · using your API key': 'Listo · con la clave API configurada',
+    'Add an API key in settings to start':
+        'Añadir una clave API en la configuración para empezar',
+    'Checking citations…': 'Comprobando las citas…',
+    'Model: {model}': 'Modelo: {model}',
+    // Verdict framing: the assessment is attributed, and each verdict says
+    // what the editor should do next.
+    'AI assessment': 'Evaluación de la IA',
+    'Read the source before changing the article — this is a machine reading, not a fact.':
+        'Conviene leer la fuente antes de modificar el artículo: es una lectura automática, no un hecho.',
+    'Spot-check the source yourself — this is a machine reading, not a fact.':
+        'Conviene comprobar la fuente personalmente: es una lectura automática, no un hecho.',
+    'The tool could not read this source. Try pasting the text or uploading a PDF.':
+        'La herramienta no ha podido leer esta fuente. Se puede pegar el texto o subir un PDF.',
+    'How accurate is this?': '¿Qué fiabilidad tiene?',
+    'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
+        'Sobre 186 citas etiquetadas por personas, un aviso de «no respaldada» fue confirmado por un revisor en aproximadamente dos tercios de los casos. Conviene considerar cada veredicto como un motivo para leer la fuente, no como una conclusión.',
+
+    // Status strip
+    'Could not extract claim text': 'No se ha podido extraer el texto de la afirmación',
+    'Skipped (claim too short to check)': 'Omitida (afirmación demasiado corta para verificarla)',
+    'Skipped: the text before this citation ("{claim}") is too short to check as a claim.': 'Omitida: el texto que precede a esta cita («{claim}») es demasiado corto para verificarlo como afirmación.',
+    'The text before this citation is too short to check as a claim.': 'El texto que precede a esta cita es demasiado corto para verificarlo como afirmación.',
+    'No URL found in reference. Please paste the source text below.':
+        'No se ha encontrado ninguna URL en la referencia; el texto de la fuente puede pegarse a continuación.',
+    'Google Books sources cannot be fetched. Please paste the source text below.':
+        'Las fuentes de Google Books no se pueden obtener; el texto de la fuente puede pegarse a continuación.',
+    'Fetching source content...': 'Obteniendo el contenido de la fuente…',
+    'Could not fetch source{status}{reason}. Please paste the source text below.':
+        'No se ha podido obtener la fuente{status}{reason}; el texto de la fuente puede pegarse a continuación.',
+    'Source fetched. Ready to verify.': 'Fuente obtenida. Todo listo para verificar.',
+    'Ready to verify claim against source': 'Todo listo para verificar la afirmación con la fuente',
+    'Error: {message}': 'Error: {message}',
+    'Please enter some source text': 'Hace falta introducir el texto de la fuente',
+    'Source text loaded (trimmed to {count} characters). Ready to verify.':
+        'Texto de la fuente cargado (recortado a {count} caracteres). Todo listo para verificar.',
+    'Source text loaded. Ready to verify.': 'Texto de la fuente cargado. Todo listo para verificar.',
+    'Cancelled': 'Cancelado',
+    'Please choose a PDF file.': 'Hace falta elegir un archivo PDF.',
+    'Reading {name}…': 'Leyendo {name}…',
+    'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
+        'Este PDF no tiene texto seleccionable (parece escaneado); conviene pegar el fragmento correspondiente.',
+    'Loaded text from {name}. Ready to verify.': 'Texto cargado desde {name}. Todo listo para verificar.',
+    'Could not read that PDF: {message}. Try pasting the text instead.':
+        'No se ha podido leer el PDF: {message}. Se puede pegar el texto en su lugar.',
+    'Switched to {name}': 'Se ha cambiado a {name}',
+    'Paste replacement source text below, then click Load Text.':
+        'El texto de sustitución puede pegarse a continuación y cargarse con «Cargar el texto».',
+    'This provider does not require an API key.': 'Este proveedor no necesita una clave API.',
+    'API key set successfully!': '¡Clave API guardada!',
+    'This provider does not use a stored API key.': 'Este proveedor no usa ninguna clave API guardada.',
+    'API key removed successfully!': '¡Clave API eliminada!',
+    'Missing API key (for this provider), claim, or source content':
+        'Falta la clave API (para este proveedor), la afirmación o el contenido de la fuente',
+    'Verifying claim against source...': 'Verificando la afirmación con la fuente…',
+    'Verification complete!': '¡Verificación completada!',
+
+    // Pre-filled wiki edit summary
+    'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
+        'la fuente no respalda la afirmación (comprobado con [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+};
+
+// Russian. Standard MediaWiki UI register: imperative verb forms for
+// actions ("Нажмите", "Введите", "Сохранить") rather than a marked
+// second-person pronoun — this matches ru.wikipedia's own interface and
+// has none of the tú/vos/usted ambiguity that shapes the Spanish table.
+const RU_MESSAGES = {
+    // Sidebar structure
+    'Selected Claim': 'Выбранное утверждение',
+    'Click on a reference number [1] next to a claim to verify it against its source.':
+        'Нажмите на номер сноски [1] рядом с утверждением, чтобы проверить его по источнику.',
+    'Source Content': 'Содержимое источника',
+    'No source loaded yet.': 'Источник ещё не загружен.',
+    'Verification Result': 'Результат проверки',
+
+    // Buttons and inputs
+    'Close': 'Закрыть',
+    'Set API Key': 'Указать ключ API',
+    'Verify Claim': 'Проверить утверждение',
+    'Verifying...': 'Проверка…',
+    'Change Key': 'Изменить ключ',
+    'Remove API Key': 'Удалить ключ API',
+    'Paste the source text here...': 'Вставьте сюда текст источника…',
+    'Load Text': 'Загрузить текст',
+    'Cancel': 'Отмена',
+    'Paste source text manually': 'Вставить текст источника вручную',
+    'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
+        'Заменить полученное содержимое источника вставленным текстом (например, полной статьёй из Библиотеки Википедии)',
+    'Verify All Citations': 'Проверить все сноски',
+    'Stop': 'Остановить',
+    'Back to Report': 'Вернуться к отчёту',
+    'Save': 'Сохранить',
+    'Give feedback': 'Оставить отзыв',
+
+    // Feedback controls
+    'Was this right?': 'Это верно?',
+    'Yes': 'Да',
+    'No': 'Нет',
+    'This verdict looks right': 'Вердикт выглядит верным',
+    'This verdict looks wrong': 'Вердикт выглядит неверным',
+    'What should it have been?': 'Каким должен был быть вердикт?',
+    'Thanks — recorded.': 'Спасибо — записано.',
+    'Could not record that, sorry.': 'Не удалось это записать, извините.',
+    'Comment': 'Комментарий',
+    'Edit Section': 'Редактировать раздел',
+
+    // Provider info
+    '✓ Using your {name} API key': '✓ Используется ваш ключ API {name}',
+    '✓ Free to use. Optional: ': '✓ Бесплатно. По желанию: ',
+    'add your {name} API key': 'добавить ключ API {name}',
+    '✓ Free to use': '✓ Бесплатно',
+    'API key configured for {name}': 'Ключ API настроен для {name}',
+    'API key required for {name}': 'Для {name} требуется ключ API',
+    'Results are logged for research. Your username is not recorded.':
+        'Результаты записываются для улучшения работы приложения. Имя пользователя не сохраняется.',
+    'Claim scope': 'Границы проверяемого текста',
+    'Full claim': 'До предыдущей сноски или начала абзаца',
+    'Last sentence only': 'Только последнее предложение',
+    '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
+        '«Только последнее предложение» позволяет не помечать утверждение из нескольких предложений как неподтверждённое только потому, что в одном из предыдущих предложений нет сноски.',
+    'Rank problems by severity': 'Оценивать серьёзность проблем',
+    // Lead check (core/lead-check.js)
+    'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
+        '«Проверить все сноски» также сверяет каждое предложение преамбулы с остальной статьёй: утверждение в преамбуле может подтверждаться источниками в основном тексте. Сноска в преамбуле, подтверждающая лишь часть утверждения, тогда откладывается, а не считается проблемой. Несколько дополнительных обращений к модели на статью.',
+    'Check the lead against the body':
+        'Сверить преамбулу с основным текстом',
+    'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
+        'Эта сноска стоит в преамбуле, где утверждение может подтверждаться основным текстом статьи, а не собственной сноской. Этот вердикт может означать лишь, что источник подтверждает часть предложения. «Проверить все сноски» также сверяет преамбулу с основным текстом.',
+    'Set aside: lead':
+        'Отложено: преамбула',
+    'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
+        'В преамбуле утверждение может подтверждаться основным текстом статьи, а не собственной сноской, поэтому сноска в преамбуле, подтверждающая лишь часть утверждения или ничего из него, не считается проблемой. Сверка выше показывает, что сказано в основном тексте. Эти сноски стоит посмотреть, если утверждение спорное.',
+    '{covered} of {total} lead sentences are covered in the body.':
+        'Основной текст подтверждает предложений преамбулы: {covered} из {total}.',
+    'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
+        'Основной текст длинный, поэтому отправлены только разделы, ближайшие к преамбуле. Предложение, отмеченное как отсутствующее в основном тексте, может быть в пропущенном разделе.',
+    'Covered in the body ({count})':
+        'Подтверждено основным текстом ({count})',
+    'Lead vs body':
+        'Преамбула и основной текст',
+    'Contradicts the body':
+        'Противоречит основному тексту',
+    'Not covered in the body':
+        'Нет в основном тексте',
+    'From the body':
+        'Из основного текста',
+    'Section: {section}':
+        'Раздел: {section}',
+    'Checking the lead against the body':
+        'Сверка преамбулы с основным текстом',
+    '! Lead sentence !! Finding !! Quote from the body !! Comments':
+        '! Предложение преамбулы !! Результат !! Цитата из основного текста !! Комментарии',
+    'Lead sentence: {text}':
+        'Предложение преамбулы: {text}',
+    'This article has no body to check the lead against.':
+        'В этой статье нет основного текста, с которым можно сверить преамбулу.',
+    '{count} lead citation set aside':
+        'Отложено сносок в преамбуле: {count}',
+    '{count} lead citations set aside':
+        'Отложено сносок в преамбуле: {count}',
+    'Citations':
+        'Сноски',
+    'Details':
+        'Подробности',
+    'Edit section':
+        'Редактировать раздел',
+    'Back':
+        'Назад',
+    'Copy report':
+        'Скопировать отчёт',
+    'Wikitext':
+        'Викитекст',
+    'Plain text':
+        'Обычный текст',
+    '{count} hidden by filter':
+        'Скрыто фильтром: {count}',
+    'runs after the citations':
+        'после сносок',
+    'checking, {done} of {total}':
+        'проверка: {done} из {total}',
+    '{covered} of {total} sentences covered':
+        'подтверждено: {covered} из {total}',
+    'not checked (stopped)':
+        'не проверено (остановлено)',
+    '{count} lead sentence could not be checked.':
+        'Не удалось проверить предложений преамбулы: {count}.',
+    '{count} lead sentences could not be checked.':
+        'Не удалось проверить предложений преамбулы: {count}.',
+    '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
+        'Отложено сносок в преамбуле: {count}. Их источники подтверждают лишь часть утверждения, а в преамбуле остальное может подтверждаться основным текстом.',
+    '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
+        'Отложено сносок в преамбуле: {count}. Их источники подтверждают лишь часть утверждений, а в преамбуле остальное может подтверждаться основным текстом.',
+    // Uncited-text check (core/uncited-check.js)
+    'Check uncited text against general knowledge':
+        'Проверять текст без сносок по общим знаниям',
+    'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
+        'С бесплатным провайдером эта проверка использует {model}, а с провайдером, работающим по собственному API-ключу, — модель этого провайдера.',
+    'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
+        '«Проверить все сноски» также сверяет предложения без сносок с общими знаниями модели и показывает до трёх, которые выглядят ошибочными, чтобы для них можно было найти источник. Модель может ошибиться и в верном предложении, поэтому это повод проверить, а не вывод. Несколько дополнительных запросов к модели на статью.',
+    'Uncited text':
+        'Текст без сносок',
+    '{count} of {total} sentences may be wrong':
+        'возможно, неверно: {count} из {total}',
+    'nothing found in {total} sentences':
+        'ничего не найдено (предложений: {total})',
+    'no uncited sentences to check':
+        'нет предложений без сносок',
+    'could not read the article text':
+        'не удалось прочитать текст статьи',
+    'nothing found in {checked} of {total} sentences':
+        'ничего не найдено (проверено предложений: {checked} из {total})',
+    'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
+        'Проверено моделью {model} по её общим знаниям, а не по источнику. Найденное — повод поискать источник, прежде чем что-либо менять.',
+    'Only the first {count} of {total} sentences with no citation were checked.':
+        'Проверены только первые предложения без сносок: {count} из {total}.',
+    'Stopped after {done} of {total} sentences.':
+        'Остановлено после предложений: {done} из {total}.',
+    '{count} sentence with no citation could not be checked.':
+        'Не удалось проверить предложений без сносок: {count}.',
+    '{count} sentences with no citation could not be checked.':
+        'Не удалось проверить предложений без сносок: {count}.',
+    'Doubted: “{text}”':
+        'Под сомнением: «{text}»',
+    'No citation, may be wrong':
+        'Без сноски, возможно, неверно',
+    'Run only this check on this article':
+        'Запустить только эту проверку для этой статьи',
+    'A check is already running.':
+        'Проверка уже идёт.',
+    'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
+        'Прочитано абзацев: {paragraphs}; предложений: {sentences} (со сноской: {cited}, без сноски: {uncited}).',
+    'Left out: {short} too short, {leadIns} introducing a list or quotation.':
+        'Не проверялись: слишком короткие — {short}, вводящие список или цитату — {leadIns}.',
+    'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
+        'Обращений к модели: {calls} (неудачных: {failed}); отмечено предложений: {flagged}, показано: {shown}.',
+    'Sentences checked ({count})':
+        'Проверенные предложения ({count})',
+    'Checking uncited text':
+        'Проверка текста без сносок',
+    'Check flagged citations against general knowledge':
+        'Проверять отмеченные сноски по общим знаниям',
+    'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+        '«Проверить все сноски» также спрашивает модель, не показывая ей источник, есть ли у неё основания считать каждое отмеченное утверждение ошибочным. Те, в которых она сомневается, получают маленький знак «?» (её довод — в подробностях) и при порядке «Сначала серьёзные» идут первыми среди проблем той же серьёзности. Остальные остаются как есть: то, что модель не сомневается в утверждении, не делает его верным. Несколько дополнительных обращений к модели на статью.',
+    'Checking flagged claims against general knowledge':
+        'Проверка отмеченных утверждений по общим знаниям',
+    'Without reading the source, the model believes: {comment}':
+        'Не читая источник, модель считает: {comment}',
+    'Without reading the source, the model doubts this claim':
+        'Не читая источник, модель сомневается в этом утверждении',
+    'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
+        'Проводит дополнительную проверку каждой проблемной сноски, чтобы отличить опровергнутый ключевой факт от отсутствующей второстепенной детали. Требует одного дополнительного запроса к модели на каждую такую сноску.',
+    'Checking severity…': 'Оценка серьёзности…',
+    'Checking severity of [{num}]': 'Оценка серьёзности [{num}]',
+    'Severity': 'Серьёзность',
+    'Key fact contradicted': 'Ключевой факт опровергнут',
+    'Detail contradicted': 'Деталь опровергнута',
+    'Key fact not in source': 'Ключевого факта нет в источнике',
+    'Only a minor detail missing': 'Не хватает только второстепенной детали',
+    'Unclear: source only partly read': 'Неясно: источник прочитан не полностью',
+    'Unclear: not every cited source was read': 'Неясно: прочитаны не все указанные источники',
+    'Second check found it supported': 'Повторная проверка нашла подтверждение',
+    'Not ranked': 'Не оценено',
+    'Contradicted': 'Опровергнуто',
+    'Not in source': 'Нет в источнике',
+    '(minor)': '(второстепенное)',
+    'Order': 'Порядок',
+    'Article order': 'Как в статье',
+    'Most serious first': 'Сначала серьёзные',
+
+    // Verifier tab + first-run notification
+    'Verify': 'Проверка',
+    'Verify claims against sources': 'Проверка утверждений по источникам',
+    'Source Verifier': 'Source Verifier',
+    'Source Verifier installed — click the ':
+        'Source Verifier установлен — откройте вкладку ',
+    ' tab to get started.': ', чтобы начать.',
+
+    // Source display
+    '✓ PDF content extracted{pageInfo}': '✓ Текст PDF извлечён{pageInfo}',
+    ' (page {page} of {total})': ' (страница {page} из {total})',
+    ' ({pages} pages)': ' ({pages} стр.)',
+    '✓ Content fetched successfully': '✓ Содержимое успешно получено',
+    'Content will be fetched by AI during verification.':
+        'Содержимое будет получено ИИ во время проверки.',
+    '⚠ The source is long and can only be checked partially.':
+        '⚠ Источник большой и может быть проверен только частично.',
+    'Source URL:': 'URL источника:',
+    'No URL found. Please paste the source text below:':
+        'URL не найден. Вставьте текст источника ниже:',
+    'Manual Source Text:': 'Текст источника (введён вручную):',
+    'No source loaded.': 'Источник не загружен.',
+    'Click "Verify Claim" to verify the selected claim against the source.':
+        'Нажмите «Проверить утверждение», чтобы проверить выбранное утверждение по источнику.',
+    'Part of a group of {count} citations: {numbers}':
+        'Часть группы из {count} сносок: {numbers}',
+
+    // Verdicts (full, shown for a single verification)
+    'SUPPORTED': 'ПОДТВЕРЖДЕНО',
+    'PARTIALLY SUPPORTED': 'ЧАСТИЧНО ПОДТВЕРЖДЕНО',
+    'NOT SUPPORTED': 'НЕ ПОДТВЕРЖДЕНО',
+    'SOURCE UNAVAILABLE': 'ИСТОЧНИК НЕДОСТУПЕН',
+    'ERROR': 'ОШИБКА',
+    // Verdicts (short, shown on report cards/chips)
+    'Supported': 'Подтверждено',
+    'Partial': 'Частично',
+    'Not Supported': 'Не подтверждено',
+    'Unavailable': 'Недоступно',
+    // Reason tag on a 'not supported' verdict
+    'Contradiction': 'Противоречие',
+    'Omission': 'Отсутствие',
+
+    // Report progress
+    'Checking citation [{num}]': 'Проверка сноски [{num}]',
+    'Fetching source for [{num}]': 'Получение источника для [{num}]',
+    'Verifying citation [{num}]': 'Анализ сноски [{num}]',
+    'Rate limited, retrying in {secs}s...':
+        'Превышен лимит запросов, повтор через {secs} с…',
+    'Checking combined sources {token}': 'Проверка объединённых источников {token}',
+    'Cancelled after {done} of {total} citations': 'Отменено после проверки {done} из {total} сносок',
+    'Cancelled after {done} of {total} citation': 'Отменено после проверки {done} из {total} сноски',
+    ' · ~{duration} remaining': ' · осталось ~{duration}',
+
+    // Report summary
+    'supported': 'подтверждено',
+    'partial': 'частично',
+    'not supported': 'не подтверждено',
+    'unavailable': 'недоступно',
+    'errors': 'ошибки',
+    'skipped': 'пропущено',
+    'Skipped': 'Пропущено',
+    'Show {label} citations': 'Показать сноски «{label}»',
+    'Hide {label} citations': 'Скрыть сноски «{label}»',
+    '{count} citations checked': 'Проверено сносок: {count}',
+    '{count} citation checked': 'Проверена {count} сноска',
+    '{citations} citations across {claims} claims':
+        '{citations} сносок в {claims} утверждениях',
+    '{citations} citations across {claims} claim':
+        '{citations} сносок в {claims} утверждении',
+    ' · {input} input + {output} output tokens':
+        ' · {input} токенов на входе + {output} на выходе',
+    'Revision: ': 'Версия: ',
+
+    // Report cards / groups
+    '⚠ Source is long, only partially checked.':
+        '⚠ Источник большой, проверен только частично.',
+    '⚠ Combined sources are long, only partially checked.':
+        '⚠ Объединённые источники большие, проверены только частично.',
+    'Checking combined sources…': 'Проверка объединённых источников…',
+    'All citations are hidden by the current filters. Click a filter above to show them.':
+        'Все сноски скрыты текущими фильтрами. Нажмите на один из фильтров выше, чтобы показать их.',
+
+    // Notifications / dialogs
+    'Report copied to clipboard!': 'Отчёт скопирован в буфер обмена!',
+    'No citations found on this page.': 'На этой странице сноски не найдены.',
+    'Are you sure you want to remove the stored API key?':
+        'Удалить сохранённый ключ API?',
+    'Enter your {name} API Key...': 'Введите ключ API {name}…',
+    'Set {name} API Key': 'Указать ключ API {name}',
+    'Enter your {name} API Key to enable source verification:':
+        'Введите ключ API {name}, чтобы включить проверку источников:',
+    'Estimated time: ~{minutes} minutes.\n\nContinue?':
+        'Примерное время: ~{minutes} мин.\n\nПродолжить?',
+    'Estimated time: ~{minutes} minute.\n\nContinue?':
+        'Примерное время: ~{minutes} мин.\n\nПродолжить?',
+
+    // Generated result comments
+    'No URL found in reference': 'В сноске не найден URL',
+    'None of the grouped sources could be retrieved.':
+        'Ни один из источников группы не удалось получить.',
+    'Could not fetch source content': 'Не удалось получить содержимое источника',
+
+    // Exported reports (wikitext + plain text)
+    'Citation verification report': 'Отчёт о проверке сносок',
+    'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
+        'Это экспериментальная проверка источников статьи инструментом [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Относитесь к результатам с осторожностью, учитывайте его [[:en:User:Alaexis/AI_Source_Verification#Limitations|ограничения]] и не стесняйтесь оставлять отзывы на [[:en:User_talk:Alaexis/AI_Source_Verification|странице обсуждения]].',
+    'Revision checked: ': 'Проверенная версия: ',
+    '! # !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Вердикт !! Источник !! Цитата !! Комментарии',
+    '{{tick}} Supported': '{{tick}} Подтверждено',
+    '{{bang}} Partially supported': '{{bang}} Частично подтверждено',
+    '{{cross}} Not supported': '{{cross}} Не подтверждено',
+    '{{hmmm}} Source unavailable': '{{hmmm}} Источник недоступен',
+    "''(Combined sources are long, only partially checked.)''":
+        "''(Объединённые источники большие, проверены только частично.)''",
+    "''(Source is long, only partially checked.)''":
+        "''(Источник большой, проверен только частично.)''",
+    '(combined)': '(объединено)',
+    // Link text for the source column of the wikitext table: [url source]
+    'source': 'источник',
+    "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
+        "'''Итог:''' подтверждено — {supported}, частично подтверждено — {partial}, не подтверждено — {notSupported}, источник недоступен — {unavailable} из {claims}.",
+    '{count} citations': '{count} сносок',
+    '{count} citation': '{count} сноска',
+    '{claims} claims ({citations} citations)': '{claims} утверждений ({citations} сносок)',
+    '{claims} claim ({citations} citations)': '{claims} утверждение ({citations} сносок)',
+    'a PublicAI-hosted open-source LLM': 'LLM с открытым исходным кодом на базе PublicAI',
+    'a HuggingFace-hosted open-source LLM ({model})':
+        'LLM с открытым исходным кодом на базе HuggingFace ({model})',
+    'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
+        'LLM с открытым исходным кодом на базе Wikimedia Lift Wing ({model})',
+    'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] using {model} on ~~~~~.':
+        'Сформировано [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] с использованием {model}, ~~~~~.',
+    ' Tokens used: {input} input, {output} output.':
+        ' Использовано токенов: {input} на входе, {output} на выходе.',
+    'Citation Verification Report: {title}': 'Отчёт о проверке сносок: {title}',
+    'Provider: {name}': 'Провайдер: {name}',
+    'Revision: {rev}': 'Версия: {rev}',
+    'Claim: {text}': 'Утверждение: {text}',
+    'Sources: {urls}': 'Источники: {urls}',
+    'Source: {url}': 'Источник: {url}',
+    'Quote: "{text}"': 'Цитата: «{text}»',
+    'Comments: {text}': 'Комментарии: {text}',
+    'From the source': 'Из источника',
+    'Note: Combined sources are long, only partially checked.':
+        'Примечание: объединённые источники большие, проверены только частично.',
+    'Note: Source is long, only partially checked.':
+        'Примечание: источник большой, проверен только частично.',
+    'Tokens used: {input} input, {output} output':
+        'Использовано токенов: {input} на входе, {output} на выходе',
+    // Sidebar chrome and the state-driven panel
+    'Settings': 'Настройки',
+    'Done': 'Готово',
+    'Open settings': 'Открыть настройки',
+    'Upload PDF': 'Загрузить PDF',
+    'or paste the text below': 'или вставьте текст ниже',
+    'Click any citation number in the article to check whether its source actually supports the claim.':
+        'Нажмите на любой номер сноски в статье, чтобы проверить, действительно ли источник подтверждает утверждение.',
+    'Ready · free, no setup needed': 'Готово к работе · бесплатно, настройка не требуется',
+    'Ready · using your API key': 'Готово к работе · используется ваш ключ API',
+    'Add an API key in settings to start':
+        'Добавьте ключ API в настройках, чтобы начать',
+    'Checking citations…': 'Проверка сносок…',
+    'Model: {model}': 'Модель: {model}',
+    // Verdict framing: the assessment is attributed, and each verdict says
+    // what the editor should do next.
+    'AI assessment': 'Оценка ИИ',
+    'Read the source before changing the article — this is a machine reading, not a fact.':
+        'Прочитайте источник, прежде чем изменять статью — это оценка ИИ, а не факт.',
+    'Spot-check the source yourself — this is a machine reading, not a fact.':
+        'Проверьте источник самостоятельно — это оценка ИИ, а не факт.',
+    'The tool could not read this source. Try pasting the text or uploading a PDF.':
+        'Приложению не удалось прочитать этот источник. Попробуйте вставить текст или загрузить PDF.',
+    'How accurate is this?': 'Насколько это точно?',
+    'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
+        'На выборке из 186 сносок, размеченных вручную, пометка «не подтверждено» подтверждалась рецензентом примерно в двух третях случаев. Рассматривайте любой вердикт как повод прочитать источник, а не как окончательный вывод.',
+
+    // Status strip
+    'Could not extract claim text': 'Не удалось извлечь текст утверждения',
+    'Skipped (claim too short to check)': 'Пропущено (утверждение слишком короткое для проверки)',
+    'Skipped: the text before this citation ("{claim}") is too short to check as a claim.': 'Пропущено: текст перед этой сноской («{claim}») слишком короткий, чтобы проверить его как утверждение.',
+    'The text before this citation is too short to check as a claim.': 'Текст перед этой сноской слишком короткий, чтобы проверить его как утверждение.',
+    'No URL found in reference. Please paste the source text below.':
+        'В сноске не найден URL. Вставьте текст источника ниже.',
+    'Google Books sources cannot be fetched. Please paste the source text below.':
+        'Источники Google Books получить нельзя. Вставьте текст источника ниже.',
+    'Fetching source content...': 'Получение содержимого источника…',
+    'Could not fetch source{status}{reason}. Please paste the source text below.':
+        'Не удалось получить источник{status}{reason}. Вставьте текст источника ниже.',
+    'Source fetched. Ready to verify.': 'Источник получен. Готово к проверке.',
+    'Ready to verify claim against source': 'Готово к проверке утверждения по источнику',
+    'Error: {message}': 'Ошибка: {message}',
+    'Please enter some source text': 'Введите текст источника',
+    'Source text loaded (trimmed to {count} characters). Ready to verify.':
+        'Текст источника загружен (обрезан до {count} символов). Готово к проверке.',
+    'Source text loaded. Ready to verify.': 'Текст источника загружен. Готово к проверке.',
+    'Cancelled': 'Отменено',
+    'Please choose a PDF file.': 'Выберите файл PDF.',
+    'Reading {name}…': 'Чтение {name}…',
+    'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
+        'В этом PDF нет выделяемого текста (похоже, это скан). Вставьте нужный фрагмент вручную.',
+    'Loaded text from {name}. Ready to verify.': 'Текст загружен из {name}. Готово к проверке.',
+    'Could not read that PDF: {message}. Try pasting the text instead.':
+        'Не удалось прочитать этот PDF: {message}. Попробуйте вставить текст вручную.',
+    'Switched to {name}': 'Выполнено переключение на {name}',
+    'Paste replacement source text below, then click Load Text.':
+        'Вставьте новый текст источника ниже, затем нажмите «Загрузить текст».',
+    'This provider does not require an API key.': 'Этот провайдер не требует ключа API.',
+    'API key set successfully!': 'Ключ API успешно сохранён!',
+    'This provider does not use a stored API key.': 'Этот провайдер не использует сохранённый ключ API.',
+    'API key removed successfully!': 'Ключ API успешно удалён!',
+    'Missing API key (for this provider), claim, or source content':
+        'Отсутствует ключ API (для этого провайдера), утверждение или содержимое источника',
+    'Verifying claim against source...': 'Проверка утверждения по источнику…',
+    'Verification complete!': 'Проверка завершена!',
+
+    // Pre-filled wiki edit summary
+    'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
+        'источник не подтверждает утверждение (проверено с помощью [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+};
+
+// Hebrew. Right-to-left: RTL_LANGS below flips the sidebar's text
+// direction, and detectDockSide() moves the panel to the left edge on an
+// RTL page. Register follows he.wikipedia's interface, which avoids
+// Hebrew's gendered second person (לחץ / לחצי) entirely:
+//   - action labels (buttons, links, menu items) are verbal nouns:
+//     "שמירה", "ביטול", "העלאת PDF";
+//   - running prose uses impersonal "יש ל…" / "אפשר ל…" + infinitive.
+// Terms: citation = הערת שוליים, claim = טענה (feminine, so verdicts agree:
+// נתמכת / לא נתמכת), verdict = קביעה, section = פסקה, article = ערך,
+// token = טוקן. The wikitext report
+// uses plain glyphs rather than {{tick}}-style templates, which are not
+// known to exist on he.wikipedia.
+const HE_MESSAGES = {
+    // Sidebar structure
+    'Selected Claim': 'הטענה שנבחרה',
+    'Click on a reference number [1] next to a claim to verify it against its source.':
+        'יש ללחוץ על מספר הערת שוליים [1] שליד טענה כדי לבדוק אותה מול המקור שלה.',
+    'Source Content': 'תוכן המקור',
+    'No source loaded yet.': 'עדיין לא נטען מקור.',
+    'Verification Result': 'תוצאת הבדיקה',
+
+    // Buttons and inputs
+    'Close': 'סגירה',
+    'Set API Key': 'הגדרת מפתח API',
+    'Verify Claim': 'בדיקת הטענה',
+    'Verifying...': 'מתבצעת בדיקה…',
+    'Change Key': 'החלפת מפתח',
+    'Remove API Key': 'הסרת מפתח API',
+    'Paste the source text here...': 'יש להדביק כאן את טקסט המקור…',
+    'Load Text': 'טעינת הטקסט',
+    'Cancel': 'ביטול',
+    'Paste source text manually': 'הדבקת טקסט המקור ידנית',
+    'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
+        'החלפת תוכן המקור שאוחזר בטקסט מודבק (למשל, המאמר המלא מספריית ויקיפדיה)',
+    'Verify All Citations': 'בדיקת כל הערות השוליים',
+    'Stop': 'עצירה',
+    'Back to Report': 'חזרה לדוח',
+    'Save': 'שמירה',
+    'Give feedback': 'שליחת משוב',
+
+    // Feedback controls
+    'Was this right?': 'האם זה נכון?',
+    'Yes': 'כן',
+    'No': 'לא',
+    'This verdict looks right': 'הקביעה נראית נכונה',
+    'This verdict looks wrong': 'הקביעה נראית שגויה',
+    'What should it have been?': 'מה הייתה צריכה להיות הקביעה?',
+    'Thanks — recorded.': 'תודה — נרשם.',
+    'Could not record that, sorry.': 'מצטערים, לא ניתן היה לרשום זאת.',
+    'Comment': 'הערה',
+    'Edit Section': 'עריכת הפסקה',
+
+    // Provider info
+    '✓ Using your {name} API key': '✓ נעשה שימוש במפתח ה־API האישי עבור {name}',
+    '✓ Free to use. Optional: ': '✓ שימוש חינם. אפשרות נוספת: ',
+    'add your {name} API key': 'הוספת מפתח API אישי עבור {name}',
+    '✓ Free to use': '✓ שימוש חינם',
+    'API key configured for {name}': 'מוגדר מפתח API עבור {name}',
+    'API key required for {name}': 'נדרש מפתח API עבור {name}',
+    'Results are logged for research. Your username is not recorded.':
+        'התוצאות נשמרות לצורכי מחקר. שם המשתמש אינו נרשם.',
+    'Claim scope': 'היקף הטענה',
+    'Full claim': 'עד הערת השוליים הקודמת או תחילת הפסקה',
+    'Last sentence only': 'המשפט האחרון בלבד',
+    '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
+        '"המשפט האחרון בלבד" מונע סימון של טענה בת כמה משפטים כלא נתמכת רק משום שלאחד המשפטים הקודמים אין הערת שוליים.',
+    'Rank problems by severity': 'דירוג בעיות לפי חומרה',
+    // Lead check (core/lead-check.js)
+    'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
+        '״בדיקת כל הערות השוליים״ בודקת גם כל משפט בפתיח מול שאר הערך, כי טענה בפתיח יכולה להיות מגובה במקורות בגוף הערך. הערת שוליים בפתיח שתומכת רק בחלק מהטענה מוצגת אז בנפרד ואינה נספרת כבעיה. כמה קריאות נוספות למודל לכל ערך.',
+    'Check the lead against the body':
+        'השוואת הפתיח לגוף הערך',
+    'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
+        'הערת השוליים הזו נמצאת בפתיח, שבו טענה יכולה להיות מגובה בגוף הערך במקום בהערת שוליים משלה. ייתכן שהקביעה הזו אומרת רק שהמקור תומך בחלק מהמשפט. ״בדיקת כל הערות השוליים״ משווה גם את הפתיח לגוף הערך.',
+    'Set aside: lead':
+        'הוצג בנפרד: פתיח',
+    'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
+        'בפתיח, טענה יכולה להיות מגובה בגוף הערך במקום בהערת שוליים משלה, ולכן הערת שוליים בפתיח שתומכת רק בחלק מהטענה, או באף חלק ממנה, אינה נספרת כבעיה. ההשוואה שלמעלה מכסה את מה שנאמר בגוף הערך. כדאי לעבור עליהן כשהטענה שנויה במחלוקת.',
+    '{covered} of {total} lead sentences are covered in the body.':
+        '{covered} מתוך {total} משפטי הפתיח מכוסים בגוף הערך.',
+    'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
+        'גוף הערך ארוך, ולכן נשלחו רק הפרקים הקרובים ביותר לפתיח. משפט שסומן כלא מופיע בגוף הערך עשוי להופיע בפרק שהושמט.',
+    'Covered in the body ({count})':
+        'מכוסים בגוף הערך ({count})',
+    'Lead vs body':
+        'הפתיח מול גוף הערך',
+    'Contradicts the body':
+        'סותר את גוף הערך',
+    'Not covered in the body':
+        'לא מופיע בגוף הערך',
+    'From the body':
+        'מגוף הערך',
+    'Section: {section}':
+        'פרק: {section}',
+    'Checking the lead against the body':
+        'השוואת הפתיח לגוף הערך',
+    '! Lead sentence !! Finding !! Quote from the body !! Comments':
+        '! משפט בפתיח !! ממצא !! ציטוט מגוף הערך !! הערות',
+    'Lead sentence: {text}':
+        'משפט בפתיח: {text}',
+    'This article has no body to check the lead against.':
+        'אין בערך הזה גוף שאפשר להשוות אליו את הפתיח.',
+    '{count} lead citation set aside':
+        '{count} הערת שוליים בפתיח הוצגה בנפרד',
+    '{count} lead citations set aside':
+        '{count} הערות שוליים בפתיח הוצגו בנפרד',
+    'Citations':
+        'הערות שוליים',
+    'Details':
+        'פרטים',
+    'Edit section':
+        'עריכת הפסקה',
+    'Back':
+        'חזרה',
+    'Copy report':
+        'העתקת הדוח',
+    'Wikitext':
+        'קוד ויקי',
+    'Plain text':
+        'טקסט פשוט',
+    '{count} hidden by filter':
+        '{count} מוסתרות על ידי המסנן',
+    'runs after the citations':
+        'אחרי הערות השוליים',
+    'checking, {done} of {total}':
+        'בבדיקה, {done} מתוך {total}',
+    '{covered} of {total} sentences covered':
+        '{covered} מתוך {total} משפטים מכוסים',
+    'not checked (stopped)':
+        'לא נבדק (הופסק)',
+    '{count} lead sentence could not be checked.':
+        'לא ניתן היה לבדוק {count} משפט בפתיח.',
+    '{count} lead sentences could not be checked.':
+        'לא ניתן היה לבדוק {count} משפטים בפתיח.',
+    '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
+        '{count} הערת שוליים בפתיח הוצגה בנפרד: המקור שלה תומך רק בחלק מהטענה, ובפתיח את השאר יכול לכסות גוף הערך.',
+    '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
+        '{count} הערות שוליים בפתיח הוצגו בנפרד: המקורות שלהן תומכים רק בחלק מהטענות, ובפתיח את השאר יכול לכסות גוף הערך.',
+    // Uncited-text check (core/uncited-check.js)
+    'Check uncited text against general knowledge':
+        'בדיקת טקסט ללא מקור מול ידע כללי',
+    'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
+        'עם ספק חינמי הבדיקה הזו משתמשת ב־{model}, ועם ספק שעובד עם מפתח API משלו, במודל של אותו ספק.',
+    'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
+        '״בדיקת כל הערות השוליים״ בודקת גם משפטים ללא הערת שוליים מול הידע הכללי של המודל, ומציגה עד שלושה שנראים שגויים, כדי שאפשר יהיה למצוא להם מקור. המודל עלול לטעות גם במשפט נכון, ולכן זו הזמנה לבדוק ולא ממצא. כמה קריאות נוספות למודל לכל ערך.',
+    'Uncited text':
+        'טקסט ללא מקור',
+    '{count} of {total} sentences may be wrong':
+        '{count} מתוך {total} משפטים עלולים להיות שגויים',
+    'nothing found in {total} sentences':
+        'לא נמצא דבר ב־{total} משפטים',
+    'no uncited sentences to check':
+        'אין משפטים ללא מקור לבדיקה',
+    'could not read the article text':
+        'לא ניתן היה לקרוא את טקסט הערך',
+    'nothing found in {checked} of {total} sentences':
+        'לא נמצא דבר ב־{checked} מתוך {total} משפטים',
+    'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
+        'נבדק באמצעות {model}, מול הידע הכללי שלו ולא מול מקור. ממצא הוא סיבה לחפש מקור לפני שמשנים משהו.',
+    'Only the first {count} of {total} sentences with no citation were checked.':
+        'נבדקו רק {count} הראשונים מתוך {total} המשפטים ללא מקור.',
+    'Stopped after {done} of {total} sentences.':
+        'נעצר אחרי {done} מתוך {total} משפטים.',
+    '{count} sentence with no citation could not be checked.':
+        'לא ניתן היה לבדוק {count} משפט ללא מקור.',
+    '{count} sentences with no citation could not be checked.':
+        'לא ניתן היה לבדוק {count} משפטים ללא מקור.',
+    'Doubted: “{text}”':
+        'מוטל בספק: ״{text}״',
+    'No citation, may be wrong':
+        'ללא מקור, ייתכן ששגוי',
+    'Run only this check on this article':
+        'הרצת הבדיקה הזו בלבד על הערך',
+    'A check is already running.':
+        'כבר מתבצעת בדיקה.',
+    'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
+        'פסקאות שנקראו: {paragraphs}; משפטים: {sentences} ({cited} עם הערת שוליים, {uncited} בלי).',
+    'Left out: {short} too short, {leadIns} introducing a list or quotation.':
+        'הושמטו: {short} קצרים מדי, {leadIns} שמציגים רשימה או ציטוט.',
+    'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
+        'קריאות למודל: {calls} ({failed} נכשלו); משפטים שסומנו: {flagged}, מוצגים: {shown}.',
+    'Sentences checked ({count})':
+        'משפטים שנבדקו ({count})',
+    'Checking uncited text':
+        'בדיקת טקסט ללא מקור',
+    'Check flagged citations against general knowledge':
+        'בדיקת הערות שוליים שסומנו מול ידע כללי',
+    'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+        '"בדיקת כל הערות השוליים" שואלת גם את המודל, בלי להראות לו את המקור, אם יש לו סיבה לחשוב שכל טענה שסומנה שגויה. טענות שהוא מטיל בהן ספק מקבלות סימן "?" קטן, עם הנימוק שלו בפרטים, ומוצגות ראשונות מבין הבעיות באותה חומרה בסדר "החמורות ביותר תחילה". השאר נשארות כפי שהן: העובדה שהמודל אינו מטיל ספק בטענה אינה הופכת אותה לנכונה. כמה קריאות נוספות למודל לכל ערך.',
+    'Checking flagged claims against general knowledge':
+        'בדיקת טענות שסומנו מול ידע כללי',
+    'Without reading the source, the model believes: {comment}':
+        'בלי לקרוא את המקור, המודל סבור: {comment}',
+    'Without reading the source, the model doubts this claim':
+        'בלי לקרוא את המקור, המודל מטיל ספק בטענה הזו',
+    'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
+        'בדיקה נוספת לכל הערת שוליים שסומנה, כדי להבחין בין עובדה מרכזית שהמקור סותר לבין פרט שולי שאינו מופיע בו. כרוכה בקריאה נוספת למודל לכל הערה כזו.',
+    'Checking severity…': 'בדיקת חומרה…',
+    'Checking severity of [{num}]': 'בדיקת חומרה של [{num}]',
+    'Severity': 'חומרה',
+    'Key fact contradicted': 'המקור סותר עובדה מרכזית',
+    'Detail contradicted': 'המקור סותר פרט שולי',
+    'Key fact not in source': 'עובדה מרכזית לא מופיעה במקור',
+    'Only a minor detail missing': 'חסר רק פרט שולי',
+    'Unclear: source only partly read': 'לא ברור: המקור נקרא רק בחלקו',
+    'Unclear: not every cited source was read': 'לא ברור: לא כל המקורות שצוטטו נקראו',
+    'Second check found it supported': 'הבדיקה השנייה מצאה שהטענה נתמכת',
+    'Not ranked': 'לא דורג',
+    'Contradicted': 'המקור סותר',
+    'Not in source': 'לא מופיע במקור',
+    '(minor)': '(שולי)',
+    'Order': 'סדר',
+    'Article order': 'לפי סדר הערך',
+    'Most serious first': 'החמורות ביותר תחילה',
+
+    // Verifier tab + first-run notification
+    'Verify': 'בדיקה',
+    'Verify claims against sources': 'בדיקת טענות מול מקורות',
+    'Source Verifier': 'Source Verifier',
+    'Source Verifier installed — click the ':
+        'Source Verifier הותקן — יש ללחוץ על הלשונית ',
+    ' tab to get started.': ' כדי להתחיל.',
+
+    // Source display
+    '✓ PDF content extracted{pageInfo}': '✓ תוכן ה־PDF חולץ{pageInfo}',
+    ' (page {page} of {total})': ' (עמוד {page} מתוך {total})',
+    ' ({pages} pages)': ' ({pages} עמודים)',
+    '✓ Content fetched successfully': '✓ התוכן אוחזר בהצלחה',
+    'Content will be fetched by AI during verification.':
+        'התוכן יאוחזר על ידי הבינה המלאכותית במהלך הבדיקה.',
+    '⚠ The source is long and can only be checked partially.':
+        '⚠ המקור ארוך וניתן לבדוק אותו באופן חלקי בלבד.',
+    'Source URL:': 'כתובת המקור:',
+    'No URL found. Please paste the source text below:':
+        'לא נמצאה כתובת URL. יש להדביק את טקסט המקור למטה:',
+    'Manual Source Text:': 'טקסט מקור שהוזן ידנית:',
+    'No source loaded.': 'לא נטען מקור.',
+    'Click "Verify Claim" to verify the selected claim against the source.':
+        'יש ללחוץ על "בדיקת הטענה" כדי לבדוק את הטענה שנבחרה מול המקור.',
+    'Part of a group of {count} citations: {numbers}':
+        'חלק מקבוצה של {count} הערות שוליים: {numbers}',
+
+    // Verdicts (full, shown for a single verification). Hebrew has no
+    // letter case, so these match the short forms below.
+    'SUPPORTED': 'נתמכת',
+    'PARTIALLY SUPPORTED': 'נתמכת חלקית',
+    'NOT SUPPORTED': 'לא נתמכת',
+    'SOURCE UNAVAILABLE': 'המקור אינו זמין',
+    'ERROR': 'שגיאה',
+    // Verdicts (short, shown on report cards/chips)
+    'Supported': 'נתמכת',
+    'Partial': 'חלקית',
+    'Not Supported': 'לא נתמכת',
+    'Unavailable': 'לא זמין',
+    // Reason tag on a 'not supported' verdict
+    'Contradiction': 'סתירה',
+    'Omission': 'לא מוזכר',
+
+    // Report progress
+    'Checking citation [{num}]': 'בדיקת הערת השוליים [{num}]',
+    'Fetching source for [{num}]': 'אחזור המקור של [{num}]',
+    'Verifying citation [{num}]': 'ניתוח הערת השוליים [{num}]',
+    'Rate limited, retrying in {secs}s...':
+        'חריגה ממגבלת הבקשות, ניסיון חוזר בעוד {secs} שניות…',
+    'Checking combined sources {token}': 'בדיקת מקורות משולבים {token}',
+    'Cancelled after {done} of {total} citations': 'בוטל לאחר {done} מתוך {total} הערות שוליים',
+    'Cancelled after {done} of {total} citation': 'בוטל לאחר {done} מתוך {total} הערת שוליים',
+    ' · ~{duration} remaining': ' · נותרו כ־{duration}',
+
+    // Report summary (count chips: "3 נתמכות")
+    'supported': 'נתמכות',
+    'partial': 'נתמכות חלקית',
+    'not supported': 'לא נתמכות',
+    'unavailable': 'לא זמינות',
+    'errors': 'שגיאות',
+    'skipped': 'דולגו',
+    'Skipped': 'דולגה',
+    'Show {label} citations': 'הצגת הערות שוליים מסוג "{label}"',
+    'Hide {label} citations': 'הסתרת הערות שוליים מסוג "{label}"',
+    '{count} citations checked': 'נבדקו {count} הערות שוליים',
+    '{count} citation checked': 'נבדקה {count} הערת שוליים',
+    '{citations} citations across {claims} claims':
+        '{citations} הערות שוליים ב־{claims} טענות',
+    '{citations} citations across {claims} claim':
+        '{citations} הערות שוליים ב־{claims} טענה',
+    ' · {input} input + {output} output tokens':
+        ' · {input} טוקני קלט + {output} טוקני פלט',
+    'Revision: ': 'גרסה: ',
+
+    // Report cards / groups
+    '⚠ Source is long, only partially checked.':
+        '⚠ המקור ארוך ונבדק באופן חלקי בלבד.',
+    '⚠ Combined sources are long, only partially checked.':
+        '⚠ המקורות המשולבים ארוכים ונבדקו באופן חלקי בלבד.',
+    'Checking combined sources…': 'בדיקת מקורות משולבים…',
+    'All citations are hidden by the current filters. Click a filter above to show them.':
+        'כל הערות השוליים מוסתרות על ידי המסננים הנוכחיים. אפשר ללחוץ על אחד המסננים שלמעלה כדי להציג אותן.',
+
+    // Notifications / dialogs
+    'Report copied to clipboard!': 'הדוח הועתק ללוח!',
+    'No citations found on this page.': 'לא נמצאו הערות שוליים בדף זה.',
+    'Are you sure you want to remove the stored API key?':
+        'להסיר את מפתח ה־API השמור?',
+    'Enter your {name} API Key...': 'מפתח API של {name}…',
+    'Set {name} API Key': 'הגדרת מפתח API של {name}',
+    'Enter your {name} API Key to enable source verification:':
+        'יש להזין מפתח API של {name} כדי להפעיל את בדיקת המקורות:',
+    'Estimated time: ~{minutes} minutes.\n\nContinue?':
+        'זמן משוער: כ־{minutes} דקות.\n\nלהמשיך?',
+    'Estimated time: ~{minutes} minute.\n\nContinue?':
+        'זמן משוער: כ־{minutes} דקה.\n\nלהמשיך?',
+
+    // Generated result comments
+    'No URL found in reference': 'לא נמצאה כתובת URL בהערת השוליים',
+    'None of the grouped sources could be retrieved.':
+        'לא ניתן היה לאחזר אף אחד מהמקורות שבקבוצה.',
+    'Could not fetch source content': 'לא ניתן היה לאחזר את תוכן המקור',
+
+    // Exported reports (wikitext + plain text)
+    'Citation verification report': 'דוח בדיקת הערות שוליים',
+    'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
+        'זוהי בדיקה ניסיונית של מקורות הערך באמצעות [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. יש להתייחס אליה בזהירות ולהביא בחשבון את [[:en:User:Alaexis/AI_Source_Verification#Limitations|מגבלותיה]]. משוב יתקבל בברכה ב[[:en:User_talk:Alaexis/AI_Source_Verification|דף השיחה]].',
+    'Revision checked: ': 'הגרסה שנבדקה: ',
+    '! # !! Verdict !! Source !! Quote !! Comments':
+        '! # !! קביעה !! מקור !! ציטוט !! הערות',
+    '{{tick}} Supported': '✓ נתמכת',
+    '{{bang}} Partially supported': '⚠ נתמכת חלקית',
+    '{{cross}} Not supported': '✗ לא נתמכת',
+    '{{hmmm}} Source unavailable': '? המקור אינו זמין',
+    "''(Combined sources are long, only partially checked.)''":
+        "''(המקורות המשולבים ארוכים ונבדקו באופן חלקי בלבד.)''",
+    "''(Source is long, only partially checked.)''":
+        "''(המקור ארוך ונבדק באופן חלקי בלבד.)''",
+    '(combined)': '(משולב)',
+    // Link text for the source column of the wikitext table: [url source]
+    'source': 'מקור',
+    "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
+        "'''סיכום:''' נתמכות – {supported}, נתמכות חלקית – {partial}, לא נתמכות – {notSupported}, המקור אינו זמין – {unavailable}, מתוך {claims}.",
+    '{count} citations': '{count} הערות שוליים',
+    '{count} citation': '{count} הערת שוליים',
+    '{claims} claims ({citations} citations)': '{claims} טענות ({citations} הערות שוליים)',
+    '{claims} claim ({citations} citations)': '{claims} טענה ({citations} הערות שוליים)',
+    'a PublicAI-hosted open-source LLM': 'מודל שפה גדול בקוד פתוח המתארח ב־PublicAI',
+    'a HuggingFace-hosted open-source LLM ({model})':
+        'מודל שפה גדול בקוד פתוח המתארח ב־HuggingFace ({model})',
+    'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
+        'מודל שפה גדול בקוד פתוח המתארח ב־Wikimedia Lift Wing ({model})',
+    'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] using {model} on ~~~~~.':
+        'נוצר על ידי [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] באמצעות {model}, ~~~~~.',
+    ' Tokens used: {input} input, {output} output.':
+        ' טוקנים שנוצלו: {input} קלט, {output} פלט.',
+    'Citation Verification Report: {title}': 'דוח בדיקת הערות שוליים: {title}',
+    'Provider: {name}': 'ספק: {name}',
+    'Revision: {rev}': 'גרסה: {rev}',
+    'Claim: {text}': 'טענה: {text}',
+    'Sources: {urls}': 'מקורות: {urls}',
+    'Source: {url}': 'מקור: {url}',
+    'Quote: "{text}"': 'ציטוט: "{text}"',
+    'Comments: {text}': 'הערות: {text}',
+    'From the source': 'מתוך המקור',
+    'Note: Combined sources are long, only partially checked.':
+        'הערה: המקורות המשולבים ארוכים ונבדקו באופן חלקי בלבד.',
+    'Note: Source is long, only partially checked.':
+        'הערה: המקור ארוך ונבדק באופן חלקי בלבד.',
+    'Tokens used: {input} input, {output} output':
+        'טוקנים שנוצלו: {input} קלט, {output} פלט',
+    // Sidebar chrome and the state-driven panel
+    'Settings': 'הגדרות',
+    'Done': 'סיום',
+    'Open settings': 'פתיחת ההגדרות',
+    'Upload PDF': 'העלאת PDF',
+    'or paste the text below': 'או הדבקת הטקסט למטה',
+    'Click any citation number in the article to check whether its source actually supports the claim.':
+        'יש ללחוץ על מספר של הערת שוליים כלשהי בערך כדי לבדוק אם המקור שלה אכן תומך בטענה.',
+    'Ready · free, no setup needed': 'מוכן · חינם, ללא צורך בהגדרה',
+    'Ready · using your API key': 'מוכן · נעשה שימוש במפתח ה־API האישי',
+    'Add an API key in settings to start':
+        'כדי להתחיל, יש להוסיף מפתח API בהגדרות',
+    'Checking citations…': 'בדיקת הערות שוליים…',
+    'Model: {model}': 'מודל: {model}',
+    // Verdict framing: the assessment is attributed, and each verdict says
+    // what the editor should do next.
+    'AI assessment': 'הערכת בינה מלאכותית',
+    'Read the source before changing the article — this is a machine reading, not a fact.':
+        'כדאי לקרוא את המקור לפני שינוי הערך — זוהי קריאה ממוחשבת, לא עובדה.',
+    'Spot-check the source yourself — this is a machine reading, not a fact.':
+        'כדאי לבדוק את המקור באופן עצמאי — זוהי קריאה ממוחשבת, לא עובדה.',
+    'The tool could not read this source. Try pasting the text or uploading a PDF.':
+        'הכלי לא הצליח לקרוא את המקור הזה. אפשר לנסות להדביק את הטקסט או להעלות קובץ PDF.',
+    'How accurate is this?': 'עד כמה זה מדויק?',
+    'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
+        'בבדיקה מול 186 הערות שוליים שתויגו בידי אדם, סימון "לא נתמכת" אושר על ידי בודק אנושי בכשני שלישים מהמקרים. יש להתייחס לכל קביעה כסיבה לקרוא את המקור, ולא כמסקנה.',
+
+    // Status strip
+    'Could not extract claim text': 'לא ניתן היה לחלץ את טקסט הטענה',
+    'Skipped (claim too short to check)': 'דולגה (הטענה קצרה מכדי לבדוק אותה)',
+    'Skipped: the text before this citation ("{claim}") is too short to check as a claim.': 'דולגה: הטקסט שלפני הערת שוליים זו ("{claim}") קצר מכדי לבדוק אותו כטענה.',
+    'The text before this citation is too short to check as a claim.': 'הטקסט שלפני הערת שוליים זו קצר מכדי לבדוק אותו כטענה.',
+    'No URL found in reference. Please paste the source text below.':
+        'לא נמצאה כתובת URL בהערת השוליים. יש להדביק את טקסט המקור למטה.',
+    'Google Books sources cannot be fetched. Please paste the source text below.':
+        'לא ניתן לאחזר מקורות מ־Google Books. יש להדביק את טקסט המקור למטה.',
+    'Fetching source content...': 'אחזור תוכן המקור…',
+    'Could not fetch source{status}{reason}. Please paste the source text below.':
+        'לא ניתן היה לאחזר את המקור{status}{reason}. יש להדביק את טקסט המקור למטה.',
+    'Source fetched. Ready to verify.': 'המקור אוחזר. מוכן לבדיקה.',
+    'Ready to verify claim against source': 'מוכן לבדיקת הטענה מול המקור',
+    'Error: {message}': 'שגיאה: {message}',
+    'Please enter some source text': 'יש להזין טקסט מקור',
+    'Source text loaded (trimmed to {count} characters). Ready to verify.':
+        'טקסט המקור נטען (קוצר ל־{count} תווים). מוכן לבדיקה.',
+    'Source text loaded. Ready to verify.': 'טקסט המקור נטען. מוכן לבדיקה.',
+    'Cancelled': 'בוטל',
+    'Please choose a PDF file.': 'יש לבחור קובץ PDF.',
+    'Reading {name}…': 'קריאת {name}…',
+    'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
+        'בקובץ PDF זה אין טקסט שניתן לסמן (נראה שהוא סרוק). יש להדביק במקום זאת את הקטע הרלוונטי.',
+    'Loaded text from {name}. Ready to verify.': 'הטקסט נטען מ־{name}. מוכן לבדיקה.',
+    'Could not read that PDF: {message}. Try pasting the text instead.':
+        'לא ניתן היה לקרוא את קובץ ה־PDF: {message}. אפשר לנסות להדביק את הטקסט במקום זאת.',
+    'Switched to {name}': 'בוצע מעבר ל־{name}',
+    'Paste replacement source text below, then click Load Text.':
+        'יש להדביק למטה את טקסט המקור החלופי, ואז ללחוץ על "טעינת הטקסט".',
+    'This provider does not require an API key.': 'ספק זה אינו דורש מפתח API.',
+    'API key set successfully!': 'מפתח ה־API הוגדר בהצלחה!',
+    'This provider does not use a stored API key.': 'ספק זה אינו משתמש במפתח API שמור.',
+    'API key removed successfully!': 'מפתח ה־API הוסר בהצלחה!',
+    'Missing API key (for this provider), claim, or source content':
+        'חסרים מפתח API (לספק זה), טענה או תוכן מקור',
+    'Verifying claim against source...': 'בדיקת הטענה מול המקור…',
+    'Verification complete!': 'הבדיקה הושלמה!',
+
+    // Pre-filled wiki edit summary
+    'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
+        'המקור אינו תומך בטענה (נבדק באמצעות [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+};
+
+const NL_MESSAGES = {
+    // Sidebar structure
+    'Selected Claim': 'Geselecteerde bewering',
+    'Click on a reference number [1] next to a claim to verify it against its source.':
+        'Klik op een referentienummer [1] naast een bewering om deze aan de hand van de bron te controleren.',
+    'Source Content': 'Broninhoud',
+    'No source loaded yet.': 'Er is nog geen bron geladen.',
+    'Verification Result': 'Controleresultaat',
+
+    // Buttons and inputs
+    'Close': 'Sluiten',
+    'Set API Key': 'API-sleutel instellen',
+    'Verify Claim': 'Bewering controleren',
+    'Verifying...': 'Bezig met controleren…',
+    'Change Key': 'Sleutel wijzigen',
+    'Remove API Key': 'API-sleutel verwijderen',
+    'Paste the source text here...': 'Plak de brontekst hier…',
+    'Load Text': 'Tekst laden',
+    'Cancel': 'Annuleren',
+    'Paste source text manually': 'Brontekst handmatig plakken',
+    'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
+        'Vervang de opgehaalde broninhoud door tekst die je plakt (bijvoorbeeld het volledige artikel uit The Wikipedia Library)',
+    'Verify All Citations': 'Alle bronvermeldingen controleren',
+    'Stop': 'Stoppen',
+    'Back to Report': 'Terug naar het rapport',
+    'Save': 'Opslaan',
+    'Give feedback': 'Feedback geven',
+
+    // Feedback controls
+    'Was this right?': 'Klopt dit?',
+    'Yes': 'Ja',
+    'No': 'Nee',
+    'This verdict looks right': 'Dit oordeel lijkt juist',
+    'This verdict looks wrong': 'Dit oordeel lijkt onjuist',
+    'What should it have been?': 'Wat had het oordeel moeten zijn?',
+    'Thanks — recorded.': 'Bedankt — opgeslagen.',
+    'Could not record that, sorry.': 'Sorry, dit kon niet worden opgeslagen.',
+    'Comment': 'Opmerking',
+    'Edit Section': 'Sectie bewerken',
+
+    // Provider info
+    '✓ Using your {name} API key': '✓ Je API-sleutel voor {name} wordt gebruikt',
+    '✓ Free to use. Optional: ': '✓ Gratis te gebruiken. Optioneel: ',
+    'add your {name} API key': 'voeg je API-sleutel voor {name} toe',
+    '✓ Free to use': '✓ Gratis te gebruiken',
+    'API key configured for {name}': 'API-sleutel ingesteld voor {name}',
+    'API key required for {name}': 'API-sleutel vereist voor {name}',
+    'Results are logged for research. Your username is not recorded.':
+        'Resultaten worden opgeslagen voor onderzoek. Je gebruikersnaam wordt niet vastgelegd.',
+    'Claim scope': 'Omvang van de bewering',
+    'Full claim': 'Volledige bewering',
+    'Last sentence only': 'Alleen de laatste zin',
+    '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
+        'Met ‘Alleen de laatste zin’ wordt voorkomen dat een bewering met meerdere zinnen als niet ondersteund wordt aangemerkt alleen omdat een eerdere zin geen bronvermelding heeft.',
+    'Rank problems by severity': 'Problemen op ernst rangschikken',
+    'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
+        'Bij Alle bronvermeldingen controleren wordt ook elke zin van de inleiding vergeleken met de rest van het artikel, omdat een uitspraak in de inleiding door de hoofdtekst kan worden onderbouwd. Een bronvermelding in de inleiding die slechts een deel van de bewering ondersteunt, wordt dan terzijde gelegd in plaats van als probleem aangemerkt. Dit kost enkele extra modelaanroepen per artikel.',
+    'Check the lead against the body': 'Inleiding aan hoofdtekst toetsen',
+    'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
+        'Deze bronvermelding staat in de inleiding, waar een uitspraak ook door de hoofdtekst kan worden onderbouwd in plaats van door de eigen bronvermelding. Dit oordeel kan betekenen dat de bron slechts een deel van de zin ondersteunt. Alle bronvermeldingen controleren toetst de inleiding ook aan de hoofdtekst.',
+    'Set aside: lead': 'Terzijde gelegd: inleiding',
+    'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
+        'In de inleiding kan een uitspraak door de hoofdtekst worden onderbouwd in plaats van door de eigen bronvermelding. Daarom telt een bronvermelding in de inleiding die slechts een deel van de bewering of niets ervan ondersteunt niet als probleem. De controle hierboven laat zien wat de hoofdtekst zegt. Als de bewering betwist is, zijn deze bronvermeldingen het bekijken waard.',
+    '{covered} of {total} lead sentences are covered in the body.':
+        '{covered} van de {total} zinnen in de inleiding worden door de hoofdtekst gedekt.',
+    'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
+        'De hoofdtekst is lang, daarom zijn alleen de secties die het dichtst bij de inleiding staan meegestuurd. Een zin die als niet gedekt wordt aangemerkt, kan in een weggelaten sectie staan.',
+    'Covered in the body ({count})': 'Gedekt door de hoofdtekst ({count})',
+    'Lead vs body': 'Inleiding versus hoofdtekst',
+    'Contradicts the body': 'In tegenspraak met de hoofdtekst',
+    'Not covered in the body': 'Niet gedekt door de hoofdtekst',
+    'From the body': 'Uit de hoofdtekst',
+    'Section: {section}': 'Sectie: {section}',
+    'Checking the lead against the body': 'De inleiding aan de hoofdtekst toetsen',
+    '! Lead sentence !! Finding !! Quote from the body !! Comments':
+        '! Zin uit de inleiding !! Bevinding !! Citaat uit de hoofdtekst !! Opmerkingen',
+    'Lead sentence: {text}': 'Zin uit de inleiding: {text}',
+    'This article has no body to check the lead against.':
+        'Dit artikel heeft geen hoofdtekst waaraan de inleiding kan worden getoetst.',
+    '{count} lead citation set aside': '{count} bronvermelding uit de inleiding terzijde gelegd',
+    '{count} lead citations set aside': '{count} bronvermeldingen uit de inleiding terzijde gelegd',
+    'Citations': 'Bronvermeldingen',
+    'Details': 'Details',
+    'Edit section': 'Sectie bewerken',
+    'Back': 'Terug',
+    'Copy report': 'Rapport kopiëren',
+    'Wikitext': 'Wikitext',
+    'Plain text': 'Platte tekst',
+    '{count} hidden by filter': '{count} verborgen door filter',
+    'runs after the citations': 'volgt na de bronvermeldingen',
+    'checking, {done} of {total}': 'bezig, {done} van {total}',
+    '{covered} of {total} sentences covered': '{covered} van de {total} zinnen gedekt',
+    'not checked (stopped)': 'niet gecontroleerd (gestopt)',
+    '{count} lead sentence could not be checked.':
+        '{count} zin uit de inleiding kon niet worden gecontroleerd.',
+    '{count} lead sentences could not be checked.':
+        '{count} zinnen uit de inleiding konden niet worden gecontroleerd.',
+    '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
+        '{count} bronvermelding uit de inleiding is terzijde gelegd: de bron ondersteunt slechts een deel van de bewering, dat in de inleiding mogelijk door de hoofdtekst wordt gedekt.',
+    '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
+        '{count} bronvermeldingen uit de inleiding zijn terzijde gelegd: de bronnen ondersteunen slechts een deel van de beweringen, dat in de inleiding mogelijk door de hoofdtekst wordt gedekt.',
+    // Uncited-text check (core/uncited-check.js)
+    'Check uncited text against general knowledge':
+        'Tekst zonder bronvermelding toetsen aan algemene kennis',
+    'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
+        'Met een gratis aanbieder gebruikt deze controle {model}; met een aanbieder die een eigen API-sleutel gebruikt, het model van die aanbieder.',
+    'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
+        'Bij Alle bronvermeldingen controleren worden ook de zinnen zonder bronvermelding getoetst aan de algemene kennis van het model, en worden er maximaal drie getoond die onjuist lijken, zodat er een bron voor gezocht kan worden. Het model kan zich vergissen in een juiste zin, dus dit is een aanleiding om te kijken, geen bevinding. Dit kost enkele extra modelaanroepen per artikel.',
+    'Uncited text':
+        'Tekst zonder bronvermelding',
+    '{count} of {total} sentences may be wrong':
+        '{count} van de {total} zinnen mogelijk onjuist',
+    'nothing found in {total} sentences':
+        'niets gevonden in {total} zinnen',
+    'no uncited sentences to check':
+        'geen zinnen zonder bron om te controleren',
+    'could not read the article text':
+        'kon de artikeltekst niet lezen',
+    'nothing found in {checked} of {total} sentences':
+        'niets gevonden in {checked} van de {total} zinnen',
+    'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
+        'Gecontroleerd met {model}, op basis van algemene kennis en niet van een bron. Een bevinding is een reden om een bron te zoeken voordat je iets wijzigt.',
+    'Only the first {count} of {total} sentences with no citation were checked.':
+        'Alleen de eerste {count} van de {total} zinnen zonder bronvermelding zijn gecontroleerd.',
+    'Stopped after {done} of {total} sentences.':
+        'Gestopt na {done} van de {total} zinnen.',
+    '{count} sentence with no citation could not be checked.':
+        '{count} zin zonder bronvermelding kon niet worden gecontroleerd.',
+    '{count} sentences with no citation could not be checked.':
+        '{count} zinnen zonder bronvermelding konden niet worden gecontroleerd.',
+    'Doubted: “{text}”':
+        'In twijfel getrokken: “{text}”',
+    'No citation, may be wrong':
+        'Zonder bronvermelding, mogelijk onjuist',
+    'Run only this check on this article':
+        'Alleen deze controle uitvoeren op dit artikel',
+    'A check is already running.':
+        'Er loopt al een controle.',
+    'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
+        'Gelezen alinea’s: {paragraphs}; zinnen: {sentences} ({cited} met een bron, {uncited} zonder).',
+    'Left out: {short} too short, {leadIns} introducing a list or quotation.':
+        'Weggelaten: {short} te kort, {leadIns} die een lijst of citaat inleiden.',
+    'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
+        'Modelaanroepen: {calls} ({failed} mislukt); gemarkeerde zinnen: {flagged}, getoond: {shown}.',
+    'Sentences checked ({count})':
+        'Gecontroleerde zinnen ({count})',
+    'Checking uncited text':
+        'Tekst zonder bronvermelding controleren',
+    'Check flagged citations against general knowledge':
+        'Gemarkeerde bronvermeldingen toetsen aan algemene kennis',
+    'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+        '‘Alle bronvermeldingen controleren’ vraagt het model ook, zonder het de bron te tonen, of het reden heeft om te denken dat elke gemarkeerde bewering onjuist is. Beweringen waaraan het twijfelt, krijgen een klein ‘?’, met de reden in de details, en komen bij ‘Ernstigste eerst’ bovenaan tussen even ernstige problemen. De rest blijft zoals hij is: dat het model niet twijfelt, maakt een bewering niet waar. Een paar extra modelaanroepen per artikel.',
+    'Checking flagged claims against general knowledge':
+        'Gemarkeerde beweringen toetsen aan algemene kennis',
+    'Without reading the source, the model believes: {comment}':
+        'Zonder de bron te lezen, denkt het model: {comment}',
+    'Without reading the source, the model doubts this claim':
+        'Zonder de bron te lezen, twijfelt het model aan deze bewering',
+    'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
+        'Voert voor elke gemarkeerde bronvermelding een extra controle uit om een tegengesproken kernfeit te onderscheiden van een ontbrekend detail. Dit kost één extra modelaanroep per gemarkeerde bronvermelding.',
+    'Checking severity…': 'Ernst controleren…',
+    'Checking severity of [{num}]': 'Ernst van [{num}] controleren',
+    'Severity': 'Ernst',
+    'Key fact contradicted': 'Kernfeit tegengesproken',
+    'Detail contradicted': 'Detail tegengesproken',
+    'Key fact not in source': 'Kernfeit staat niet in de bron',
+    'Only a minor detail missing': 'Alleen een klein detail ontbreekt',
+    'Unclear: source only partly read': 'Onduidelijk: bron slechts gedeeltelijk gelezen',
+    'Unclear: not every cited source was read': 'Onduidelijk: niet alle geciteerde bronnen zijn gelezen',
+    'Second check found it supported': 'Tweede controle vond ondersteuning',
+    'Not ranked': 'Niet gerangschikt',
+    'Contradicted': 'Tegengesproken',
+    'Not in source': 'Niet in de bron',
+    '(minor)': '(klein)',
+    'Order': 'Volgorde',
+    'Article order': 'Volgorde in artikel',
+    'Most serious first': 'Ernstigste eerst',
+
+    // Verifier tab + first-run notification
+    'Verify': 'Controleren',
+    'Verify claims against sources': 'Beweringen controleren aan de hand van bronnen',
+    'Source Verifier': 'Source Verifier',
+    'Source Verifier installed — click the ':
+        'Source Verifier is geïnstalleerd — klik op het tabblad ',
+    ' tab to get started.': ' om aan de slag te gaan.',
+
+    // Source display
+    '✓ PDF content extracted{pageInfo}': '✓ PDF-inhoud geëxtraheerd{pageInfo}',
+    ' (page {page} of {total})': ' (pagina {page} van {total})',
+    ' ({pages} pages)': ' ({pages} pagina’s)',
+    '✓ Content fetched successfully': '✓ Inhoud opgehaald',
+    'Content will be fetched by AI during verification.':
+        'De AI haalt de inhoud op tijdens de controle.',
+    '⚠ The source is long and can only be checked partially.':
+        '⚠ De bron is lang en kan slechts gedeeltelijk worden gecontroleerd.',
+    'Source URL:': 'Bron-URL:',
+    'No URL found. Please paste the source text below:':
+        'Geen URL gevonden. Plak de brontekst hieronder:',
+    'Manual Source Text:': 'Handmatig ingevoerde brontekst:',
+    'No source loaded.': 'Geen bron geladen.',
+    'Click "Verify Claim" to verify the selected claim against the source.':
+        'Klik op ‘Bewering controleren’ om de geselecteerde bewering aan de hand van de bron te controleren.',
+    'Part of a group of {count} citations: {numbers}':
+        'Onderdeel van een groep van {count} bronvermeldingen: {numbers}',
+
+    // Verdicts (full, shown for a single verification)
+    'SUPPORTED': 'ONDERSTEUND',
+    'PARTIALLY SUPPORTED': 'GEDEELTELIJK ONDERSTEUND',
+    'NOT SUPPORTED': 'NIET ONDERSTEUND',
+    'SOURCE UNAVAILABLE': 'BRON NIET BESCHIKBAAR',
+    'ERROR': 'FOUT',
+    // Verdicts (short, shown on report cards/chips)
+    'Supported': 'Ondersteund',
+    'Partial': 'Gedeeltelijk',
+    'Not Supported': 'Niet ondersteund',
+    'Unavailable': 'Niet beschikbaar',
+    // Reason tag on a 'not supported' verdict
+    'Contradiction': 'Tegenstrijdigheid',
+    'Omission': 'Ontbrekende informatie',
+
+    // Report progress
+    'Checking citation [{num}]': 'Bronvermelding [{num}] controleren',
+    'Fetching source for [{num}]': 'Bron voor [{num}] ophalen',
+    'Verifying citation [{num}]': 'Bronvermelding [{num}] verifiëren',
+    'Rate limited, retrying in {secs}s...':
+        'Aanvraaglimiet bereikt, nieuwe poging over {secs} s…',
+    'Checking combined sources {token}': 'Gecombineerde bronnen {token} controleren',
+    'Cancelled after {done} of {total} citations': 'Geannuleerd na {done} van {total} bronvermeldingen',
+    'Cancelled after {done} of {total} citation': 'Geannuleerd na {done} van {total} bronvermelding',
+    ' · ~{duration} remaining': ' · nog ongeveer {duration}',
+
+    // Report summary
+    'supported': 'ondersteund',
+    'partial': 'gedeeltelijk',
+    'not supported': 'niet ondersteund',
+    'unavailable': 'niet beschikbaar',
+    'errors': 'fouten',
+    'skipped': 'overgeslagen',
+    'Skipped': 'Overgeslagen',
+    'Show {label} citations': 'Toon bronvermeldingen: {label}',
+    'Hide {label} citations': 'Verberg bronvermeldingen: {label}',
+    '{count} citations checked': '{count} bronvermeldingen gecontroleerd',
+    '{count} citation checked': '{count} bronvermelding gecontroleerd',
+    '{citations} citations across {claims} claims':
+        '{citations} bronvermeldingen bij {claims} beweringen',
+    '{citations} citations across {claims} claim':
+        '{citations} bronvermeldingen bij {claims} bewering',
+    ' · {input} input + {output} output tokens':
+        ' · {input} invoer- + {output} uitvoertokens',
+    'Revision: ': 'Versie: ',
+
+    // Report cards / groups
+    '⚠ Source is long, only partially checked.':
+        '⚠ Bron is lang en slechts gedeeltelijk gecontroleerd.',
+    '⚠ Combined sources are long, only partially checked.':
+        '⚠ Gecombineerde bronnen zijn lang en slechts gedeeltelijk gecontroleerd.',
+    'Checking combined sources…': 'Gecombineerde bronnen controleren…',
+    'All citations are hidden by the current filters. Click a filter above to show them.':
+        'Alle bronvermeldingen zijn verborgen door de huidige filters. Klik hierboven op een filter om ze te tonen.',
+
+    // Notifications / dialogs
+    'Report copied to clipboard!': 'Rapport gekopieerd naar het klembord!',
+    'No citations found on this page.': 'Geen bronvermeldingen gevonden op deze pagina.',
+    'Are you sure you want to remove the stored API key?':
+        'Weet je zeker dat je de opgeslagen API-sleutel wilt verwijderen?',
+    'Enter your {name} API Key...': 'Voer je API-sleutel voor {name} in…',
+    'Set {name} API Key': 'API-sleutel voor {name} instellen',
+    'Enter your {name} API Key to enable source verification:':
+        'Voer je API-sleutel voor {name} in om broncontrole in te schakelen:',
+    'Estimated time: ~{minutes} minutes.\n\nContinue?':
+        'Geschatte tijd: ongeveer {minutes} minuten.\n\nDoorgaan?',
+    'Estimated time: ~{minutes} minute.\n\nContinue?':
+        'Geschatte tijd: ongeveer {minutes} minuut.\n\nDoorgaan?',
+
+    // Generated result comments
+    'No URL found in reference': 'Geen URL gevonden in de bronvermelding',
+    'None of the grouped sources could be retrieved.':
+        'Geen van de bronnen in de groep kon worden opgehaald.',
+    'Could not fetch source content': 'Broninhoud kon niet worden opgehaald',
+
+    // Exported reports (wikitext + plain text)
+    'Citation verification report': 'Rapport over bronvermeldingscontrole',
+    'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
+        'Dit is een experimentele controle van de artikelbronnen door [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Gebruik de resultaten met voorzichtigheid, houd rekening met de [[:en:User:Alaexis/AI_Source_Verification#Limitations|beperkingen]] en laat gerust feedback achter op de [[:en:User_talk:Alaexis/AI_Source_Verification|overlegpagina]].',
+    'Revision checked: ': 'Gecontroleerde versie: ',
+    '! # !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Oordeel !! Bron !! Citaat !! Opmerkingen',
+    '{{tick}} Supported': '{{tick}} Ondersteund',
+    '{{bang}} Partially supported': '{{bang}} Gedeeltelijk ondersteund',
+    '{{cross}} Not supported': '{{cross}} Niet ondersteund',
+    '{{hmmm}} Source unavailable': '{{hmmm}} Bron niet beschikbaar',
+    "''(Combined sources are long, only partially checked.)''":
+        "''(Gecombineerde bronnen zijn lang en slechts gedeeltelijk gecontroleerd.)''",
+    "''(Source is long, only partially checked.)''":
+        "''(Bron is lang en slechts gedeeltelijk gecontroleerd.)''",
+    '(combined)': '(gecombineerd)',
+    // Link text for the source column of the wikitext table: [url source]
+    'source': 'bron',
+    "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.": 
+        "'''Samenvatting:''' {supported} ondersteund, {partial} gedeeltelijk ondersteund, {notSupported} niet ondersteund, {unavailable} bron niet beschikbaar van de {claims}.",
+    '{count} citations': '{count} bronvermeldingen',
+    '{count} citation': '{count} bronvermelding',
+    '{claims} claims ({citations} citations)': '{claims} beweringen ({citations} bronvermeldingen)',
+    '{claims} claim ({citations} citations)': '{claims} bewering ({citations} bronvermeldingen)',
+    'a PublicAI-hosted open-source LLM': 'een open-sourcetaalmodel gehost door PublicAI',
+    'a HuggingFace-hosted open-source LLM ({model})':
+        'een open-sourcetaalmodel gehost door HuggingFace ({model})',
+    'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
+        'een open-sourcetaalmodel gehost door Wikimedia Lift Wing ({model})',
+    'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] using {model} on ~~~~~.':
+        'Gegenereerd door [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] met {model} op ~~~~~.',
+    ' Tokens used: {input} input, {output} output.':
+        ' Tokens gebruikt: {input} invoer, {output} uitvoer.',
+    'Citation Verification Report: {title}': 'Rapport over bronvermeldingscontrole: {title}',
+    'Provider: {name}': 'Aanbieder: {name}',
+    'Revision: {rev}': 'Versie: {rev}',
+    'Claim: {text}': 'Bewering: {text}',
+    'Sources: {urls}': 'Bronnen: {urls}',
+    'Source: {url}': 'Bron: {url}',
+    'Quote: "{text}"': 'Citaat: "{text}"',
+    'Comments: {text}': 'Opmerkingen: {text}',
+    'From the source': 'Uit de bron',
+    'Note: Combined sources are long, only partially checked.':
+        'Opmerking: gecombineerde bronnen zijn lang en slechts gedeeltelijk gecontroleerd.',
+    'Note: Source is long, only partially checked.':
+        'Opmerking: bron is lang en slechts gedeeltelijk gecontroleerd.',
+    'Tokens used: {input} input, {output} output':
+        'Tokens gebruikt: {input} invoer, {output} uitvoer',
+    // Sidebar chrome and the state-driven panel
+    'Settings': 'Instellingen',
+    'Done': 'Gereed',
+    'Open settings': 'Instellingen openen',
+    'Upload PDF': 'PDF uploaden',
+    'or paste the text below': 'of plak de tekst hieronder',
+    'Click any citation number in the article to check whether its source actually supports the claim.':
+        'Klik op een bronvermeldingsnummer in het artikel om te controleren of de bron de bewering daadwerkelijk ondersteunt.',
+    'Ready · free, no setup needed': 'Gereed · gratis, geen configuratie nodig',
+    'Ready · using your API key': 'Gereed · je API-sleutel wordt gebruikt',
+    'Add an API key in settings to start':
+        'Voeg een API-sleutel toe via Instellingen om te beginnen',
+    'Checking citations…': 'Bronvermeldingen controleren…',
+    'Model: {model}': 'Model: {model}',
+    // Verdict framing: the assessment is attributed, and each verdict says
+    // what the editor should do next.
+    'AI assessment': 'AI-beoordeling',
+    'Read the source before changing the article — this is a machine reading, not a fact.':
+        'Lees de bron voordat je het artikel aanpast — dit is een geautomatiseerde lezing, geen feit.',
+    'Spot-check the source yourself — this is a machine reading, not a fact.':
+        'Controleer de bron zelf — dit is een geautomatiseerde lezing, geen feit.',
+    'The tool could not read this source. Try pasting the text or uploading a PDF.':
+        'De tool kon deze bron niet lezen. Probeer de tekst te plakken of een PDF te uploaden.',
+    'How accurate is this?': 'Hoe nauwkeurig is dit?',
+    'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
+        'Bij een vergelijking met 186 door mensen beoordeelde bronvermeldingen werd een melding ‘niet ondersteund’ in ongeveer twee derde van de gevallen door een beoordelaar bevestigd. Zie elk oordeel als aanleiding om de bron te lezen, niet als conclusie.',
+
+    // Status strip
+    'Could not extract claim text': 'Beweringstekst kon niet worden geëxtraheerd',
+    'Skipped (claim too short to check)': 'Overgeslagen (bewering te kort om te controleren)',
+    'Skipped: the text before this citation ("{claim}") is too short to check as a claim.':
+        'Overgeslagen: de tekst vóór deze bronvermelding ("{claim}") is te kort om als bewering te controleren.',
+    'The text before this citation is too short to check as a claim.':
+        'De tekst vóór deze bronvermelding is te kort om als bewering te controleren.',
+    'No URL found in reference. Please paste the source text below.':
+        'Geen URL gevonden in de bronvermelding. Plak de brontekst hieronder.',
+    'Google Books sources cannot be fetched. Please paste the source text below.':
+        'Bronnen van Google Books kunnen niet worden opgehaald. Plak de brontekst hieronder.',
+    'Fetching source content...': 'Broninhoud ophalen…',
+    'Could not fetch source{status}{reason}. Please paste the source text below.':
+        'Bron{status}{reason} kon niet worden opgehaald. Plak de brontekst hieronder.',
+    'Source fetched. Ready to verify.': 'Bron opgehaald. Klaar om te controleren.',
+    'Ready to verify claim against source': 'Klaar om de bewering aan de hand van de bron te controleren',
+    'Error: {message}': 'Fout: {message}',
+    'Please enter some source text': 'Voer brontekst in',
+    'Source text loaded (trimmed to {count} characters). Ready to verify.':
+        'Brontekst geladen (ingekort tot {count} tekens). Klaar om te controleren.',
+    'Source text loaded. Ready to verify.': 'Brontekst geladen. Klaar om te controleren.',
+    'Cancelled': 'Geannuleerd',
+    'Please choose a PDF file.': 'Kies een PDF-bestand.',
+    'Reading {name}…': '{name} lezen…',
+    'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
+        'Deze PDF bevat geen selecteerbare tekst (het lijkt een scan). Plak in plaats daarvan de relevante passage.',
+    'Loaded text from {name}. Ready to verify.': 'Tekst uit {name} geladen. Klaar om te controleren.',
+    'Could not read that PDF: {message}. Try pasting the text instead.':
+        'Deze PDF kon niet worden gelezen: {message}. Probeer de tekst te plakken.',
+    'Switched to {name}': 'Overgeschakeld naar {name}',
+    'Paste replacement source text below, then click Load Text.':
+        'Plak hieronder vervangende brontekst en klik daarna op Tekst laden.',
+    'This provider does not require an API key.': 'Voor deze aanbieder is geen API-sleutel nodig.',
+    'API key set successfully!': 'API-sleutel ingesteld!',
+    'This provider does not use a stored API key.': 'Deze aanbieder gebruikt geen opgeslagen API-sleutel.',
+    'API key removed successfully!': 'API-sleutel verwijderd!',
+    'Missing API key (for this provider), claim, or source content':
+        'API-sleutel (voor deze aanbieder), bewering of broninhoud ontbreekt',
+    'Verifying claim against source...': 'Bewering aan de hand van de bron controleren…',
+    'Verification complete!': 'Controle voltooid!',
+
+    // Pre-filled wiki edit summary
+    'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
+        'bron ondersteunt bewering niet (gecontroleerd met [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+};
+
+// Registered UI languages, keyed by the MediaWiki language-code prefix that
+// selects them. English is the absence of a table, not an entry here.
+const MESSAGES = {
+    fr: FR_MESSAGES,
+    es: ES_MESSAGES,
+    ru: RU_MESSAGES,
+    he: HE_MESSAGES,
+    nl: NL_MESSAGES
+};
+
+// UI languages written right to left. The sidebar's `dir` follows the UI
+// language (see createUI()), so its text, flex rows and logical CSS
+// properties mirror; which screen edge it docks to is a separate question,
+// answered by detectDockSide().
+const RTL_LANGS = new Set(['he']);
+
+// How each localized language is named to the LLM when asking it to write
+// its free-text "comments" in that language. Keys must match MESSAGES.
+const PROMPT_LANGUAGES = {
+    fr: 'French (français)',
+    es: 'Spanish (español)',
+    ru: 'Russian (русский)',
+    he: 'Hebrew (עברית)',
+    nl: 'Dutch (Nederlands)'
+};
+
+// Pick the UI language from the wiki's content language, falling back to the
+// user's interface language. Matching is by prefix, so regional variants
+// (es-419, fr-ca) resolve to their base table.
+function detectUiLang() {
+    try {
+        if (typeof mw !== 'undefined') {
+            const lang = String(mw.config.get('wgContentLanguage')
+                || mw.config.get('wgUserLanguage') || 'en').toLowerCase();
+            for (const code of Object.keys(MESSAGES)) {
+                if (lang === code || lang.startsWith(code + '-')) return code;
+            }
+        }
+    } catch (e) { /* non-MediaWiki context: keep English */ }
+    return 'en';
+}
+
+// The wiki's raw content-language code, unrestricted to the languages
+// MESSAGES has a full UI translation for. detectUiLang() stays scoped to
+// MESSAGES so an unsupported UI language still falls back to English
+// strings rather than a half-translated sidebar; this is used only to
+// tell the LLM which language the article (and therefore the claim) is
+// in, which localizeSystemPrompt() needs for every wiki, not just the
+// ones with a full sidebar translation.
+function detectArticleLangCode() {
+    try {
+        if (typeof mw !== 'undefined') {
+            const lang = mw.config.get('wgContentLanguage') || mw.config.get('wgUserLanguage');
+            if (lang) return String(lang).toLowerCase();
+        }
+    } catch (e) { /* non-MediaWiki context: no article language to report */ }
+    return null;
+}
+
+// Which screen edge the sidebar docks to: the page's end side, so it sits
+// opposite the skin's navigation menus. MediaWiki sets <html dir> from the
+// interface language and mirrors the whole skin with it, so on an RTL page
+// (he.wikipedia, or any wiki viewed with an RTL interface language) the
+// menus are on the right and the panel belongs on the left. Deliberately
+// not tied to the UI language: an English sidebar on ar.wikipedia still
+// has to stay out of the mirrored skin's way.
+function detectDockSide() {
+    try {
+        if (typeof document !== 'undefined' && document.documentElement
+            && String(document.documentElement.dir).toLowerCase() === 'rtl') return 'left';
+    } catch (e) { /* no DOM: default side */ }
+    return 'right';
+}
+
 // --- core/models.js ---
 // Single source of truth for "which providers exist and which model does each
 // one call".
@@ -261,13 +2477,13 @@ Source text: "Professor Martin completed her PhD at Oxford in 1998 and joined th
 // write its free-text "comments" in that language. Keys are MediaWiki
 // content-language codes.
 //
-// Deliberately NOT named PROMPT_LANGUAGES, and withCommentLanguage() below
-// deliberately not named localizeSystemPrompt: main.js declares both of those
-// names itself, outside the <core-injected> block tests/i18n.test.js lifts
-// out of main.js by exact text match (FR_MESSAGES ... class
-// WikipediaSourceVerifier), so this module — injected into main.js wholesale
-// — would collide with them under the same names. This is the batch
-// pipeline's (service/verifier.js's) own copy of main.js's
+// Deliberately NOT named PROMPT_LANGUAGES: that name is core/i18n.js's, and
+// both modules get injected into the same <core-injected> block in main.js,
+// so a second top-level PROMPT_LANGUAGES here would collide with it.
+// withCommentLanguage() below is deliberately not named localizeSystemPrompt
+// either — that one stays a main.js-only method (it closes over `this.lang` /
+// `this.articleLangCode`, instance state the batch pipeline doesn't have).
+// This is the batch pipeline's (service/verifier.js's) own copy of main.js's
 // PROMPT_LANGUAGES/localizeSystemPrompt, kept in sync by
 // tests/prompts.test.js's cross-check rather than by sharing one
 // implementation.
@@ -5575,2223 +7791,6 @@ function useToolforgeSourceFetcher() {
     }
 }
 
-    // ========================================
-    // UI LOCALIZATION (i18n)
-    // ========================================
-    // The interface is English by default. When the script runs on a wiki whose
-    // language has a message table below (French, Spanish), user-facing strings
-    // are shown in that language. Only the on-screen UI, notifications, dialogs
-    // and report output are localized — the LLM prompts (in core/prompts.js)
-    // stay in English by design, since the few-shot examples are tuned against
-    // the benchmark.
-    //
-    // Strings are keyed by their English source text: `this.t('Verify Claim')`.
-    // The per-language table supplies the override; a missing key falls back to
-    // the English key itself, so untranslated strings degrade gracefully. Use
-    // `{name}`-style placeholders for interpolation: t('Set {name} API Key', {name}).
-    //
-    // Adding a language: write its table, register it in MESSAGES, and add its
-    // name to PROMPT_LANGUAGES so verdict comments come back in that language
-    // too. detectUiLang() picks it up automatically — no other wiring, except
-    // that a right-to-left language also goes in RTL_LANGS.
-    // `tests/i18n.test.js` fails if a table drifts out of parity with French.
-
-    const FR_MESSAGES = {
-        // Sidebar structure
-        'Selected Claim': 'Affirmation sélectionnée',
-        'Click on a reference number [1] next to a claim to verify it against its source.':
-            'Cliquez sur un numéro de référence [1] à côté d’une affirmation pour la vérifier par rapport à sa source.',
-        'Source Content': 'Contenu de la source',
-        'No source loaded yet.': 'Aucune source chargée pour le moment.',
-        'Verification Result': 'Résultat de la vérification',
-
-        // Buttons and inputs
-        'Close': 'Fermer',
-        'Set API Key': 'Définir la clé API',
-        'Verify Claim': 'Vérifier l’affirmation',
-        'Verifying...': 'Vérification…',
-        'Change Key': 'Modifier la clé',
-        'Remove API Key': 'Supprimer la clé API',
-        'Paste the source text here...': 'Collez le texte de la source ici…',
-        'Load Text': 'Charger le texte',
-        'Cancel': 'Annuler',
-        'Paste source text manually': 'Coller le texte de la source manuellement',
-        'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
-            'Remplacer le contenu récupéré de la source par un texte que vous collez (par ex. l’article complet de la Bibliothèque Wikipédia)',
-        'Verify All Citations': 'Vérifier toutes les citations',
-        'Stop': 'Arrêter',
-        'Back to Report': 'Retour au rapport',
-        'Save': 'Enregistrer',
-        'Give feedback': 'Signaler un problème',
-      
-        // Feedback controls
-        'Was this right?': 'Est-ce correct ?',
-        'Yes': 'Oui',
-        'No': 'Non',
-        'This verdict looks right': 'Ce verdict semble correct',
-        'This verdict looks wrong': 'Ce verdict semble erroné',
-        'What should it have been?': 'Quel aurait dû être le verdict ?',
-        'Thanks — recorded.': 'Merci — c’est enregistré.',
-        'Could not record that, sorry.': 'Impossible d’enregistrer, désolé.',
-        'Comment': 'Commenter',
-        'Edit Section': 'Modifier la section',
-
-        // Provider info
-        '✓ Using your {name} API key': '✓ Utilisation de votre clé API {name}',
-        '✓ Free to use. Optional: ': '✓ Gratuit. Facultatif : ',
-        'add your {name} API key': 'ajoutez votre clé API {name}',
-        '✓ Free to use': '✓ Gratuit',
-        'API key configured for {name}': 'Clé API configurée pour {name}',
-        'API key required for {name}': 'Clé API requise pour {name}',
-        'Results are logged for research. Your username is not recorded.':
-            'Les résultats sont enregistrés à des fins de recherche. Votre nom d’utilisateur n’est pas enregistré.',
-        'Claim scope': 'Portée de l’affirmation',
-        'Full claim': 'Affirmation complète',
-        'Last sentence only': 'Dernière phrase uniquement',
-        '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
-            '« Dernière phrase uniquement » évite de signaler une affirmation de plusieurs phrases comme non étayée simplement parce qu’une phrase précédente manque de source.',
-        'Rank problems by severity': 'Classer les problèmes par gravité',
-        // Lead check (core/lead-check.js)
-        'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
-            '« Vérifier toutes les citations » compare aussi chaque phrase du résumé introductif au reste de l\'article, car une affirmation du résumé introductif peut être sourcée dans le corps de l\'article. Une citation du résumé introductif qui ne soutient qu\'une partie de son affirmation est alors mise de côté plutôt que comptée comme un problème. Quelques appels supplémentaires au modèle par article.',
-        'Check the lead against the body':
-            'Comparer le résumé introductif au corps de l\'article',
-        'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
-            'Cette citation se trouve dans le résumé introductif, où une affirmation peut être sourcée par le corps de l\'article plutôt que par sa propre citation. Ce verdict peut seulement signifier que la source ne soutient qu\'une partie de la phrase. « Vérifier toutes les citations » compare aussi le résumé introductif au corps de l\'article.',
-        'Set aside: lead':
-            'Mise de côté : résumé introductif',
-        'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
-            'Dans le résumé introductif, une affirmation peut être sourcée par le corps de l\'article plutôt que par sa propre citation : une citation du résumé introductif qui ne soutient qu\'une partie de son affirmation, ou rien de celle-ci, n\'est donc pas comptée comme un problème. La comparaison ci-dessus couvre ce que dit le corps de l\'article. Ces citations méritent un coup d\'œil si l\'affirmation est contestée.',
-        '{covered} of {total} lead sentences are covered in the body.':
-            '{covered} phrases du résumé introductif sur {total} sont couvertes par le corps de l\'article.',
-        'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
-            'Le corps de l\'article est long : seules les sections les plus proches du résumé introductif ont été envoyées. Une phrase signalée comme absente du corps peut se trouver dans une section omise.',
-        'Covered in the body ({count})':
-            'Couvertes par le corps de l\'article ({count})',
-        'Lead vs body':
-            'Résumé introductif et corps de l\'article',
-        'Contradicts the body':
-            'Contredit le corps de l\'article',
-        'Not covered in the body':
-            'Absent du corps de l\'article',
-        'From the body':
-            'Dans le corps de l\'article',
-        'Section: {section}':
-            'Section : {section}',
-        'Checking the lead against the body':
-            'Comparaison du résumé introductif au corps de l\'article',
-        '! Lead sentence !! Finding !! Quote from the body !! Comments':
-            '! Phrase du résumé introductif !! Constat !! Citation du corps de l\'article !! Commentaires',
-        'Lead sentence: {text}':
-            'Phrase du résumé introductif : {text}',
-        'This article has no body to check the lead against.':
-            'Cet article n\'a pas de corps auquel comparer le résumé introductif.',
-        '{count} lead citation set aside':
-            '{count} citation du résumé introductif mise de côté',
-        '{count} lead citations set aside':
-            '{count} citations du résumé introductif mises de côté',
-        'Citations':
-            'Citations',
-        'Details':
-            'Détails',
-        'Edit section':
-            'Modifier la section',
-        'Back':
-            'Retour',
-        'Copy report':
-            'Copier le rapport',
-        'Wikitext':
-            'Wikicode',
-        'Plain text':
-            'Texte brut',
-        '{count} hidden by filter':
-            '{count} masquées par le filtre',
-        'runs after the citations':
-            'après les citations',
-        'checking, {done} of {total}':
-            'vérification, {done} sur {total}',
-        '{covered} of {total} sentences covered':
-            '{covered} phrases sur {total} couvertes',
-        'not checked (stopped)':
-            'non vérifié (arrêt)',
-        '{count} lead sentence could not be checked.':
-            '{count} phrase du résumé introductif n\'a pas pu être vérifiée.',
-        '{count} lead sentences could not be checked.':
-            '{count} phrases du résumé introductif n\'ont pas pu être vérifiées.',
-        '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
-            '{count} citation du résumé introductif a été mise de côté : sa source ne soutient qu\'une partie de son affirmation, et dans le résumé introductif le reste peut être couvert par le corps de l\'article.',
-        '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
-            '{count} citations du résumé introductif ont été mises de côté : leurs sources ne soutiennent qu\'une partie de leurs affirmations, et dans le résumé introductif le reste peut être couvert par le corps de l\'article.',
-        // Uncited-text check (core/uncited-check.js)
-        'Check uncited text against general knowledge':
-            'Vérifier le texte sans référence avec les connaissances générales',
-        'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
-            'Avec un fournisseur gratuit, cette vérification utilise {model} ; avec un fournisseur qui utilise sa propre clé API, le modèle de ce fournisseur.',
-        'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
-            '« Vérifier toutes les citations » vérifie aussi les phrases sans référence à l\'aide des connaissances générales du modèle, et signale jusqu\'à trois phrases qui semblent fausses, pour qu\'on leur trouve une source. Le modèle peut se tromper sur une phrase correcte : c\'est une invitation à vérifier, pas un constat. Quelques appels supplémentaires au modèle par article.',
-        'Uncited text':
-            'Texte sans référence',
-        '{count} of {total} sentences may be wrong':
-            '{count} phrases sur {total} peut-être fausses',
-        'nothing found in {total} sentences':
-            'rien trouvé dans {total} phrases',
-        'no uncited sentences to check':
-            'aucune phrase sans référence à vérifier',
-        'could not read the article text':
-            'impossible de lire le texte de l’article',
-        'nothing found in {checked} of {total} sentences':
-            'rien trouvé dans {checked} phrases sur {total}',
-        'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
-            'Vérifié avec {model}, à partir de ses connaissances générales et non d\'une source. Un signalement est une raison de chercher une source avant de modifier quoi que ce soit.',
-        'Only the first {count} of {total} sentences with no citation were checked.':
-            'Seules les {count} premières des {total} phrases sans référence ont été vérifiées.',
-        'Stopped after {done} of {total} sentences.':
-            'Arrêté après {done} phrases sur {total}.',
-        '{count} sentence with no citation could not be checked.':
-            '{count} phrase sans référence n\'a pas pu être vérifiée.',
-        '{count} sentences with no citation could not be checked.':
-            '{count} phrases sans référence n\'ont pas pu être vérifiées.',
-        'Doubted: “{text}”':
-            'Mis en doute : « {text} »',
-        'No citation, may be wrong':
-            'Sans référence, peut-être faux',
-        'Run only this check on this article':
-            'Exécuter seulement cette vérification sur cet article',
-        'A check is already running.':
-            'Une vérification est déjà en cours.',
-        'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
-            'Paragraphes lus : {paragraphs} ; phrases : {sentences} ({cited} avec une référence, {uncited} sans).',
-        'Left out: {short} too short, {leadIns} introducing a list or quotation.':
-            'Écartées : {short} trop courtes, {leadIns} introduisant une liste ou une citation.',
-        'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
-            'Appels au modèle : {calls} ({failed} en échec) ; phrases signalées : {flagged}, affichées : {shown}.',
-        'Sentences checked ({count})':
-            'Phrases vérifiées ({count})',
-        'Checking uncited text':
-            'Vérification du texte sans référence',
-        'Check flagged citations against general knowledge':
-            'Vérifier les citations signalées avec les connaissances générales',
-        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
-            '« Vérifier toutes les citations » demande aussi au modèle, sans lui montrer la source, s’il a une raison de penser que chaque affirmation signalée est fausse. Celles dont il doute reçoivent un petit « ? », avec sa raison dans les détails, et passent en premier parmi les problèmes de même gravité dans l’ordre « Les plus graves d’abord ». Les autres restent telles quelles : une affirmation dont il ne doute pas n’est pas pour autant vraie. Quelques appels au modèle en plus par article.',
-        'Checking flagged claims against general knowledge':
-            'Vérification des affirmations signalées avec les connaissances générales',
-        'Without reading the source, the model believes: {comment}':
-            'Sans lire la source, le modèle pense : {comment}',
-        'Without reading the source, the model doubts this claim':
-            'Sans lire la source, le modèle doute de cette affirmation',
-        'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
-            'Effectue une vérification supplémentaire sur chaque citation signalée pour distinguer un fait essentiel contredit d’un détail mineur absent. Coûte un appel au modèle de plus par citation signalée.',
-        'Checking severity…': 'Évaluation de la gravité…',
-        'Checking severity of [{num}]': 'Évaluation de la gravité de [{num}]',
-        'Severity': 'Gravité',
-        'Key fact contradicted': 'Fait essentiel contredit',
-        'Detail contradicted': 'Détail contredit',
-        'Key fact not in source': 'Fait essentiel absent de la source',
-        'Only a minor detail missing': 'Seul un détail mineur manque',
-        'Unclear: source only partly read': 'Incertain : source lue en partie seulement',
-        'Unclear: not every cited source was read': 'Incertain : toutes les sources citées n’ont pas été lues',
-        'Second check found it supported': 'La seconde vérification la juge étayée',
-        'Not ranked': 'Non classé',
-        'Contradicted': 'Contredit',
-        'Not in source': 'Absent de la source',
-        '(minor)': '(mineur)',
-        'Order': 'Ordre',
-        'Article order': 'Ordre de l’article',
-        'Most serious first': 'Les plus graves d’abord',
-
-        // Verifier tab + first-run notification
-        'Verify': 'Vérifier',
-        'Verify claims against sources': 'Vérifier les affirmations par rapport aux sources',
-        'Source Verifier': 'Source Verifier',
-        'Source Verifier installed — click the ':
-            'Source Verifier installé — cliquez sur l’onglet ',
-        ' tab to get started.': ' pour commencer.',
-
-        // Source display
-        '✓ PDF content extracted{pageInfo}': '✓ Contenu PDF extrait{pageInfo}',
-        ' (page {page} of {total})': ' (page {page} sur {total})',
-        ' ({pages} pages)': ' ({pages} pages)',
-        '✓ Content fetched successfully': '✓ Contenu récupéré avec succès',
-        'Content will be fetched by AI during verification.':
-            'Le contenu sera récupéré par l’IA lors de la vérification.',
-        '⚠ The source is long and can only be checked partially.':
-            '⚠ La source est longue et ne peut être vérifiée que partiellement.',
-        'Source URL:': 'URL de la source :',
-        'No URL found. Please paste the source text below:':
-            'Aucune URL trouvée. Veuillez coller le texte de la source ci-dessous :',
-        'Manual Source Text:': 'Texte de source manuel :',
-        'No source loaded.': 'Aucune source chargée.',
-        'Click "Verify Claim" to verify the selected claim against the source.':
-            'Cliquez sur « Vérifier l’affirmation » pour vérifier l’affirmation sélectionnée par rapport à la source.',
-        'Part of a group of {count} citations: {numbers}':
-            'Fait partie d’un groupe de {count} citations : {numbers}',
-
-        // Verdicts (full, shown for a single verification)
-        'SUPPORTED': 'CONFIRMÉE',
-        'PARTIALLY SUPPORTED': 'PARTIELLEMENT CONFIRMÉE',
-        'NOT SUPPORTED': 'NON CONFIRMÉE',
-        'SOURCE UNAVAILABLE': 'SOURCE INDISPONIBLE',
-        'ERROR': 'ERREUR',
-        // Verdicts (short, shown on report cards/chips)
-        'Supported': 'Confirmée',
-        'Partial': 'Partielle',
-        'Not Supported': 'Non confirmée',
-        'Unavailable': 'Indisponible',
-        // Reason tag on a 'not supported' verdict
-        'Contradiction': 'Contradiction',
-        'Omission': 'Omission',
-
-        // Report progress
-        'Checking citation [{num}]': 'Vérification de la citation [{num}]',
-        'Fetching source for [{num}]': 'Récupération de la source pour [{num}]',
-        'Verifying citation [{num}]': 'Analyse de la citation [{num}]',
-        'Rate limited, retrying in {secs}s...':
-            'Limite de débit atteinte, nouvelle tentative dans {secs} s…',
-        'Checking combined sources {token}': 'Vérification des sources combinées {token}',
-        'Cancelled after {done} of {total} citations': 'Annulé après {done} sur {total} citations',
-        'Cancelled after {done} of {total} citation': 'Annulé après {done} sur {total} citation',
-        ' · ~{duration} remaining': ' · ~{duration} restant(e)(s)',
-
-        // Report summary
-        'supported': 'confirmées',
-        'partial': 'partielles',
-        'not supported': 'non confirmées',
-        'unavailable': 'indisponibles',
-        'errors': 'erreurs',
-        'skipped': 'ignorées',
-        'Skipped': 'Ignorée',
-        'Show {label} citations': 'Afficher les citations {label}',
-        'Hide {label} citations': 'Masquer les citations {label}',
-        '{count} citations checked': '{count} citations vérifiées',
-        '{count} citation checked': '{count} citation vérifiée',
-        '{citations} citations across {claims} claims':
-            '{citations} citations réparties sur {claims} affirmations',
-        '{citations} citations across {claims} claim':
-            '{citations} citations réparties sur {claims} affirmation',
-        ' · {input} input + {output} output tokens':
-            ' · {input} jetons d’entrée + {output} jetons de sortie',
-        'Revision: ': 'Révision : ',
-
-        // Report cards / groups
-        '⚠ Source is long, only partially checked.':
-            '⚠ Source longue, vérifiée partiellement seulement.',
-        '⚠ Combined sources are long, only partially checked.':
-            '⚠ Sources combinées longues, vérifiées partiellement seulement.',
-        'Checking combined sources…': 'Vérification des sources combinées…',
-        'All citations are hidden by the current filters. Click a filter above to show them.':
-            'Toutes les citations sont masquées par les filtres actuels. Cliquez sur un filtre ci-dessus pour les afficher.',
-
-        // Notifications / dialogs
-        'Report copied to clipboard!': 'Rapport copié dans le presse-papiers !',
-        'No citations found on this page.': 'Aucune citation trouvée sur cette page.',
-        'Are you sure you want to remove the stored API key?':
-            'Voulez-vous vraiment supprimer la clé API enregistrée ?',
-        'Enter your {name} API Key...': 'Saisissez votre clé API {name}…',
-        'Set {name} API Key': 'Définir la clé API {name}',
-        'Enter your {name} API Key to enable source verification:':
-            'Saisissez votre clé API {name} pour activer la vérification des sources :',
-        'Estimated time: ~{minutes} minutes.\n\nContinue?':
-            'Durée estimée : ~{minutes} minutes.\n\nContinuer ?',
-        'Estimated time: ~{minutes} minute.\n\nContinue?':
-            'Durée estimée : ~{minutes} minute.\n\nContinuer ?',
-
-        // Generated result comments
-        'No URL found in reference': 'Aucune URL trouvée dans la référence',
-        'None of the grouped sources could be retrieved.':
-            'Aucune des sources groupées n’a pu être récupérée.',
-        'Could not fetch source content': 'Impossible de récupérer le contenu de la source',
-
-        // Exported reports (wikitext + plain text)
-        'Citation verification report': 'Rapport de vérification des citations',
-        'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
-            'Ceci est une vérification expérimentale des sources de l’article par [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Les résultats sont à prendre avec précaution : tenez compte de ses [[:en:User:Alaexis/AI_Source_Verification#Limitations|limites]] et n’hésitez pas à laisser un retour sur [[:en:User_talk:Alaexis/AI_Source_Verification|la page de discussion de l’outil]].',
-        'Revision checked: ': 'Révision vérifiée : ',
-        '! # !! Verdict !! Source !! Quote !! Comments':
-            '! # !! Verdict !! Source !! Citation !! Commentaires',
-        '{{tick}} Supported': '{{Oui-}} Confirmée',
-        '{{bang}} Partially supported': 'Partiellement confirmée',
-        '{{cross}} Not supported': '{{Non-}} Non confirmée',
-        '{{hmmm}} Source unavailable': 'Source indisponible',
-        "''(Combined sources are long, only partially checked.)''":
-            "''(Sources combinées longues, vérifiées partiellement seulement.)''",
-        "''(Source is long, only partially checked.)''":
-            "''(Source longue, vérifiée partiellement seulement.)''",
-        '(combined)': '(combinées)',
-        // Link text for the source column of the wikitext table: [url source]
-        'source': 'source',
-        "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
-            "'''Résumé :''' {supported} confirmées, {partial} partiellement confirmées, {notSupported} non confirmées, {unavailable} sources indisponibles sur {claims}.",
-        '{count} citations': '{count} citations',
-        '{count} citation': '{count} citation',
-        '{claims} claims ({citations} citations)': '{claims} affirmations ({citations} citations)',
-        '{claims} claim ({citations} citations)': '{claims} affirmation ({citations} citations)',
-        'a PublicAI-hosted open-source LLM': 'un LLM open source hébergé par PublicAI',
-        'a HuggingFace-hosted open-source LLM ({model})':
-            'un LLM open source hébergé par HuggingFace ({model})',
-        'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
-            'un LLM open source hébergé par Wikimedia Lift Wing ({model})',
-        'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] using {model} on ~~~~~.':
-            'Généré par [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] avec {model} le ~~~~~.',
-        ' Tokens used: {input} input, {output} output.':
-            ' Jetons utilisés : {input} en entrée, {output} en sortie.',
-        'Citation Verification Report: {title}': 'Rapport de vérification des citations : {title}',
-        'Provider: {name}': 'Fournisseur : {name}',
-        'Revision: {rev}': 'Révision : {rev}',
-        'Claim: {text}': 'Affirmation : {text}',
-        'Sources: {urls}': 'Sources : {urls}',
-        'Source: {url}': 'Source : {url}',
-        'Quote: "{text}"': 'Citation : « {text} »',
-        'Comments: {text}': 'Commentaires : {text}',
-        'From the source': 'Extrait de la source',
-        'Note: Combined sources are long, only partially checked.':
-            'Note : Sources combinées longues, vérifiées partiellement seulement.',
-        'Note: Source is long, only partially checked.':
-            'Note : Source longue, vérifiée partiellement seulement.',
-        'Tokens used: {input} input, {output} output':
-            'Jetons utilisés : {input} en entrée, {output} en sortie',
-        // Sidebar chrome and the state-driven panel
-        'Settings': 'Paramètres',
-        'Done': 'Terminé',
-        'Open settings': 'Ouvrir les paramètres',
-        'Upload PDF': 'Téléverser un PDF',
-        'or paste the text below': 'ou collez le texte ci-dessous',
-        'Click any citation number in the article to check whether its source actually supports the claim.':
-            'Cliquez sur un numéro de référence dans l’article pour vérifier si sa source appuie réellement l’affirmation.',
-        'Ready · free, no setup needed': 'Prêt · gratuit, aucune configuration',
-        'Ready · using your API key': 'Prêt · avec votre clé API',
-        'Add an API key in settings to start':
-            'Ajoutez une clé API dans les paramètres pour commencer',
-        'Checking citations…': 'Vérification des citations…',
-        'Model: {model}': 'Modèle : {model}',
-        // Verdict framing: the assessment is attributed, and each verdict says
-        // what the editor should do next.
-        'AI assessment': 'Évaluation par IA',
-        'Read the source before changing the article — this is a machine reading, not a fact.':
-            'Lisez la source avant de modifier l’article — il s’agit d’une lecture automatique, pas d’un fait.',
-        'Spot-check the source yourself — this is a machine reading, not a fact.':
-            'Vérifiez la source par vous-même — il s’agit d’une lecture automatique, pas d’un fait.',
-        'The tool could not read this source. Try pasting the text or uploading a PDF.':
-            'L’outil n’a pas pu lire cette source. Essayez de coller le texte ou de téléverser un PDF.',
-        'How accurate is this?': 'Quelle est la fiabilité de cet outil ?',
-        'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
-            'Sur 186 citations annotées par des humains, un signalement « non confirmée » a été validé par un relecteur dans environ deux tiers des cas. Considérez chaque verdict comme une raison de lire la source, et non comme une conclusion.',
-
-        // Status strip
-        'Could not extract claim text': 'Impossible d’extraire le texte de l’affirmation',
-        'Skipped (claim too short to check)': 'Ignorée (affirmation trop courte pour être vérifiée)',
-        'Skipped: the text before this citation ("{claim}") is too short to check as a claim.': 'Ignorée : le texte qui précède cette citation (« {claim} ») est trop court pour être vérifié comme une affirmation.',
-        'The text before this citation is too short to check as a claim.': 'Le texte qui précède cette citation est trop court pour être vérifié comme une affirmation.',
-        'No URL found in reference. Please paste the source text below.':
-            'Aucune URL trouvée dans la référence. Veuillez coller le texte de la source ci-dessous.',
-        'Google Books sources cannot be fetched. Please paste the source text below.':
-            'Les sources Google Books ne peuvent pas être récupérées. Veuillez coller le texte de la source ci-dessous.',
-        'Fetching source content...': 'Récupération du contenu de la source…',
-        'Could not fetch source{status}{reason}. Please paste the source text below.':
-            'Impossible de récupérer la source{status}{reason}. Veuillez coller le texte de la source ci-dessous.',
-        'Source fetched. Ready to verify.': 'Source récupérée. Prêt à vérifier.',
-        'Ready to verify claim against source': 'Prêt à vérifier l’affirmation par rapport à la source',
-        'Error: {message}': 'Erreur : {message}',
-        'Please enter some source text': 'Veuillez saisir un texte de source',
-        'Source text loaded (trimmed to {count} characters). Ready to verify.':
-            'Texte de la source chargé (tronqué à {count} caractères). Prêt à vérifier.',
-        'Source text loaded. Ready to verify.': 'Texte de la source chargé. Prêt à vérifier.',
-        'Cancelled': 'Annulé',
-        'Please choose a PDF file.': 'Veuillez choisir un fichier PDF.',
-        'Reading {name}…': 'Lecture de {name}…',
-        'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
-            'Ce PDF ne contient pas de texte sélectionnable (il semble numérisé). Veuillez plutôt coller le passage concerné.',
-        'Loaded text from {name}. Ready to verify.': 'Texte chargé depuis {name}. Prêt à vérifier.',
-        'Could not read that PDF: {message}. Try pasting the text instead.':
-            'Impossible de lire ce PDF : {message}. Essayez plutôt de coller le texte.',
-        'Switched to {name}': 'Basculé vers {name}',
-        'Paste replacement source text below, then click Load Text.':
-            'Collez le texte de remplacement ci-dessous, puis cliquez sur « Charger le texte ».',
-        'This provider does not require an API key.': 'Ce fournisseur ne nécessite pas de clé API.',
-        'API key set successfully!': 'Clé API enregistrée !',
-        'This provider does not use a stored API key.': 'Ce fournisseur n’utilise pas de clé API enregistrée.',
-        'API key removed successfully!': 'Clé API supprimée !',
-        'Missing API key (for this provider), claim, or source content':
-            'Clé API (pour ce fournisseur), affirmation ou contenu de la source manquant',
-        'Verifying claim against source...': 'Vérification de l’affirmation par rapport à la source…',
-        'Verification complete!': 'Vérification terminée !',
-
-        // Pre-filled wiki edit summary
-        'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
-            'la source n’appuie pas l’affirmation (vérifié avec [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
-    };
-
-    // Spanish. es.wikipedia's interface deliberately avoids addressing the
-    // reader in any second person, because tú/vos/usted all carry regional
-    // baggage. Two registers do the work, and the split matters: an *action
-    // label* — button, link, menu item, input placeholder — takes a bare
-    // infinitive ("Subir archivo", "Buscar en Wikipedia"), but a *sentence* of
-    // running prose takes impersonal "se" ("Se puede hacer clic en…"), because
-    // a bare infinitive reads as a clipped fragment there. No tuteo, no
-    // possessive "tu", and «angle quotes» over "".
-    const ES_MESSAGES = {
-        // Sidebar structure
-        'Selected Claim': 'Afirmación seleccionada',
-        'Click on a reference number [1] next to a claim to verify it against its source.':
-            'Se puede hacer clic en un número de referencia [1] junto a una afirmación para verificarla con su fuente.',
-        'Source Content': 'Contenido de la fuente',
-        'No source loaded yet.': 'Todavía no se ha cargado ninguna fuente.',
-        'Verification Result': 'Resultado de la verificación',
-
-        // Buttons and inputs
-        'Close': 'Cerrar',
-        'Set API Key': 'Configurar la clave API',
-        'Verify Claim': 'Verificar la afirmación',
-        'Verifying...': 'Verificando…',
-        'Change Key': 'Cambiar la clave',
-        'Remove API Key': 'Eliminar la clave API',
-        'Paste the source text here...': 'Pegar aquí el texto de la fuente…',
-        'Load Text': 'Cargar el texto',
-        'Cancel': 'Cancelar',
-        'Paste source text manually': 'Pegar el texto de la fuente manualmente',
-        'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
-            'Sustituir el contenido obtenido de la fuente por un texto pegado manualmente (por ejemplo, el artículo completo de la Biblioteca de Wikipedia)',
-        'Verify All Citations': 'Verificar todas las citas',
-        'Stop': 'Detener',
-        'Back to Report': 'Volver al informe',
-        'Save': 'Guardar',
-        'Give feedback': 'Enviar comentarios',
-
-        // Feedback controls
-        'Was this right?': '¿Es correcto?',
-        'Yes': 'Sí',
-        'No': 'No',
-        'This verdict looks right': 'El veredicto parece correcto',
-        'This verdict looks wrong': 'El veredicto parece incorrecto',
-        'What should it have been?': '¿Cuál habría sido el veredicto correcto?',
-        'Thanks — recorded.': 'Gracias, registrado.',
-        'Could not record that, sorry.': 'No se ha podido registrar. Disculpas.',
-        'Comment': 'Comentario',
-        'Edit Section': 'Editar la sección',
-
-        // Provider info
-        '✓ Using your {name} API key': '✓ Usando la clave API de {name}',
-        '✓ Free to use. Optional: ': '✓ Uso gratuito. Opcional: ',
-        'add your {name} API key': 'añadir una clave API de {name}',
-        '✓ Free to use': '✓ Uso gratuito',
-        'API key configured for {name}': 'Clave API configurada para {name}',
-        'API key required for {name}': 'Se necesita una clave API para {name}',
-        'Results are logged for research. Your username is not recorded.':
-            'Los resultados se registran con fines de investigación. El nombre de usuario no se registra.',
-        'Claim scope': 'Alcance de la afirmación',
-        'Full claim': 'Afirmación completa',
-        'Last sentence only': 'Solo la última frase',
-        '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
-            'Con «Solo la última frase» se evita marcar como no respaldada una afirmación de varias frases solo porque a una frase anterior le falta una fuente.',
-        'Rank problems by severity': 'Clasificar los problemas por gravedad',
-        // Lead check (core/lead-check.js)
-        'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
-            '«Verificar todas las citas» también compara cada oración de la introducción con el resto del artículo, ya que una afirmación de la introducción puede estar referenciada en el cuerpo del artículo. Una cita de la introducción que solo respalda parte de su afirmación se aparta entonces en lugar de contarse como un problema. Supone algunas llamadas adicionales al modelo por artículo.',
-        'Check the lead against the body':
-            'Comparar la introducción con el cuerpo del artículo',
-        'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
-            'Esta cita está en la introducción, donde una afirmación puede estar respaldada por el cuerpo del artículo en lugar de por su propia cita. Este veredicto puede significar solo que la fuente respalda parte de la oración. «Verificar todas las citas» también compara la introducción con el cuerpo del artículo.',
-        'Set aside: lead':
-            'Apartada: introducción',
-        'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
-            'En la introducción, una afirmación puede estar respaldada por el cuerpo del artículo en lugar de por su propia cita, así que una cita de la introducción que solo respalda parte de su afirmación, o nada de ella, no se cuenta como un problema. La comparación de arriba cubre lo que dice el cuerpo del artículo. Conviene revisarlas cuando la afirmación es polémica.',
-        '{covered} of {total} lead sentences are covered in the body.':
-            '{covered} de {total} oraciones de la introducción están cubiertas en el cuerpo del artículo.',
-        'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
-            'El cuerpo del artículo es largo, así que solo se enviaron las secciones más cercanas a la introducción. Una oración marcada como ausente del cuerpo puede estar en una sección que quedó fuera.',
-        'Covered in the body ({count})':
-            'Cubiertas en el cuerpo del artículo ({count})',
-        'Lead vs body':
-            'Introducción y cuerpo del artículo',
-        'Contradicts the body':
-            'Contradice el cuerpo del artículo',
-        'Not covered in the body':
-            'No está en el cuerpo del artículo',
-        'From the body':
-            'Del cuerpo del artículo',
-        'Section: {section}':
-            'Sección: {section}',
-        'Checking the lead against the body':
-            'Comparando la introducción con el cuerpo del artículo',
-        '! Lead sentence !! Finding !! Quote from the body !! Comments':
-            '! Oración de la introducción !! Hallazgo !! Cita del cuerpo del artículo !! Comentarios',
-        'Lead sentence: {text}':
-            'Oración de la introducción: {text}',
-        'This article has no body to check the lead against.':
-            'Este artículo no tiene cuerpo con el que comparar la introducción.',
-        '{count} lead citation set aside':
-            '{count} cita de la introducción apartada',
-        '{count} lead citations set aside':
-            '{count} citas de la introducción apartadas',
-        'Citations':
-            'Citas',
-        'Details':
-            'Detalles',
-        'Edit section':
-            'Editar la sección',
-        'Back':
-            'Volver',
-        'Copy report':
-            'Copiar el informe',
-        'Wikitext':
-            'Wikitexto',
-        'Plain text':
-            'Texto sin formato',
-        '{count} hidden by filter':
-            '{count} ocultas por el filtro',
-        'runs after the citations':
-            'después de las citas',
-        'checking, {done} of {total}':
-            'comprobando, {done} de {total}',
-        '{covered} of {total} sentences covered':
-            '{covered} de {total} oraciones cubiertas',
-        'not checked (stopped)':
-            'sin comprobar (detenido)',
-        '{count} lead sentence could not be checked.':
-            'No se pudo comprobar {count} oración de la introducción.',
-        '{count} lead sentences could not be checked.':
-            'No se pudieron comprobar {count} oraciones de la introducción.',
-        '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
-            'Se apartó {count} cita de la introducción: su fuente solo respalda parte de su afirmación, y en la introducción el resto puede estar cubierto por el cuerpo del artículo.',
-        '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
-            'Se apartaron {count} citas de la introducción: sus fuentes solo respaldan parte de sus afirmaciones, y en la introducción el resto puede estar cubierto por el cuerpo del artículo.',
-        // Uncited-text check (core/uncited-check.js)
-        'Check uncited text against general knowledge':
-            'Contrastar el texto sin referencias con el conocimiento general',
-        'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
-            'Con un proveedor gratuito, esta revisión usa {model}; con un proveedor que usa una clave API propia, el modelo de ese proveedor.',
-        'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
-            '«Verificar todas las citas» también contrasta las oraciones sin referencias con el conocimiento general del modelo y señala hasta tres que parecen erróneas, para que se les busque una fuente. El modelo puede equivocarse con una oración correcta, así que es una invitación a revisar, no un hallazgo. Supone algunas llamadas adicionales al modelo por artículo.',
-        'Uncited text':
-            'Texto sin referencias',
-        '{count} of {total} sentences may be wrong':
-            '{count} de {total} oraciones pueden ser erróneas',
-        'nothing found in {total} sentences':
-            'nada encontrado en {total} oraciones',
-        'no uncited sentences to check':
-            'no hay oraciones sin referencia que verificar',
-        'could not read the article text':
-            'no se pudo leer el texto del artículo',
-        'nothing found in {checked} of {total} sentences':
-            'nada encontrado en {checked} de {total} oraciones',
-        'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
-            'Revisado con {model}, a partir de su conocimiento general y no de una fuente. Un hallazgo es motivo para buscar una fuente antes de cambiar nada.',
-        'Only the first {count} of {total} sentences with no citation were checked.':
-            'Solo se revisaron las primeras {count} de {total} oraciones sin referencias.',
-        'Stopped after {done} of {total} sentences.':
-            'Se detuvo tras {done} de {total} oraciones.',
-        '{count} sentence with no citation could not be checked.':
-            'No se pudo revisar {count} oración sin referencias.',
-        '{count} sentences with no citation could not be checked.':
-            'No se pudieron revisar {count} oraciones sin referencias.',
-        'Doubted: “{text}”':
-            'Puesto en duda: «{text}»',
-        'No citation, may be wrong':
-            'Sin referencias, puede ser errónea',
-        'Run only this check on this article':
-            'Ejecutar solo esta comprobación en este artículo',
-        'A check is already running.':
-            'Ya hay una comprobación en curso.',
-        'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
-            'Párrafos leídos: {paragraphs}; oraciones: {sentences} ({cited} con referencia, {uncited} sin ella).',
-        'Left out: {short} too short, {leadIns} introducing a list or quotation.':
-            'Descartadas: {short} demasiado cortas, {leadIns} que introducen una lista o una cita.',
-        'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
-            'Llamadas al modelo: {calls} ({failed} fallidas); oraciones señaladas: {flagged}, mostradas: {shown}.',
-        'Sentences checked ({count})':
-            'Oraciones comprobadas ({count})',
-        'Checking uncited text':
-            'Revisando el texto sin referencias',
-        'Check flagged citations against general knowledge':
-            'Contrastar las referencias señaladas con el conocimiento general',
-        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
-            '«Verificar todas las citas» también pregunta al modelo, sin mostrarle la fuente, si tiene motivos para creer que cada afirmación señalada es errónea. Las que pone en duda reciben un pequeño «?», con su motivo en los detalles, y aparecen primero entre los problemas de igual gravedad en el orden «Los más graves primero». Las demás quedan como están: que el modelo no dude de una afirmación no la hace verdadera. Se hacen algunas llamadas más al modelo por artículo.',
-        'Checking flagged claims against general knowledge':
-            'Contrastando las afirmaciones señaladas con el conocimiento general',
-        'Without reading the source, the model believes: {comment}':
-            'Sin leer la fuente, el modelo considera: {comment}',
-        'Without reading the source, the model doubts this claim':
-            'Sin leer la fuente, el modelo pone en duda esta afirmación',
-        'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
-            'Hace una comprobación más en cada cita señalada para distinguir un hecho clave contradicho de un detalle menor ausente. Supone una llamada adicional al modelo por cada cita señalada.',
-        'Checking severity…': 'Evaluando la gravedad…',
-        'Checking severity of [{num}]': 'Evaluando la gravedad de [{num}]',
-        'Severity': 'Gravedad',
-        'Key fact contradicted': 'Hecho clave contradicho',
-        'Detail contradicted': 'Detalle contradicho',
-        'Key fact not in source': 'Hecho clave ausente en la fuente',
-        'Only a minor detail missing': 'Solo falta un detalle menor',
-        'Unclear: source only partly read': 'Incierto: la fuente solo se leyó en parte',
-        'Unclear: not every cited source was read': 'Incierto: no se leyeron todas las fuentes citadas',
-        'Second check found it supported': 'La segunda comprobación la considera respaldada',
-        'Not ranked': 'Sin clasificar',
-        'Contradicted': 'Contradicho',
-        'Not in source': 'No está en la fuente',
-        '(minor)': '(menor)',
-        'Order': 'Orden',
-        'Article order': 'Orden del artículo',
-        'Most serious first': 'Los más graves primero',
-
-        // Verifier tab + first-run notification
-        'Verify': 'Verificar',
-        'Verify claims against sources': 'Verificar afirmaciones con sus fuentes',
-        'Source Verifier': 'Source Verifier',
-        'Source Verifier installed — click the ':
-            'Source Verifier instalado: la pestaña ',
-        ' tab to get started.': ' permite empezar.',
-
-        // Source display
-        '✓ PDF content extracted{pageInfo}': '✓ Contenido del PDF extraído{pageInfo}',
-        ' (page {page} of {total})': ' (página {page} de {total})',
-        ' ({pages} pages)': ' ({pages} páginas)',
-        '✓ Content fetched successfully': '✓ Contenido obtenido correctamente',
-        'Content will be fetched by AI during verification.':
-            'La IA obtendrá el contenido durante la verificación.',
-        '⚠ The source is long and can only be checked partially.':
-            '⚠ La fuente es extensa y solo puede comprobarse parcialmente.',
-        'Source URL:': 'URL de la fuente:',
-        'No URL found. Please paste the source text below:':
-            'No se ha encontrado ninguna URL; el texto de la fuente puede pegarse a continuación:',
-        'Manual Source Text:': 'Texto de la fuente introducido manualmente:',
-        'No source loaded.': 'No hay ninguna fuente cargada.',
-        'Click "Verify Claim" to verify the selected claim against the source.':
-            'Al hacer clic en «Verificar la afirmación» se comprueba la afirmación seleccionada con la fuente.',
-        'Part of a group of {count} citations: {numbers}':
-            'Forma parte de un grupo de {count} citas: {numbers}',
-
-        // Verdicts (full, shown for a single verification)
-        'SUPPORTED': 'RESPALDADA',
-        'PARTIALLY SUPPORTED': 'PARCIALMENTE RESPALDADA',
-        'NOT SUPPORTED': 'NO RESPALDADA',
-        'SOURCE UNAVAILABLE': 'FUENTE NO DISPONIBLE',
-        'ERROR': 'ERROR',
-        // Verdicts (short, shown on report cards/chips)
-        'Supported': 'Respaldada',
-        'Partial': 'Parcial',
-        'Not Supported': 'No respaldada',
-        'Unavailable': 'No disponible',
-        // Reason tag on a 'not supported' verdict
-        'Contradiction': 'Contradicción',
-        'Omission': 'Omisión',
-
-        // Report progress
-        'Checking citation [{num}]': 'Comprobando la cita [{num}]',
-        'Fetching source for [{num}]': 'Obteniendo la fuente de [{num}]',
-        'Verifying citation [{num}]': 'Verificando la cita [{num}]',
-        'Rate limited, retrying in {secs}s...':
-            'Límite de solicitudes alcanzado, reintentando en {secs} s…',
-        'Checking combined sources {token}': 'Comprobando las fuentes combinadas {token}',
-        'Cancelled after {done} of {total} citations': 'Cancelado tras {done} de {total} citas',
-        'Cancelled after {done} of {total} citation': 'Cancelado tras {done} de {total} cita',
-        ' · ~{duration} remaining': ' · ~{duration} restante',
-
-        // Report summary
-        'supported': 'respaldadas',
-        'partial': 'parciales',
-        'not supported': 'no respaldadas',
-        'unavailable': 'no disponibles',
-        'errors': 'errores',
-        'skipped': 'omitidas',
-        'Skipped': 'Omitida',
-        'Show {label} citations': 'Mostrar las citas «{label}»',
-        'Hide {label} citations': 'Ocultar las citas «{label}»',
-        '{count} citations checked': '{count} citas comprobadas',
-        '{count} citation checked': '{count} cita comprobada',
-        '{citations} citations across {claims} claims':
-            '{citations} citas repartidas en {claims} afirmaciones',
-        '{citations} citations across {claims} claim':
-            '{citations} citas repartidas en {claims} afirmación',
-        ' · {input} input + {output} output tokens':
-            ' · {input} tokens de entrada + {output} de salida',
-        'Revision: ': 'Revisión: ',
-
-        // Report cards / groups
-        '⚠ Source is long, only partially checked.':
-            '⚠ La fuente es extensa; solo se ha comprobado parcialmente.',
-        '⚠ Combined sources are long, only partially checked.':
-            '⚠ Las fuentes combinadas son extensas; solo se han comprobado parcialmente.',
-        'Checking combined sources…': 'Comprobando las fuentes combinadas…',
-        'All citations are hidden by the current filters. Click a filter above to show them.':
-            'Los filtros actuales ocultan todas las citas. Se puede hacer clic en uno de los filtros de arriba para mostrarlas.',
-
-        // Notifications / dialogs
-        'Report copied to clipboard!': '¡Informe copiado al portapapeles!',
-        'No citations found on this page.': 'No se han encontrado citas en esta página.',
-        'Are you sure you want to remove the stored API key?':
-            '¿Eliminar la clave API guardada?',
-        'Enter your {name} API Key...': 'Introducir la clave API de {name}…',
-        'Set {name} API Key': 'Configurar la clave API de {name}',
-        'Enter your {name} API Key to enable source verification:':
-            'Se necesita la clave API de {name} para activar la verificación de fuentes:',
-        'Estimated time: ~{minutes} minutes.\n\nContinue?':
-            'Tiempo estimado: ~{minutes} minutos.\n\n¿Continuar?',
-        'Estimated time: ~{minutes} minute.\n\nContinue?':
-            'Tiempo estimado: ~{minutes} minuto.\n\n¿Continuar?',
-
-        // Generated result comments
-        'No URL found in reference': 'No se ha encontrado ninguna URL en la referencia',
-        'None of the grouped sources could be retrieved.':
-            'No se ha podido obtener ninguna de las fuentes del grupo.',
-        'Could not fetch source content': 'No se ha podido obtener el contenido de la fuente',
-
-        // Exported reports (wikitext + plain text)
-        'Citation verification report': 'Informe de verificación de citas',
-        'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
-            'Esta es una comprobación experimental de las fuentes del artículo hecha por [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Conviene tomarla con cautela y tener en cuenta sus [[:en:User:Alaexis/AI_Source_Verification#Limitations|limitaciones]]; los comentarios son bienvenidos en [[:en:User_talk:Alaexis/AI_Source_Verification|la página de discusión]].',
-        'Revision checked: ': 'Revisión comprobada: ',
-        '! # !! Verdict !! Source !! Quote !! Comments':
-            '! # !! Veredicto !! Fuente !! Cita !! Comentarios',
-        '{{tick}} Supported': '{{tick}} Respaldada',
-        '{{bang}} Partially supported': '{{bang}} Parcialmente respaldada',
-        '{{cross}} Not supported': '{{cross}} No respaldada',
-        '{{hmmm}} Source unavailable': '{{hmmm}} Fuente no disponible',
-        "''(Combined sources are long, only partially checked.)''":
-            "''(Las fuentes combinadas son extensas; solo se han comprobado parcialmente.)''",
-        "''(Source is long, only partially checked.)''":
-            "''(La fuente es extensa; solo se ha comprobado parcialmente.)''",
-        '(combined)': '(combinada)',
-        // Link text for the source column of the wikitext table: [url source]
-        'source': 'fuente',
-        "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
-            "'''Resumen:''' {supported} respaldadas, {partial} parcialmente respaldadas, {notSupported} no respaldadas, {unavailable} con la fuente no disponible, de un total de {claims}.",
-        '{count} citations': '{count} citas',
-        '{count} citation': '{count} cita',
-        '{claims} claims ({citations} citations)': '{claims} afirmaciones ({citations} citas)',
-        '{claims} claim ({citations} citations)': '{claims} afirmación ({citations} citas)',
-        'a PublicAI-hosted open-source LLM': 'un LLM de código abierto alojado por PublicAI',
-        'a HuggingFace-hosted open-source LLM ({model})':
-            'un LLM de código abierto alojado por HuggingFace ({model})',
-        'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
-            'un LLM de código abierto alojado por Wikimedia Lift Wing ({model})',
-        'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] using {model} on ~~~~~.':
-            'Generado por [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] con {model} el ~~~~~.',
-        ' Tokens used: {input} input, {output} output.':
-            ' Tokens utilizados: {input} de entrada, {output} de salida.',
-        'Citation Verification Report: {title}': 'Informe de verificación de citas: {title}',
-        'Provider: {name}': 'Proveedor: {name}',
-        'Revision: {rev}': 'Revisión: {rev}',
-        'Claim: {text}': 'Afirmación: {text}',
-        'Sources: {urls}': 'Fuentes: {urls}',
-        'Source: {url}': 'Fuente: {url}',
-        'Quote: "{text}"': 'Cita: «{text}»',
-        'Comments: {text}': 'Comentarios: {text}',
-        'From the source': 'Extracto de la fuente',
-        'Note: Combined sources are long, only partially checked.':
-            'Nota: Las fuentes combinadas son extensas; solo se han comprobado parcialmente.',
-        'Note: Source is long, only partially checked.':
-            'Nota: La fuente es extensa; solo se ha comprobado parcialmente.',
-        'Tokens used: {input} input, {output} output':
-            'Tokens utilizados: {input} de entrada, {output} de salida',
-        // Sidebar chrome and the state-driven panel
-        'Settings': 'Configuración',
-        'Done': 'Hecho',
-        'Open settings': 'Abrir la configuración',
-        'Upload PDF': 'Subir un PDF',
-        'or paste the text below': 'o pegar el texto a continuación',
-        'Click any citation number in the article to check whether its source actually supports the claim.':
-            'Se puede hacer clic en cualquier número de cita del artículo para comprobar si su fuente respalda realmente la afirmación.',
-        'Ready · free, no setup needed': 'Listo · gratuito, sin configuración',
-        'Ready · using your API key': 'Listo · con la clave API configurada',
-        'Add an API key in settings to start':
-            'Añadir una clave API en la configuración para empezar',
-        'Checking citations…': 'Comprobando las citas…',
-        'Model: {model}': 'Modelo: {model}',
-        // Verdict framing: the assessment is attributed, and each verdict says
-        // what the editor should do next.
-        'AI assessment': 'Evaluación de la IA',
-        'Read the source before changing the article — this is a machine reading, not a fact.':
-            'Conviene leer la fuente antes de modificar el artículo: es una lectura automática, no un hecho.',
-        'Spot-check the source yourself — this is a machine reading, not a fact.':
-            'Conviene comprobar la fuente personalmente: es una lectura automática, no un hecho.',
-        'The tool could not read this source. Try pasting the text or uploading a PDF.':
-            'La herramienta no ha podido leer esta fuente. Se puede pegar el texto o subir un PDF.',
-        'How accurate is this?': '¿Qué fiabilidad tiene?',
-        'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
-            'Sobre 186 citas etiquetadas por personas, un aviso de «no respaldada» fue confirmado por un revisor en aproximadamente dos tercios de los casos. Conviene considerar cada veredicto como un motivo para leer la fuente, no como una conclusión.',
-
-        // Status strip
-        'Could not extract claim text': 'No se ha podido extraer el texto de la afirmación',
-        'Skipped (claim too short to check)': 'Omitida (afirmación demasiado corta para verificarla)',
-        'Skipped: the text before this citation ("{claim}") is too short to check as a claim.': 'Omitida: el texto que precede a esta cita («{claim}») es demasiado corto para verificarlo como afirmación.',
-        'The text before this citation is too short to check as a claim.': 'El texto que precede a esta cita es demasiado corto para verificarlo como afirmación.',
-        'No URL found in reference. Please paste the source text below.':
-            'No se ha encontrado ninguna URL en la referencia; el texto de la fuente puede pegarse a continuación.',
-        'Google Books sources cannot be fetched. Please paste the source text below.':
-            'Las fuentes de Google Books no se pueden obtener; el texto de la fuente puede pegarse a continuación.',
-        'Fetching source content...': 'Obteniendo el contenido de la fuente…',
-        'Could not fetch source{status}{reason}. Please paste the source text below.':
-            'No se ha podido obtener la fuente{status}{reason}; el texto de la fuente puede pegarse a continuación.',
-        'Source fetched. Ready to verify.': 'Fuente obtenida. Todo listo para verificar.',
-        'Ready to verify claim against source': 'Todo listo para verificar la afirmación con la fuente',
-        'Error: {message}': 'Error: {message}',
-        'Please enter some source text': 'Hace falta introducir el texto de la fuente',
-        'Source text loaded (trimmed to {count} characters). Ready to verify.':
-            'Texto de la fuente cargado (recortado a {count} caracteres). Todo listo para verificar.',
-        'Source text loaded. Ready to verify.': 'Texto de la fuente cargado. Todo listo para verificar.',
-        'Cancelled': 'Cancelado',
-        'Please choose a PDF file.': 'Hace falta elegir un archivo PDF.',
-        'Reading {name}…': 'Leyendo {name}…',
-        'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
-            'Este PDF no tiene texto seleccionable (parece escaneado); conviene pegar el fragmento correspondiente.',
-        'Loaded text from {name}. Ready to verify.': 'Texto cargado desde {name}. Todo listo para verificar.',
-        'Could not read that PDF: {message}. Try pasting the text instead.':
-            'No se ha podido leer el PDF: {message}. Se puede pegar el texto en su lugar.',
-        'Switched to {name}': 'Se ha cambiado a {name}',
-        'Paste replacement source text below, then click Load Text.':
-            'El texto de sustitución puede pegarse a continuación y cargarse con «Cargar el texto».',
-        'This provider does not require an API key.': 'Este proveedor no necesita una clave API.',
-        'API key set successfully!': '¡Clave API guardada!',
-        'This provider does not use a stored API key.': 'Este proveedor no usa ninguna clave API guardada.',
-        'API key removed successfully!': '¡Clave API eliminada!',
-        'Missing API key (for this provider), claim, or source content':
-            'Falta la clave API (para este proveedor), la afirmación o el contenido de la fuente',
-        'Verifying claim against source...': 'Verificando la afirmación con la fuente…',
-        'Verification complete!': '¡Verificación completada!',
-
-        // Pre-filled wiki edit summary
-        'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
-            'la fuente no respalda la afirmación (comprobado con [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
-    };
-
-    // Russian. Standard MediaWiki UI register: imperative verb forms for
-    // actions ("Нажмите", "Введите", "Сохранить") rather than a marked
-    // second-person pronoun — this matches ru.wikipedia's own interface and
-    // has none of the tú/vos/usted ambiguity that shapes the Spanish table.
-    const RU_MESSAGES = {
-        // Sidebar structure
-        'Selected Claim': 'Выбранное утверждение',
-        'Click on a reference number [1] next to a claim to verify it against its source.':
-            'Нажмите на номер сноски [1] рядом с утверждением, чтобы проверить его по источнику.',
-        'Source Content': 'Содержимое источника',
-        'No source loaded yet.': 'Источник ещё не загружен.',
-        'Verification Result': 'Результат проверки',
-
-        // Buttons and inputs
-        'Close': 'Закрыть',
-        'Set API Key': 'Указать ключ API',
-        'Verify Claim': 'Проверить утверждение',
-        'Verifying...': 'Проверка…',
-        'Change Key': 'Изменить ключ',
-        'Remove API Key': 'Удалить ключ API',
-        'Paste the source text here...': 'Вставьте сюда текст источника…',
-        'Load Text': 'Загрузить текст',
-        'Cancel': 'Отмена',
-        'Paste source text manually': 'Вставить текст источника вручную',
-        'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
-            'Заменить полученное содержимое источника вставленным текстом (например, полной статьёй из Библиотеки Википедии)',
-        'Verify All Citations': 'Проверить все сноски',
-        'Stop': 'Остановить',
-        'Back to Report': 'Вернуться к отчёту',
-        'Save': 'Сохранить',
-        'Give feedback': 'Оставить отзыв',
-
-        // Feedback controls
-        'Was this right?': 'Это верно?',
-        'Yes': 'Да',
-        'No': 'Нет',
-        'This verdict looks right': 'Вердикт выглядит верным',
-        'This verdict looks wrong': 'Вердикт выглядит неверным',
-        'What should it have been?': 'Каким должен был быть вердикт?',
-        'Thanks — recorded.': 'Спасибо — записано.',
-        'Could not record that, sorry.': 'Не удалось это записать, извините.',
-        'Comment': 'Комментарий',
-        'Edit Section': 'Редактировать раздел',
-
-        // Provider info
-        '✓ Using your {name} API key': '✓ Используется ваш ключ API {name}',
-        '✓ Free to use. Optional: ': '✓ Бесплатно. По желанию: ',
-        'add your {name} API key': 'добавить ключ API {name}',
-        '✓ Free to use': '✓ Бесплатно',
-        'API key configured for {name}': 'Ключ API настроен для {name}',
-        'API key required for {name}': 'Для {name} требуется ключ API',
-        'Results are logged for research. Your username is not recorded.':
-            'Результаты записываются для улучшения работы приложения. Имя пользователя не сохраняется.',
-        'Claim scope': 'Границы проверяемого текста',
-        'Full claim': 'До предыдущей сноски или начала абзаца',
-        'Last sentence only': 'Только последнее предложение',
-        '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
-            '«Только последнее предложение» позволяет не помечать утверждение из нескольких предложений как неподтверждённое только потому, что в одном из предыдущих предложений нет сноски.',
-        'Rank problems by severity': 'Оценивать серьёзность проблем',
-        // Lead check (core/lead-check.js)
-        'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
-            '«Проверить все сноски» также сверяет каждое предложение преамбулы с остальной статьёй: утверждение в преамбуле может подтверждаться источниками в основном тексте. Сноска в преамбуле, подтверждающая лишь часть утверждения, тогда откладывается, а не считается проблемой. Несколько дополнительных обращений к модели на статью.',
-        'Check the lead against the body':
-            'Сверить преамбулу с основным текстом',
-        'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
-            'Эта сноска стоит в преамбуле, где утверждение может подтверждаться основным текстом статьи, а не собственной сноской. Этот вердикт может означать лишь, что источник подтверждает часть предложения. «Проверить все сноски» также сверяет преамбулу с основным текстом.',
-        'Set aside: lead':
-            'Отложено: преамбула',
-        'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
-            'В преамбуле утверждение может подтверждаться основным текстом статьи, а не собственной сноской, поэтому сноска в преамбуле, подтверждающая лишь часть утверждения или ничего из него, не считается проблемой. Сверка выше показывает, что сказано в основном тексте. Эти сноски стоит посмотреть, если утверждение спорное.',
-        '{covered} of {total} lead sentences are covered in the body.':
-            'Основной текст подтверждает предложений преамбулы: {covered} из {total}.',
-        'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
-            'Основной текст длинный, поэтому отправлены только разделы, ближайшие к преамбуле. Предложение, отмеченное как отсутствующее в основном тексте, может быть в пропущенном разделе.',
-        'Covered in the body ({count})':
-            'Подтверждено основным текстом ({count})',
-        'Lead vs body':
-            'Преамбула и основной текст',
-        'Contradicts the body':
-            'Противоречит основному тексту',
-        'Not covered in the body':
-            'Нет в основном тексте',
-        'From the body':
-            'Из основного текста',
-        'Section: {section}':
-            'Раздел: {section}',
-        'Checking the lead against the body':
-            'Сверка преамбулы с основным текстом',
-        '! Lead sentence !! Finding !! Quote from the body !! Comments':
-            '! Предложение преамбулы !! Результат !! Цитата из основного текста !! Комментарии',
-        'Lead sentence: {text}':
-            'Предложение преамбулы: {text}',
-        'This article has no body to check the lead against.':
-            'В этой статье нет основного текста, с которым можно сверить преамбулу.',
-        '{count} lead citation set aside':
-            'Отложено сносок в преамбуле: {count}',
-        '{count} lead citations set aside':
-            'Отложено сносок в преамбуле: {count}',
-        'Citations':
-            'Сноски',
-        'Details':
-            'Подробности',
-        'Edit section':
-            'Редактировать раздел',
-        'Back':
-            'Назад',
-        'Copy report':
-            'Скопировать отчёт',
-        'Wikitext':
-            'Викитекст',
-        'Plain text':
-            'Обычный текст',
-        '{count} hidden by filter':
-            'Скрыто фильтром: {count}',
-        'runs after the citations':
-            'после сносок',
-        'checking, {done} of {total}':
-            'проверка: {done} из {total}',
-        '{covered} of {total} sentences covered':
-            'подтверждено: {covered} из {total}',
-        'not checked (stopped)':
-            'не проверено (остановлено)',
-        '{count} lead sentence could not be checked.':
-            'Не удалось проверить предложений преамбулы: {count}.',
-        '{count} lead sentences could not be checked.':
-            'Не удалось проверить предложений преамбулы: {count}.',
-        '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
-            'Отложено сносок в преамбуле: {count}. Их источники подтверждают лишь часть утверждения, а в преамбуле остальное может подтверждаться основным текстом.',
-        '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
-            'Отложено сносок в преамбуле: {count}. Их источники подтверждают лишь часть утверждений, а в преамбуле остальное может подтверждаться основным текстом.',
-        // Uncited-text check (core/uncited-check.js)
-        'Check uncited text against general knowledge':
-            'Проверять текст без сносок по общим знаниям',
-        'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
-            'С бесплатным провайдером эта проверка использует {model}, а с провайдером, работающим по собственному API-ключу, — модель этого провайдера.',
-        'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
-            '«Проверить все сноски» также сверяет предложения без сносок с общими знаниями модели и показывает до трёх, которые выглядят ошибочными, чтобы для них можно было найти источник. Модель может ошибиться и в верном предложении, поэтому это повод проверить, а не вывод. Несколько дополнительных запросов к модели на статью.',
-        'Uncited text':
-            'Текст без сносок',
-        '{count} of {total} sentences may be wrong':
-            'возможно, неверно: {count} из {total}',
-        'nothing found in {total} sentences':
-            'ничего не найдено (предложений: {total})',
-        'no uncited sentences to check':
-            'нет предложений без сносок',
-        'could not read the article text':
-            'не удалось прочитать текст статьи',
-        'nothing found in {checked} of {total} sentences':
-            'ничего не найдено (проверено предложений: {checked} из {total})',
-        'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
-            'Проверено моделью {model} по её общим знаниям, а не по источнику. Найденное — повод поискать источник, прежде чем что-либо менять.',
-        'Only the first {count} of {total} sentences with no citation were checked.':
-            'Проверены только первые предложения без сносок: {count} из {total}.',
-        'Stopped after {done} of {total} sentences.':
-            'Остановлено после предложений: {done} из {total}.',
-        '{count} sentence with no citation could not be checked.':
-            'Не удалось проверить предложений без сносок: {count}.',
-        '{count} sentences with no citation could not be checked.':
-            'Не удалось проверить предложений без сносок: {count}.',
-        'Doubted: “{text}”':
-            'Под сомнением: «{text}»',
-        'No citation, may be wrong':
-            'Без сноски, возможно, неверно',
-        'Run only this check on this article':
-            'Запустить только эту проверку для этой статьи',
-        'A check is already running.':
-            'Проверка уже идёт.',
-        'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
-            'Прочитано абзацев: {paragraphs}; предложений: {sentences} (со сноской: {cited}, без сноски: {uncited}).',
-        'Left out: {short} too short, {leadIns} introducing a list or quotation.':
-            'Не проверялись: слишком короткие — {short}, вводящие список или цитату — {leadIns}.',
-        'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
-            'Обращений к модели: {calls} (неудачных: {failed}); отмечено предложений: {flagged}, показано: {shown}.',
-        'Sentences checked ({count})':
-            'Проверенные предложения ({count})',
-        'Checking uncited text':
-            'Проверка текста без сносок',
-        'Check flagged citations against general knowledge':
-            'Проверять отмеченные сноски по общим знаниям',
-        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
-            '«Проверить все сноски» также спрашивает модель, не показывая ей источник, есть ли у неё основания считать каждое отмеченное утверждение ошибочным. Те, в которых она сомневается, получают маленький знак «?» (её довод — в подробностях) и при порядке «Сначала серьёзные» идут первыми среди проблем той же серьёзности. Остальные остаются как есть: то, что модель не сомневается в утверждении, не делает его верным. Несколько дополнительных обращений к модели на статью.',
-        'Checking flagged claims against general knowledge':
-            'Проверка отмеченных утверждений по общим знаниям',
-        'Without reading the source, the model believes: {comment}':
-            'Не читая источник, модель считает: {comment}',
-        'Without reading the source, the model doubts this claim':
-            'Не читая источник, модель сомневается в этом утверждении',
-        'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
-            'Проводит дополнительную проверку каждой проблемной сноски, чтобы отличить опровергнутый ключевой факт от отсутствующей второстепенной детали. Требует одного дополнительного запроса к модели на каждую такую сноску.',
-        'Checking severity…': 'Оценка серьёзности…',
-        'Checking severity of [{num}]': 'Оценка серьёзности [{num}]',
-        'Severity': 'Серьёзность',
-        'Key fact contradicted': 'Ключевой факт опровергнут',
-        'Detail contradicted': 'Деталь опровергнута',
-        'Key fact not in source': 'Ключевого факта нет в источнике',
-        'Only a minor detail missing': 'Не хватает только второстепенной детали',
-        'Unclear: source only partly read': 'Неясно: источник прочитан не полностью',
-        'Unclear: not every cited source was read': 'Неясно: прочитаны не все указанные источники',
-        'Second check found it supported': 'Повторная проверка нашла подтверждение',
-        'Not ranked': 'Не оценено',
-        'Contradicted': 'Опровергнуто',
-        'Not in source': 'Нет в источнике',
-        '(minor)': '(второстепенное)',
-        'Order': 'Порядок',
-        'Article order': 'Как в статье',
-        'Most serious first': 'Сначала серьёзные',
-
-        // Verifier tab + first-run notification
-        'Verify': 'Проверка',
-        'Verify claims against sources': 'Проверка утверждений по источникам',
-        'Source Verifier': 'Source Verifier',
-        'Source Verifier installed — click the ':
-            'Source Verifier установлен — откройте вкладку ',
-        ' tab to get started.': ', чтобы начать.',
-
-        // Source display
-        '✓ PDF content extracted{pageInfo}': '✓ Текст PDF извлечён{pageInfo}',
-        ' (page {page} of {total})': ' (страница {page} из {total})',
-        ' ({pages} pages)': ' ({pages} стр.)',
-        '✓ Content fetched successfully': '✓ Содержимое успешно получено',
-        'Content will be fetched by AI during verification.':
-            'Содержимое будет получено ИИ во время проверки.',
-        '⚠ The source is long and can only be checked partially.':
-            '⚠ Источник большой и может быть проверен только частично.',
-        'Source URL:': 'URL источника:',
-        'No URL found. Please paste the source text below:':
-            'URL не найден. Вставьте текст источника ниже:',
-        'Manual Source Text:': 'Текст источника (введён вручную):',
-        'No source loaded.': 'Источник не загружен.',
-        'Click "Verify Claim" to verify the selected claim against the source.':
-            'Нажмите «Проверить утверждение», чтобы проверить выбранное утверждение по источнику.',
-        'Part of a group of {count} citations: {numbers}':
-            'Часть группы из {count} сносок: {numbers}',
-
-        // Verdicts (full, shown for a single verification)
-        'SUPPORTED': 'ПОДТВЕРЖДЕНО',
-        'PARTIALLY SUPPORTED': 'ЧАСТИЧНО ПОДТВЕРЖДЕНО',
-        'NOT SUPPORTED': 'НЕ ПОДТВЕРЖДЕНО',
-        'SOURCE UNAVAILABLE': 'ИСТОЧНИК НЕДОСТУПЕН',
-        'ERROR': 'ОШИБКА',
-        // Verdicts (short, shown on report cards/chips)
-        'Supported': 'Подтверждено',
-        'Partial': 'Частично',
-        'Not Supported': 'Не подтверждено',
-        'Unavailable': 'Недоступно',
-        // Reason tag on a 'not supported' verdict
-        'Contradiction': 'Противоречие',
-        'Omission': 'Отсутствие',
-
-        // Report progress
-        'Checking citation [{num}]': 'Проверка сноски [{num}]',
-        'Fetching source for [{num}]': 'Получение источника для [{num}]',
-        'Verifying citation [{num}]': 'Анализ сноски [{num}]',
-        'Rate limited, retrying in {secs}s...':
-            'Превышен лимит запросов, повтор через {secs} с…',
-        'Checking combined sources {token}': 'Проверка объединённых источников {token}',
-        'Cancelled after {done} of {total} citations': 'Отменено после проверки {done} из {total} сносок',
-        'Cancelled after {done} of {total} citation': 'Отменено после проверки {done} из {total} сноски',
-        ' · ~{duration} remaining': ' · осталось ~{duration}',
-
-        // Report summary
-        'supported': 'подтверждено',
-        'partial': 'частично',
-        'not supported': 'не подтверждено',
-        'unavailable': 'недоступно',
-        'errors': 'ошибки',
-        'skipped': 'пропущено',
-        'Skipped': 'Пропущено',
-        'Show {label} citations': 'Показать сноски «{label}»',
-        'Hide {label} citations': 'Скрыть сноски «{label}»',
-        '{count} citations checked': 'Проверено сносок: {count}',
-        '{count} citation checked': 'Проверена {count} сноска',
-        '{citations} citations across {claims} claims':
-            '{citations} сносок в {claims} утверждениях',
-        '{citations} citations across {claims} claim':
-            '{citations} сносок в {claims} утверждении',
-        ' · {input} input + {output} output tokens':
-            ' · {input} токенов на входе + {output} на выходе',
-        'Revision: ': 'Версия: ',
-
-        // Report cards / groups
-        '⚠ Source is long, only partially checked.':
-            '⚠ Источник большой, проверен только частично.',
-        '⚠ Combined sources are long, only partially checked.':
-            '⚠ Объединённые источники большие, проверены только частично.',
-        'Checking combined sources…': 'Проверка объединённых источников…',
-        'All citations are hidden by the current filters. Click a filter above to show them.':
-            'Все сноски скрыты текущими фильтрами. Нажмите на один из фильтров выше, чтобы показать их.',
-
-        // Notifications / dialogs
-        'Report copied to clipboard!': 'Отчёт скопирован в буфер обмена!',
-        'No citations found on this page.': 'На этой странице сноски не найдены.',
-        'Are you sure you want to remove the stored API key?':
-            'Удалить сохранённый ключ API?',
-        'Enter your {name} API Key...': 'Введите ключ API {name}…',
-        'Set {name} API Key': 'Указать ключ API {name}',
-        'Enter your {name} API Key to enable source verification:':
-            'Введите ключ API {name}, чтобы включить проверку источников:',
-        'Estimated time: ~{minutes} minutes.\n\nContinue?':
-            'Примерное время: ~{minutes} мин.\n\nПродолжить?',
-        'Estimated time: ~{minutes} minute.\n\nContinue?':
-            'Примерное время: ~{minutes} мин.\n\nПродолжить?',
-
-        // Generated result comments
-        'No URL found in reference': 'В сноске не найден URL',
-        'None of the grouped sources could be retrieved.':
-            'Ни один из источников группы не удалось получить.',
-        'Could not fetch source content': 'Не удалось получить содержимое источника',
-
-        // Exported reports (wikitext + plain text)
-        'Citation verification report': 'Отчёт о проверке сносок',
-        'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
-            'Это экспериментальная проверка источников статьи инструментом [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Относитесь к результатам с осторожностью, учитывайте его [[:en:User:Alaexis/AI_Source_Verification#Limitations|ограничения]] и не стесняйтесь оставлять отзывы на [[:en:User_talk:Alaexis/AI_Source_Verification|странице обсуждения]].',
-        'Revision checked: ': 'Проверенная версия: ',
-        '! # !! Verdict !! Source !! Quote !! Comments':
-            '! # !! Вердикт !! Источник !! Цитата !! Комментарии',
-        '{{tick}} Supported': '{{tick}} Подтверждено',
-        '{{bang}} Partially supported': '{{bang}} Частично подтверждено',
-        '{{cross}} Not supported': '{{cross}} Не подтверждено',
-        '{{hmmm}} Source unavailable': '{{hmmm}} Источник недоступен',
-        "''(Combined sources are long, only partially checked.)''":
-            "''(Объединённые источники большие, проверены только частично.)''",
-        "''(Source is long, only partially checked.)''":
-            "''(Источник большой, проверен только частично.)''",
-        '(combined)': '(объединено)',
-        // Link text for the source column of the wikitext table: [url source]
-        'source': 'источник',
-        "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
-            "'''Итог:''' подтверждено — {supported}, частично подтверждено — {partial}, не подтверждено — {notSupported}, источник недоступен — {unavailable} из {claims}.",
-        '{count} citations': '{count} сносок',
-        '{count} citation': '{count} сноска',
-        '{claims} claims ({citations} citations)': '{claims} утверждений ({citations} сносок)',
-        '{claims} claim ({citations} citations)': '{claims} утверждение ({citations} сносок)',
-        'a PublicAI-hosted open-source LLM': 'LLM с открытым исходным кодом на базе PublicAI',
-        'a HuggingFace-hosted open-source LLM ({model})':
-            'LLM с открытым исходным кодом на базе HuggingFace ({model})',
-        'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
-            'LLM с открытым исходным кодом на базе Wikimedia Lift Wing ({model})',
-        'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] using {model} on ~~~~~.':
-            'Сформировано [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] с использованием {model}, ~~~~~.',
-        ' Tokens used: {input} input, {output} output.':
-            ' Использовано токенов: {input} на входе, {output} на выходе.',
-        'Citation Verification Report: {title}': 'Отчёт о проверке сносок: {title}',
-        'Provider: {name}': 'Провайдер: {name}',
-        'Revision: {rev}': 'Версия: {rev}',
-        'Claim: {text}': 'Утверждение: {text}',
-        'Sources: {urls}': 'Источники: {urls}',
-        'Source: {url}': 'Источник: {url}',
-        'Quote: "{text}"': 'Цитата: «{text}»',
-        'Comments: {text}': 'Комментарии: {text}',
-        'From the source': 'Из источника',
-        'Note: Combined sources are long, only partially checked.':
-            'Примечание: объединённые источники большие, проверены только частично.',
-        'Note: Source is long, only partially checked.':
-            'Примечание: источник большой, проверен только частично.',
-        'Tokens used: {input} input, {output} output':
-            'Использовано токенов: {input} на входе, {output} на выходе',
-        // Sidebar chrome and the state-driven panel
-        'Settings': 'Настройки',
-        'Done': 'Готово',
-        'Open settings': 'Открыть настройки',
-        'Upload PDF': 'Загрузить PDF',
-        'or paste the text below': 'или вставьте текст ниже',
-        'Click any citation number in the article to check whether its source actually supports the claim.':
-            'Нажмите на любой номер сноски в статье, чтобы проверить, действительно ли источник подтверждает утверждение.',
-        'Ready · free, no setup needed': 'Готово к работе · бесплатно, настройка не требуется',
-        'Ready · using your API key': 'Готово к работе · используется ваш ключ API',
-        'Add an API key in settings to start':
-            'Добавьте ключ API в настройках, чтобы начать',
-        'Checking citations…': 'Проверка сносок…',
-        'Model: {model}': 'Модель: {model}',
-        // Verdict framing: the assessment is attributed, and each verdict says
-        // what the editor should do next.
-        'AI assessment': 'Оценка ИИ',
-        'Read the source before changing the article — this is a machine reading, not a fact.':
-            'Прочитайте источник, прежде чем изменять статью — это оценка ИИ, а не факт.',
-        'Spot-check the source yourself — this is a machine reading, not a fact.':
-            'Проверьте источник самостоятельно — это оценка ИИ, а не факт.',
-        'The tool could not read this source. Try pasting the text or uploading a PDF.':
-            'Приложению не удалось прочитать этот источник. Попробуйте вставить текст или загрузить PDF.',
-        'How accurate is this?': 'Насколько это точно?',
-        'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
-            'На выборке из 186 сносок, размеченных вручную, пометка «не подтверждено» подтверждалась рецензентом примерно в двух третях случаев. Рассматривайте любой вердикт как повод прочитать источник, а не как окончательный вывод.',
-
-        // Status strip
-        'Could not extract claim text': 'Не удалось извлечь текст утверждения',
-        'Skipped (claim too short to check)': 'Пропущено (утверждение слишком короткое для проверки)',
-        'Skipped: the text before this citation ("{claim}") is too short to check as a claim.': 'Пропущено: текст перед этой сноской («{claim}») слишком короткий, чтобы проверить его как утверждение.',
-        'The text before this citation is too short to check as a claim.': 'Текст перед этой сноской слишком короткий, чтобы проверить его как утверждение.',
-        'No URL found in reference. Please paste the source text below.':
-            'В сноске не найден URL. Вставьте текст источника ниже.',
-        'Google Books sources cannot be fetched. Please paste the source text below.':
-            'Источники Google Books получить нельзя. Вставьте текст источника ниже.',
-        'Fetching source content...': 'Получение содержимого источника…',
-        'Could not fetch source{status}{reason}. Please paste the source text below.':
-            'Не удалось получить источник{status}{reason}. Вставьте текст источника ниже.',
-        'Source fetched. Ready to verify.': 'Источник получен. Готово к проверке.',
-        'Ready to verify claim against source': 'Готово к проверке утверждения по источнику',
-        'Error: {message}': 'Ошибка: {message}',
-        'Please enter some source text': 'Введите текст источника',
-        'Source text loaded (trimmed to {count} characters). Ready to verify.':
-            'Текст источника загружен (обрезан до {count} символов). Готово к проверке.',
-        'Source text loaded. Ready to verify.': 'Текст источника загружен. Готово к проверке.',
-        'Cancelled': 'Отменено',
-        'Please choose a PDF file.': 'Выберите файл PDF.',
-        'Reading {name}…': 'Чтение {name}…',
-        'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
-            'В этом PDF нет выделяемого текста (похоже, это скан). Вставьте нужный фрагмент вручную.',
-        'Loaded text from {name}. Ready to verify.': 'Текст загружен из {name}. Готово к проверке.',
-        'Could not read that PDF: {message}. Try pasting the text instead.':
-            'Не удалось прочитать этот PDF: {message}. Попробуйте вставить текст вручную.',
-        'Switched to {name}': 'Выполнено переключение на {name}',
-        'Paste replacement source text below, then click Load Text.':
-            'Вставьте новый текст источника ниже, затем нажмите «Загрузить текст».',
-        'This provider does not require an API key.': 'Этот провайдер не требует ключа API.',
-        'API key set successfully!': 'Ключ API успешно сохранён!',
-        'This provider does not use a stored API key.': 'Этот провайдер не использует сохранённый ключ API.',
-        'API key removed successfully!': 'Ключ API успешно удалён!',
-        'Missing API key (for this provider), claim, or source content':
-            'Отсутствует ключ API (для этого провайдера), утверждение или содержимое источника',
-        'Verifying claim against source...': 'Проверка утверждения по источнику…',
-        'Verification complete!': 'Проверка завершена!',
-
-        // Pre-filled wiki edit summary
-        'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
-            'источник не подтверждает утверждение (проверено с помощью [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
-    };
-
-    // Hebrew. Right-to-left: RTL_LANGS below flips the sidebar's text
-    // direction, and detectDockSide() moves the panel to the left edge on an
-    // RTL page. Register follows he.wikipedia's interface, which avoids
-    // Hebrew's gendered second person (לחץ / לחצי) entirely:
-    //   - action labels (buttons, links, menu items) are verbal nouns:
-    //     "שמירה", "ביטול", "העלאת PDF";
-    //   - running prose uses impersonal "יש ל…" / "אפשר ל…" + infinitive.
-    // Terms: citation = הערת שוליים, claim = טענה (feminine, so verdicts agree:
-    // נתמכת / לא נתמכת), verdict = קביעה, section = פסקה, article = ערך,
-    // token = טוקן. The wikitext report
-    // uses plain glyphs rather than {{tick}}-style templates, which are not
-    // known to exist on he.wikipedia.
-    const HE_MESSAGES = {
-        // Sidebar structure
-        'Selected Claim': 'הטענה שנבחרה',
-        'Click on a reference number [1] next to a claim to verify it against its source.':
-            'יש ללחוץ על מספר הערת שוליים [1] שליד טענה כדי לבדוק אותה מול המקור שלה.',
-        'Source Content': 'תוכן המקור',
-        'No source loaded yet.': 'עדיין לא נטען מקור.',
-        'Verification Result': 'תוצאת הבדיקה',
-
-        // Buttons and inputs
-        'Close': 'סגירה',
-        'Set API Key': 'הגדרת מפתח API',
-        'Verify Claim': 'בדיקת הטענה',
-        'Verifying...': 'מתבצעת בדיקה…',
-        'Change Key': 'החלפת מפתח',
-        'Remove API Key': 'הסרת מפתח API',
-        'Paste the source text here...': 'יש להדביק כאן את טקסט המקור…',
-        'Load Text': 'טעינת הטקסט',
-        'Cancel': 'ביטול',
-        'Paste source text manually': 'הדבקת טקסט המקור ידנית',
-        'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
-            'החלפת תוכן המקור שאוחזר בטקסט מודבק (למשל, המאמר המלא מספריית ויקיפדיה)',
-        'Verify All Citations': 'בדיקת כל הערות השוליים',
-        'Stop': 'עצירה',
-        'Back to Report': 'חזרה לדוח',
-        'Save': 'שמירה',
-        'Give feedback': 'שליחת משוב',
-
-        // Feedback controls
-        'Was this right?': 'האם זה נכון?',
-        'Yes': 'כן',
-        'No': 'לא',
-        'This verdict looks right': 'הקביעה נראית נכונה',
-        'This verdict looks wrong': 'הקביעה נראית שגויה',
-        'What should it have been?': 'מה הייתה צריכה להיות הקביעה?',
-        'Thanks — recorded.': 'תודה — נרשם.',
-        'Could not record that, sorry.': 'מצטערים, לא ניתן היה לרשום זאת.',
-        'Comment': 'הערה',
-        'Edit Section': 'עריכת הפסקה',
-
-        // Provider info
-        '✓ Using your {name} API key': '✓ נעשה שימוש במפתח ה־API האישי עבור {name}',
-        '✓ Free to use. Optional: ': '✓ שימוש חינם. אפשרות נוספת: ',
-        'add your {name} API key': 'הוספת מפתח API אישי עבור {name}',
-        '✓ Free to use': '✓ שימוש חינם',
-        'API key configured for {name}': 'מוגדר מפתח API עבור {name}',
-        'API key required for {name}': 'נדרש מפתח API עבור {name}',
-        'Results are logged for research. Your username is not recorded.':
-            'התוצאות נשמרות לצורכי מחקר. שם המשתמש אינו נרשם.',
-        'Claim scope': 'היקף הטענה',
-        'Full claim': 'עד הערת השוליים הקודמת או תחילת הפסקה',
-        'Last sentence only': 'המשפט האחרון בלבד',
-        '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
-            '"המשפט האחרון בלבד" מונע סימון של טענה בת כמה משפטים כלא נתמכת רק משום שלאחד המשפטים הקודמים אין הערת שוליים.',
-        'Rank problems by severity': 'דירוג בעיות לפי חומרה',
-        // Lead check (core/lead-check.js)
-        'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
-            '״בדיקת כל הערות השוליים״ בודקת גם כל משפט בפתיח מול שאר הערך, כי טענה בפתיח יכולה להיות מגובה במקורות בגוף הערך. הערת שוליים בפתיח שתומכת רק בחלק מהטענה מוצגת אז בנפרד ואינה נספרת כבעיה. כמה קריאות נוספות למודל לכל ערך.',
-        'Check the lead against the body':
-            'השוואת הפתיח לגוף הערך',
-        'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
-            'הערת השוליים הזו נמצאת בפתיח, שבו טענה יכולה להיות מגובה בגוף הערך במקום בהערת שוליים משלה. ייתכן שהקביעה הזו אומרת רק שהמקור תומך בחלק מהמשפט. ״בדיקת כל הערות השוליים״ משווה גם את הפתיח לגוף הערך.',
-        'Set aside: lead':
-            'הוצג בנפרד: פתיח',
-        'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
-            'בפתיח, טענה יכולה להיות מגובה בגוף הערך במקום בהערת שוליים משלה, ולכן הערת שוליים בפתיח שתומכת רק בחלק מהטענה, או באף חלק ממנה, אינה נספרת כבעיה. ההשוואה שלמעלה מכסה את מה שנאמר בגוף הערך. כדאי לעבור עליהן כשהטענה שנויה במחלוקת.',
-        '{covered} of {total} lead sentences are covered in the body.':
-            '{covered} מתוך {total} משפטי הפתיח מכוסים בגוף הערך.',
-        'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
-            'גוף הערך ארוך, ולכן נשלחו רק הפרקים הקרובים ביותר לפתיח. משפט שסומן כלא מופיע בגוף הערך עשוי להופיע בפרק שהושמט.',
-        'Covered in the body ({count})':
-            'מכוסים בגוף הערך ({count})',
-        'Lead vs body':
-            'הפתיח מול גוף הערך',
-        'Contradicts the body':
-            'סותר את גוף הערך',
-        'Not covered in the body':
-            'לא מופיע בגוף הערך',
-        'From the body':
-            'מגוף הערך',
-        'Section: {section}':
-            'פרק: {section}',
-        'Checking the lead against the body':
-            'השוואת הפתיח לגוף הערך',
-        '! Lead sentence !! Finding !! Quote from the body !! Comments':
-            '! משפט בפתיח !! ממצא !! ציטוט מגוף הערך !! הערות',
-        'Lead sentence: {text}':
-            'משפט בפתיח: {text}',
-        'This article has no body to check the lead against.':
-            'אין בערך הזה גוף שאפשר להשוות אליו את הפתיח.',
-        '{count} lead citation set aside':
-            '{count} הערת שוליים בפתיח הוצגה בנפרד',
-        '{count} lead citations set aside':
-            '{count} הערות שוליים בפתיח הוצגו בנפרד',
-        'Citations':
-            'הערות שוליים',
-        'Details':
-            'פרטים',
-        'Edit section':
-            'עריכת הפסקה',
-        'Back':
-            'חזרה',
-        'Copy report':
-            'העתקת הדוח',
-        'Wikitext':
-            'קוד ויקי',
-        'Plain text':
-            'טקסט פשוט',
-        '{count} hidden by filter':
-            '{count} מוסתרות על ידי המסנן',
-        'runs after the citations':
-            'אחרי הערות השוליים',
-        'checking, {done} of {total}':
-            'בבדיקה, {done} מתוך {total}',
-        '{covered} of {total} sentences covered':
-            '{covered} מתוך {total} משפטים מכוסים',
-        'not checked (stopped)':
-            'לא נבדק (הופסק)',
-        '{count} lead sentence could not be checked.':
-            'לא ניתן היה לבדוק {count} משפט בפתיח.',
-        '{count} lead sentences could not be checked.':
-            'לא ניתן היה לבדוק {count} משפטים בפתיח.',
-        '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
-            '{count} הערת שוליים בפתיח הוצגה בנפרד: המקור שלה תומך רק בחלק מהטענה, ובפתיח את השאר יכול לכסות גוף הערך.',
-        '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
-            '{count} הערות שוליים בפתיח הוצגו בנפרד: המקורות שלהן תומכים רק בחלק מהטענות, ובפתיח את השאר יכול לכסות גוף הערך.',
-        // Uncited-text check (core/uncited-check.js)
-        'Check uncited text against general knowledge':
-            'בדיקת טקסט ללא מקור מול ידע כללי',
-        'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
-            'עם ספק חינמי הבדיקה הזו משתמשת ב־{model}, ועם ספק שעובד עם מפתח API משלו, במודל של אותו ספק.',
-        'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
-            '״בדיקת כל הערות השוליים״ בודקת גם משפטים ללא הערת שוליים מול הידע הכללי של המודל, ומציגה עד שלושה שנראים שגויים, כדי שאפשר יהיה למצוא להם מקור. המודל עלול לטעות גם במשפט נכון, ולכן זו הזמנה לבדוק ולא ממצא. כמה קריאות נוספות למודל לכל ערך.',
-        'Uncited text':
-            'טקסט ללא מקור',
-        '{count} of {total} sentences may be wrong':
-            '{count} מתוך {total} משפטים עלולים להיות שגויים',
-        'nothing found in {total} sentences':
-            'לא נמצא דבר ב־{total} משפטים',
-        'no uncited sentences to check':
-            'אין משפטים ללא מקור לבדיקה',
-        'could not read the article text':
-            'לא ניתן היה לקרוא את טקסט הערך',
-        'nothing found in {checked} of {total} sentences':
-            'לא נמצא דבר ב־{checked} מתוך {total} משפטים',
-        'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
-            'נבדק באמצעות {model}, מול הידע הכללי שלו ולא מול מקור. ממצא הוא סיבה לחפש מקור לפני שמשנים משהו.',
-        'Only the first {count} of {total} sentences with no citation were checked.':
-            'נבדקו רק {count} הראשונים מתוך {total} המשפטים ללא מקור.',
-        'Stopped after {done} of {total} sentences.':
-            'נעצר אחרי {done} מתוך {total} משפטים.',
-        '{count} sentence with no citation could not be checked.':
-            'לא ניתן היה לבדוק {count} משפט ללא מקור.',
-        '{count} sentences with no citation could not be checked.':
-            'לא ניתן היה לבדוק {count} משפטים ללא מקור.',
-        'Doubted: “{text}”':
-            'מוטל בספק: ״{text}״',
-        'No citation, may be wrong':
-            'ללא מקור, ייתכן ששגוי',
-        'Run only this check on this article':
-            'הרצת הבדיקה הזו בלבד על הערך',
-        'A check is already running.':
-            'כבר מתבצעת בדיקה.',
-        'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
-            'פסקאות שנקראו: {paragraphs}; משפטים: {sentences} ({cited} עם הערת שוליים, {uncited} בלי).',
-        'Left out: {short} too short, {leadIns} introducing a list or quotation.':
-            'הושמטו: {short} קצרים מדי, {leadIns} שמציגים רשימה או ציטוט.',
-        'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
-            'קריאות למודל: {calls} ({failed} נכשלו); משפטים שסומנו: {flagged}, מוצגים: {shown}.',
-        'Sentences checked ({count})':
-            'משפטים שנבדקו ({count})',
-        'Checking uncited text':
-            'בדיקת טקסט ללא מקור',
-        'Check flagged citations against general knowledge':
-            'בדיקת הערות שוליים שסומנו מול ידע כללי',
-        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
-            '"בדיקת כל הערות השוליים" שואלת גם את המודל, בלי להראות לו את המקור, אם יש לו סיבה לחשוב שכל טענה שסומנה שגויה. טענות שהוא מטיל בהן ספק מקבלות סימן "?" קטן, עם הנימוק שלו בפרטים, ומוצגות ראשונות מבין הבעיות באותה חומרה בסדר "החמורות ביותר תחילה". השאר נשארות כפי שהן: העובדה שהמודל אינו מטיל ספק בטענה אינה הופכת אותה לנכונה. כמה קריאות נוספות למודל לכל ערך.',
-        'Checking flagged claims against general knowledge':
-            'בדיקת טענות שסומנו מול ידע כללי',
-        'Without reading the source, the model believes: {comment}':
-            'בלי לקרוא את המקור, המודל סבור: {comment}',
-        'Without reading the source, the model doubts this claim':
-            'בלי לקרוא את המקור, המודל מטיל ספק בטענה הזו',
-        'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
-            'בדיקה נוספת לכל הערת שוליים שסומנה, כדי להבחין בין עובדה מרכזית שהמקור סותר לבין פרט שולי שאינו מופיע בו. כרוכה בקריאה נוספת למודל לכל הערה כזו.',
-        'Checking severity…': 'בדיקת חומרה…',
-        'Checking severity of [{num}]': 'בדיקת חומרה של [{num}]',
-        'Severity': 'חומרה',
-        'Key fact contradicted': 'המקור סותר עובדה מרכזית',
-        'Detail contradicted': 'המקור סותר פרט שולי',
-        'Key fact not in source': 'עובדה מרכזית לא מופיעה במקור',
-        'Only a minor detail missing': 'חסר רק פרט שולי',
-        'Unclear: source only partly read': 'לא ברור: המקור נקרא רק בחלקו',
-        'Unclear: not every cited source was read': 'לא ברור: לא כל המקורות שצוטטו נקראו',
-        'Second check found it supported': 'הבדיקה השנייה מצאה שהטענה נתמכת',
-        'Not ranked': 'לא דורג',
-        'Contradicted': 'המקור סותר',
-        'Not in source': 'לא מופיע במקור',
-        '(minor)': '(שולי)',
-        'Order': 'סדר',
-        'Article order': 'לפי סדר הערך',
-        'Most serious first': 'החמורות ביותר תחילה',
-
-        // Verifier tab + first-run notification
-        'Verify': 'בדיקה',
-        'Verify claims against sources': 'בדיקת טענות מול מקורות',
-        'Source Verifier': 'Source Verifier',
-        'Source Verifier installed — click the ':
-            'Source Verifier הותקן — יש ללחוץ על הלשונית ',
-        ' tab to get started.': ' כדי להתחיל.',
-
-        // Source display
-        '✓ PDF content extracted{pageInfo}': '✓ תוכן ה־PDF חולץ{pageInfo}',
-        ' (page {page} of {total})': ' (עמוד {page} מתוך {total})',
-        ' ({pages} pages)': ' ({pages} עמודים)',
-        '✓ Content fetched successfully': '✓ התוכן אוחזר בהצלחה',
-        'Content will be fetched by AI during verification.':
-            'התוכן יאוחזר על ידי הבינה המלאכותית במהלך הבדיקה.',
-        '⚠ The source is long and can only be checked partially.':
-            '⚠ המקור ארוך וניתן לבדוק אותו באופן חלקי בלבד.',
-        'Source URL:': 'כתובת המקור:',
-        'No URL found. Please paste the source text below:':
-            'לא נמצאה כתובת URL. יש להדביק את טקסט המקור למטה:',
-        'Manual Source Text:': 'טקסט מקור שהוזן ידנית:',
-        'No source loaded.': 'לא נטען מקור.',
-        'Click "Verify Claim" to verify the selected claim against the source.':
-            'יש ללחוץ על "בדיקת הטענה" כדי לבדוק את הטענה שנבחרה מול המקור.',
-        'Part of a group of {count} citations: {numbers}':
-            'חלק מקבוצה של {count} הערות שוליים: {numbers}',
-
-        // Verdicts (full, shown for a single verification). Hebrew has no
-        // letter case, so these match the short forms below.
-        'SUPPORTED': 'נתמכת',
-        'PARTIALLY SUPPORTED': 'נתמכת חלקית',
-        'NOT SUPPORTED': 'לא נתמכת',
-        'SOURCE UNAVAILABLE': 'המקור אינו זמין',
-        'ERROR': 'שגיאה',
-        // Verdicts (short, shown on report cards/chips)
-        'Supported': 'נתמכת',
-        'Partial': 'חלקית',
-        'Not Supported': 'לא נתמכת',
-        'Unavailable': 'לא זמין',
-        // Reason tag on a 'not supported' verdict
-        'Contradiction': 'סתירה',
-        'Omission': 'לא מוזכר',
-
-        // Report progress
-        'Checking citation [{num}]': 'בדיקת הערת השוליים [{num}]',
-        'Fetching source for [{num}]': 'אחזור המקור של [{num}]',
-        'Verifying citation [{num}]': 'ניתוח הערת השוליים [{num}]',
-        'Rate limited, retrying in {secs}s...':
-            'חריגה ממגבלת הבקשות, ניסיון חוזר בעוד {secs} שניות…',
-        'Checking combined sources {token}': 'בדיקת מקורות משולבים {token}',
-        'Cancelled after {done} of {total} citations': 'בוטל לאחר {done} מתוך {total} הערות שוליים',
-        'Cancelled after {done} of {total} citation': 'בוטל לאחר {done} מתוך {total} הערת שוליים',
-        ' · ~{duration} remaining': ' · נותרו כ־{duration}',
-
-        // Report summary (count chips: "3 נתמכות")
-        'supported': 'נתמכות',
-        'partial': 'נתמכות חלקית',
-        'not supported': 'לא נתמכות',
-        'unavailable': 'לא זמינות',
-        'errors': 'שגיאות',
-        'skipped': 'דולגו',
-        'Skipped': 'דולגה',
-        'Show {label} citations': 'הצגת הערות שוליים מסוג "{label}"',
-        'Hide {label} citations': 'הסתרת הערות שוליים מסוג "{label}"',
-        '{count} citations checked': 'נבדקו {count} הערות שוליים',
-        '{count} citation checked': 'נבדקה {count} הערת שוליים',
-        '{citations} citations across {claims} claims':
-            '{citations} הערות שוליים ב־{claims} טענות',
-        '{citations} citations across {claims} claim':
-            '{citations} הערות שוליים ב־{claims} טענה',
-        ' · {input} input + {output} output tokens':
-            ' · {input} טוקני קלט + {output} טוקני פלט',
-        'Revision: ': 'גרסה: ',
-
-        // Report cards / groups
-        '⚠ Source is long, only partially checked.':
-            '⚠ המקור ארוך ונבדק באופן חלקי בלבד.',
-        '⚠ Combined sources are long, only partially checked.':
-            '⚠ המקורות המשולבים ארוכים ונבדקו באופן חלקי בלבד.',
-        'Checking combined sources…': 'בדיקת מקורות משולבים…',
-        'All citations are hidden by the current filters. Click a filter above to show them.':
-            'כל הערות השוליים מוסתרות על ידי המסננים הנוכחיים. אפשר ללחוץ על אחד המסננים שלמעלה כדי להציג אותן.',
-
-        // Notifications / dialogs
-        'Report copied to clipboard!': 'הדוח הועתק ללוח!',
-        'No citations found on this page.': 'לא נמצאו הערות שוליים בדף זה.',
-        'Are you sure you want to remove the stored API key?':
-            'להסיר את מפתח ה־API השמור?',
-        'Enter your {name} API Key...': 'מפתח API של {name}…',
-        'Set {name} API Key': 'הגדרת מפתח API של {name}',
-        'Enter your {name} API Key to enable source verification:':
-            'יש להזין מפתח API של {name} כדי להפעיל את בדיקת המקורות:',
-        'Estimated time: ~{minutes} minutes.\n\nContinue?':
-            'זמן משוער: כ־{minutes} דקות.\n\nלהמשיך?',
-        'Estimated time: ~{minutes} minute.\n\nContinue?':
-            'זמן משוער: כ־{minutes} דקה.\n\nלהמשיך?',
-
-        // Generated result comments
-        'No URL found in reference': 'לא נמצאה כתובת URL בהערת השוליים',
-        'None of the grouped sources could be retrieved.':
-            'לא ניתן היה לאחזר אף אחד מהמקורות שבקבוצה.',
-        'Could not fetch source content': 'לא ניתן היה לאחזר את תוכן המקור',
-
-        // Exported reports (wikitext + plain text)
-        'Citation verification report': 'דוח בדיקת הערות שוליים',
-        'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
-            'זוהי בדיקה ניסיונית של מקורות הערך באמצעות [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. יש להתייחס אליה בזהירות ולהביא בחשבון את [[:en:User:Alaexis/AI_Source_Verification#Limitations|מגבלותיה]]. משוב יתקבל בברכה ב[[:en:User_talk:Alaexis/AI_Source_Verification|דף השיחה]].',
-        'Revision checked: ': 'הגרסה שנבדקה: ',
-        '! # !! Verdict !! Source !! Quote !! Comments':
-            '! # !! קביעה !! מקור !! ציטוט !! הערות',
-        '{{tick}} Supported': '✓ נתמכת',
-        '{{bang}} Partially supported': '⚠ נתמכת חלקית',
-        '{{cross}} Not supported': '✗ לא נתמכת',
-        '{{hmmm}} Source unavailable': '? המקור אינו זמין',
-        "''(Combined sources are long, only partially checked.)''":
-            "''(המקורות המשולבים ארוכים ונבדקו באופן חלקי בלבד.)''",
-        "''(Source is long, only partially checked.)''":
-            "''(המקור ארוך ונבדק באופן חלקי בלבד.)''",
-        '(combined)': '(משולב)',
-        // Link text for the source column of the wikitext table: [url source]
-        'source': 'מקור',
-        "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
-            "'''סיכום:''' נתמכות – {supported}, נתמכות חלקית – {partial}, לא נתמכות – {notSupported}, המקור אינו זמין – {unavailable}, מתוך {claims}.",
-        '{count} citations': '{count} הערות שוליים',
-        '{count} citation': '{count} הערת שוליים',
-        '{claims} claims ({citations} citations)': '{claims} טענות ({citations} הערות שוליים)',
-        '{claims} claim ({citations} citations)': '{claims} טענה ({citations} הערות שוליים)',
-        'a PublicAI-hosted open-source LLM': 'מודל שפה גדול בקוד פתוח המתארח ב־PublicAI',
-        'a HuggingFace-hosted open-source LLM ({model})':
-            'מודל שפה גדול בקוד פתוח המתארח ב־HuggingFace ({model})',
-        'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
-            'מודל שפה גדול בקוד פתוח המתארח ב־Wikimedia Lift Wing ({model})',
-        'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] using {model} on ~~~~~.':
-            'נוצר על ידי [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] באמצעות {model}, ~~~~~.',
-        ' Tokens used: {input} input, {output} output.':
-            ' טוקנים שנוצלו: {input} קלט, {output} פלט.',
-        'Citation Verification Report: {title}': 'דוח בדיקת הערות שוליים: {title}',
-        'Provider: {name}': 'ספק: {name}',
-        'Revision: {rev}': 'גרסה: {rev}',
-        'Claim: {text}': 'טענה: {text}',
-        'Sources: {urls}': 'מקורות: {urls}',
-        'Source: {url}': 'מקור: {url}',
-        'Quote: "{text}"': 'ציטוט: "{text}"',
-        'Comments: {text}': 'הערות: {text}',
-        'From the source': 'מתוך המקור',
-        'Note: Combined sources are long, only partially checked.':
-            'הערה: המקורות המשולבים ארוכים ונבדקו באופן חלקי בלבד.',
-        'Note: Source is long, only partially checked.':
-            'הערה: המקור ארוך ונבדק באופן חלקי בלבד.',
-        'Tokens used: {input} input, {output} output':
-            'טוקנים שנוצלו: {input} קלט, {output} פלט',
-        // Sidebar chrome and the state-driven panel
-        'Settings': 'הגדרות',
-        'Done': 'סיום',
-        'Open settings': 'פתיחת ההגדרות',
-        'Upload PDF': 'העלאת PDF',
-        'or paste the text below': 'או הדבקת הטקסט למטה',
-        'Click any citation number in the article to check whether its source actually supports the claim.':
-            'יש ללחוץ על מספר של הערת שוליים כלשהי בערך כדי לבדוק אם המקור שלה אכן תומך בטענה.',
-        'Ready · free, no setup needed': 'מוכן · חינם, ללא צורך בהגדרה',
-        'Ready · using your API key': 'מוכן · נעשה שימוש במפתח ה־API האישי',
-        'Add an API key in settings to start':
-            'כדי להתחיל, יש להוסיף מפתח API בהגדרות',
-        'Checking citations…': 'בדיקת הערות שוליים…',
-        'Model: {model}': 'מודל: {model}',
-        // Verdict framing: the assessment is attributed, and each verdict says
-        // what the editor should do next.
-        'AI assessment': 'הערכת בינה מלאכותית',
-        'Read the source before changing the article — this is a machine reading, not a fact.':
-            'כדאי לקרוא את המקור לפני שינוי הערך — זוהי קריאה ממוחשבת, לא עובדה.',
-        'Spot-check the source yourself — this is a machine reading, not a fact.':
-            'כדאי לבדוק את המקור באופן עצמאי — זוהי קריאה ממוחשבת, לא עובדה.',
-        'The tool could not read this source. Try pasting the text or uploading a PDF.':
-            'הכלי לא הצליח לקרוא את המקור הזה. אפשר לנסות להדביק את הטקסט או להעלות קובץ PDF.',
-        'How accurate is this?': 'עד כמה זה מדויק?',
-        'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
-            'בבדיקה מול 186 הערות שוליים שתויגו בידי אדם, סימון "לא נתמכת" אושר על ידי בודק אנושי בכשני שלישים מהמקרים. יש להתייחס לכל קביעה כסיבה לקרוא את המקור, ולא כמסקנה.',
-
-        // Status strip
-        'Could not extract claim text': 'לא ניתן היה לחלץ את טקסט הטענה',
-        'Skipped (claim too short to check)': 'דולגה (הטענה קצרה מכדי לבדוק אותה)',
-        'Skipped: the text before this citation ("{claim}") is too short to check as a claim.': 'דולגה: הטקסט שלפני הערת שוליים זו ("{claim}") קצר מכדי לבדוק אותו כטענה.',
-        'The text before this citation is too short to check as a claim.': 'הטקסט שלפני הערת שוליים זו קצר מכדי לבדוק אותו כטענה.',
-        'No URL found in reference. Please paste the source text below.':
-            'לא נמצאה כתובת URL בהערת השוליים. יש להדביק את טקסט המקור למטה.',
-        'Google Books sources cannot be fetched. Please paste the source text below.':
-            'לא ניתן לאחזר מקורות מ־Google Books. יש להדביק את טקסט המקור למטה.',
-        'Fetching source content...': 'אחזור תוכן המקור…',
-        'Could not fetch source{status}{reason}. Please paste the source text below.':
-            'לא ניתן היה לאחזר את המקור{status}{reason}. יש להדביק את טקסט המקור למטה.',
-        'Source fetched. Ready to verify.': 'המקור אוחזר. מוכן לבדיקה.',
-        'Ready to verify claim against source': 'מוכן לבדיקת הטענה מול המקור',
-        'Error: {message}': 'שגיאה: {message}',
-        'Please enter some source text': 'יש להזין טקסט מקור',
-        'Source text loaded (trimmed to {count} characters). Ready to verify.':
-            'טקסט המקור נטען (קוצר ל־{count} תווים). מוכן לבדיקה.',
-        'Source text loaded. Ready to verify.': 'טקסט המקור נטען. מוכן לבדיקה.',
-        'Cancelled': 'בוטל',
-        'Please choose a PDF file.': 'יש לבחור קובץ PDF.',
-        'Reading {name}…': 'קריאת {name}…',
-        'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
-            'בקובץ PDF זה אין טקסט שניתן לסמן (נראה שהוא סרוק). יש להדביק במקום זאת את הקטע הרלוונטי.',
-        'Loaded text from {name}. Ready to verify.': 'הטקסט נטען מ־{name}. מוכן לבדיקה.',
-        'Could not read that PDF: {message}. Try pasting the text instead.':
-            'לא ניתן היה לקרוא את קובץ ה־PDF: {message}. אפשר לנסות להדביק את הטקסט במקום זאת.',
-        'Switched to {name}': 'בוצע מעבר ל־{name}',
-        'Paste replacement source text below, then click Load Text.':
-            'יש להדביק למטה את טקסט המקור החלופי, ואז ללחוץ על "טעינת הטקסט".',
-        'This provider does not require an API key.': 'ספק זה אינו דורש מפתח API.',
-        'API key set successfully!': 'מפתח ה־API הוגדר בהצלחה!',
-        'This provider does not use a stored API key.': 'ספק זה אינו משתמש במפתח API שמור.',
-        'API key removed successfully!': 'מפתח ה־API הוסר בהצלחה!',
-        'Missing API key (for this provider), claim, or source content':
-            'חסרים מפתח API (לספק זה), טענה או תוכן מקור',
-        'Verifying claim against source...': 'בדיקת הטענה מול המקור…',
-        'Verification complete!': 'הבדיקה הושלמה!',
-
-        // Pre-filled wiki edit summary
-        'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
-            'המקור אינו תומך בטענה (נבדק באמצעות [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
-    };
-
-    const NL_MESSAGES = {
-        // Sidebar structure
-        'Selected Claim': 'Geselecteerde bewering',
-        'Click on a reference number [1] next to a claim to verify it against its source.':
-            'Klik op een referentienummer [1] naast een bewering om deze aan de hand van de bron te controleren.',
-        'Source Content': 'Broninhoud',
-        'No source loaded yet.': 'Er is nog geen bron geladen.',
-        'Verification Result': 'Controleresultaat',
-
-        // Buttons and inputs
-        'Close': 'Sluiten',
-        'Set API Key': 'API-sleutel instellen',
-        'Verify Claim': 'Bewering controleren',
-        'Verifying...': 'Bezig met controleren…',
-        'Change Key': 'Sleutel wijzigen',
-        'Remove API Key': 'API-sleutel verwijderen',
-        'Paste the source text here...': 'Plak de brontekst hier…',
-        'Load Text': 'Tekst laden',
-        'Cancel': 'Annuleren',
-        'Paste source text manually': 'Brontekst handmatig plakken',
-        'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
-            'Vervang de opgehaalde broninhoud door tekst die je plakt (bijvoorbeeld het volledige artikel uit The Wikipedia Library)',
-        'Verify All Citations': 'Alle bronvermeldingen controleren',
-        'Stop': 'Stoppen',
-        'Back to Report': 'Terug naar het rapport',
-        'Save': 'Opslaan',
-        'Give feedback': 'Feedback geven',
-
-        // Feedback controls
-        'Was this right?': 'Klopt dit?',
-        'Yes': 'Ja',
-        'No': 'Nee',
-        'This verdict looks right': 'Dit oordeel lijkt juist',
-        'This verdict looks wrong': 'Dit oordeel lijkt onjuist',
-        'What should it have been?': 'Wat had het oordeel moeten zijn?',
-        'Thanks — recorded.': 'Bedankt — opgeslagen.',
-        'Could not record that, sorry.': 'Sorry, dit kon niet worden opgeslagen.',
-        'Comment': 'Opmerking',
-        'Edit Section': 'Sectie bewerken',
-
-        // Provider info
-        '✓ Using your {name} API key': '✓ Je API-sleutel voor {name} wordt gebruikt',
-        '✓ Free to use. Optional: ': '✓ Gratis te gebruiken. Optioneel: ',
-        'add your {name} API key': 'voeg je API-sleutel voor {name} toe',
-        '✓ Free to use': '✓ Gratis te gebruiken',
-        'API key configured for {name}': 'API-sleutel ingesteld voor {name}',
-        'API key required for {name}': 'API-sleutel vereist voor {name}',
-        'Results are logged for research. Your username is not recorded.':
-            'Resultaten worden opgeslagen voor onderzoek. Je gebruikersnaam wordt niet vastgelegd.',
-        'Claim scope': 'Omvang van de bewering',
-        'Full claim': 'Volledige bewering',
-        'Last sentence only': 'Alleen de laatste zin',
-        '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
-            'Met ‘Alleen de laatste zin’ wordt voorkomen dat een bewering met meerdere zinnen als niet ondersteund wordt aangemerkt alleen omdat een eerdere zin geen bronvermelding heeft.',
-        'Rank problems by severity': 'Problemen op ernst rangschikken',
-        'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
-            'Bij Alle bronvermeldingen controleren wordt ook elke zin van de inleiding vergeleken met de rest van het artikel, omdat een uitspraak in de inleiding door de hoofdtekst kan worden onderbouwd. Een bronvermelding in de inleiding die slechts een deel van de bewering ondersteunt, wordt dan terzijde gelegd in plaats van als probleem aangemerkt. Dit kost enkele extra modelaanroepen per artikel.',
-        'Check the lead against the body': 'Inleiding aan hoofdtekst toetsen',
-        'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
-            'Deze bronvermelding staat in de inleiding, waar een uitspraak ook door de hoofdtekst kan worden onderbouwd in plaats van door de eigen bronvermelding. Dit oordeel kan betekenen dat de bron slechts een deel van de zin ondersteunt. Alle bronvermeldingen controleren toetst de inleiding ook aan de hoofdtekst.',
-        'Set aside: lead': 'Terzijde gelegd: inleiding',
-        'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
-            'In de inleiding kan een uitspraak door de hoofdtekst worden onderbouwd in plaats van door de eigen bronvermelding. Daarom telt een bronvermelding in de inleiding die slechts een deel van de bewering of niets ervan ondersteunt niet als probleem. De controle hierboven laat zien wat de hoofdtekst zegt. Als de bewering betwist is, zijn deze bronvermeldingen het bekijken waard.',
-        '{covered} of {total} lead sentences are covered in the body.':
-            '{covered} van de {total} zinnen in de inleiding worden door de hoofdtekst gedekt.',
-        'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
-            'De hoofdtekst is lang, daarom zijn alleen de secties die het dichtst bij de inleiding staan meegestuurd. Een zin die als niet gedekt wordt aangemerkt, kan in een weggelaten sectie staan.',
-        'Covered in the body ({count})': 'Gedekt door de hoofdtekst ({count})',
-        'Lead vs body': 'Inleiding versus hoofdtekst',
-        'Contradicts the body': 'In tegenspraak met de hoofdtekst',
-        'Not covered in the body': 'Niet gedekt door de hoofdtekst',
-        'From the body': 'Uit de hoofdtekst',
-        'Section: {section}': 'Sectie: {section}',
-        'Checking the lead against the body': 'De inleiding aan de hoofdtekst toetsen',
-        '! Lead sentence !! Finding !! Quote from the body !! Comments':
-            '! Zin uit de inleiding !! Bevinding !! Citaat uit de hoofdtekst !! Opmerkingen',
-        'Lead sentence: {text}': 'Zin uit de inleiding: {text}',
-        'This article has no body to check the lead against.':
-            'Dit artikel heeft geen hoofdtekst waaraan de inleiding kan worden getoetst.',
-        '{count} lead citation set aside': '{count} bronvermelding uit de inleiding terzijde gelegd',
-        '{count} lead citations set aside': '{count} bronvermeldingen uit de inleiding terzijde gelegd',
-        'Citations': 'Bronvermeldingen',
-        'Details': 'Details',
-        'Edit section': 'Sectie bewerken',
-        'Back': 'Terug',
-        'Copy report': 'Rapport kopiëren',
-        'Wikitext': 'Wikitext',
-        'Plain text': 'Platte tekst',
-        '{count} hidden by filter': '{count} verborgen door filter',
-        'runs after the citations': 'volgt na de bronvermeldingen',
-        'checking, {done} of {total}': 'bezig, {done} van {total}',
-        '{covered} of {total} sentences covered': '{covered} van de {total} zinnen gedekt',
-        'not checked (stopped)': 'niet gecontroleerd (gestopt)',
-        '{count} lead sentence could not be checked.':
-            '{count} zin uit de inleiding kon niet worden gecontroleerd.',
-        '{count} lead sentences could not be checked.':
-            '{count} zinnen uit de inleiding konden niet worden gecontroleerd.',
-        '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
-            '{count} bronvermelding uit de inleiding is terzijde gelegd: de bron ondersteunt slechts een deel van de bewering, dat in de inleiding mogelijk door de hoofdtekst wordt gedekt.',
-        '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
-            '{count} bronvermeldingen uit de inleiding zijn terzijde gelegd: de bronnen ondersteunen slechts een deel van de beweringen, dat in de inleiding mogelijk door de hoofdtekst wordt gedekt.',
-        // Uncited-text check (core/uncited-check.js)
-        'Check uncited text against general knowledge':
-            'Tekst zonder bronvermelding toetsen aan algemene kennis',
-        'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
-            'Met een gratis aanbieder gebruikt deze controle {model}; met een aanbieder die een eigen API-sleutel gebruikt, het model van die aanbieder.',
-        'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
-            'Bij Alle bronvermeldingen controleren worden ook de zinnen zonder bronvermelding getoetst aan de algemene kennis van het model, en worden er maximaal drie getoond die onjuist lijken, zodat er een bron voor gezocht kan worden. Het model kan zich vergissen in een juiste zin, dus dit is een aanleiding om te kijken, geen bevinding. Dit kost enkele extra modelaanroepen per artikel.',
-        'Uncited text':
-            'Tekst zonder bronvermelding',
-        '{count} of {total} sentences may be wrong':
-            '{count} van de {total} zinnen mogelijk onjuist',
-        'nothing found in {total} sentences':
-            'niets gevonden in {total} zinnen',
-        'no uncited sentences to check':
-            'geen zinnen zonder bron om te controleren',
-        'could not read the article text':
-            'kon de artikeltekst niet lezen',
-        'nothing found in {checked} of {total} sentences':
-            'niets gevonden in {checked} van de {total} zinnen',
-        'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
-            'Gecontroleerd met {model}, op basis van algemene kennis en niet van een bron. Een bevinding is een reden om een bron te zoeken voordat je iets wijzigt.',
-        'Only the first {count} of {total} sentences with no citation were checked.':
-            'Alleen de eerste {count} van de {total} zinnen zonder bronvermelding zijn gecontroleerd.',
-        'Stopped after {done} of {total} sentences.':
-            'Gestopt na {done} van de {total} zinnen.',
-        '{count} sentence with no citation could not be checked.':
-            '{count} zin zonder bronvermelding kon niet worden gecontroleerd.',
-        '{count} sentences with no citation could not be checked.':
-            '{count} zinnen zonder bronvermelding konden niet worden gecontroleerd.',
-        'Doubted: “{text}”':
-            'In twijfel getrokken: “{text}”',
-        'No citation, may be wrong':
-            'Zonder bronvermelding, mogelijk onjuist',
-        'Run only this check on this article':
-            'Alleen deze controle uitvoeren op dit artikel',
-        'A check is already running.':
-            'Er loopt al een controle.',
-        'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
-            'Gelezen alinea’s: {paragraphs}; zinnen: {sentences} ({cited} met een bron, {uncited} zonder).',
-        'Left out: {short} too short, {leadIns} introducing a list or quotation.':
-            'Weggelaten: {short} te kort, {leadIns} die een lijst of citaat inleiden.',
-        'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
-            'Modelaanroepen: {calls} ({failed} mislukt); gemarkeerde zinnen: {flagged}, getoond: {shown}.',
-        'Sentences checked ({count})':
-            'Gecontroleerde zinnen ({count})',
-        'Checking uncited text':
-            'Tekst zonder bronvermelding controleren',
-        'Check flagged citations against general knowledge':
-            'Gemarkeerde bronvermeldingen toetsen aan algemene kennis',
-        'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
-            '‘Alle bronvermeldingen controleren’ vraagt het model ook, zonder het de bron te tonen, of het reden heeft om te denken dat elke gemarkeerde bewering onjuist is. Beweringen waaraan het twijfelt, krijgen een klein ‘?’, met de reden in de details, en komen bij ‘Ernstigste eerst’ bovenaan tussen even ernstige problemen. De rest blijft zoals hij is: dat het model niet twijfelt, maakt een bewering niet waar. Een paar extra modelaanroepen per artikel.',
-        'Checking flagged claims against general knowledge':
-            'Gemarkeerde beweringen toetsen aan algemene kennis',
-        'Without reading the source, the model believes: {comment}':
-            'Zonder de bron te lezen, denkt het model: {comment}',
-        'Without reading the source, the model doubts this claim':
-            'Zonder de bron te lezen, twijfelt het model aan deze bewering',
-        'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
-            'Voert voor elke gemarkeerde bronvermelding een extra controle uit om een tegengesproken kernfeit te onderscheiden van een ontbrekend detail. Dit kost één extra modelaanroep per gemarkeerde bronvermelding.',
-        'Checking severity…': 'Ernst controleren…',
-        'Checking severity of [{num}]': 'Ernst van [{num}] controleren',
-        'Severity': 'Ernst',
-        'Key fact contradicted': 'Kernfeit tegengesproken',
-        'Detail contradicted': 'Detail tegengesproken',
-        'Key fact not in source': 'Kernfeit staat niet in de bron',
-        'Only a minor detail missing': 'Alleen een klein detail ontbreekt',
-        'Unclear: source only partly read': 'Onduidelijk: bron slechts gedeeltelijk gelezen',
-        'Unclear: not every cited source was read': 'Onduidelijk: niet alle geciteerde bronnen zijn gelezen',
-        'Second check found it supported': 'Tweede controle vond ondersteuning',
-        'Not ranked': 'Niet gerangschikt',
-        'Contradicted': 'Tegengesproken',
-        'Not in source': 'Niet in de bron',
-        '(minor)': '(klein)',
-        'Order': 'Volgorde',
-        'Article order': 'Volgorde in artikel',
-        'Most serious first': 'Ernstigste eerst',
-
-        // Verifier tab + first-run notification
-        'Verify': 'Controleren',
-        'Verify claims against sources': 'Beweringen controleren aan de hand van bronnen',
-        'Source Verifier': 'Source Verifier',
-        'Source Verifier installed — click the ':
-            'Source Verifier is geïnstalleerd — klik op het tabblad ',
-        ' tab to get started.': ' om aan de slag te gaan.',
-
-        // Source display
-        '✓ PDF content extracted{pageInfo}': '✓ PDF-inhoud geëxtraheerd{pageInfo}',
-        ' (page {page} of {total})': ' (pagina {page} van {total})',
-        ' ({pages} pages)': ' ({pages} pagina’s)',
-        '✓ Content fetched successfully': '✓ Inhoud opgehaald',
-        'Content will be fetched by AI during verification.':
-            'De AI haalt de inhoud op tijdens de controle.',
-        '⚠ The source is long and can only be checked partially.':
-            '⚠ De bron is lang en kan slechts gedeeltelijk worden gecontroleerd.',
-        'Source URL:': 'Bron-URL:',
-        'No URL found. Please paste the source text below:':
-            'Geen URL gevonden. Plak de brontekst hieronder:',
-        'Manual Source Text:': 'Handmatig ingevoerde brontekst:',
-        'No source loaded.': 'Geen bron geladen.',
-        'Click "Verify Claim" to verify the selected claim against the source.':
-            'Klik op ‘Bewering controleren’ om de geselecteerde bewering aan de hand van de bron te controleren.',
-        'Part of a group of {count} citations: {numbers}':
-            'Onderdeel van een groep van {count} bronvermeldingen: {numbers}',
-
-        // Verdicts (full, shown for a single verification)
-        'SUPPORTED': 'ONDERSTEUND',
-        'PARTIALLY SUPPORTED': 'GEDEELTELIJK ONDERSTEUND',
-        'NOT SUPPORTED': 'NIET ONDERSTEUND',
-        'SOURCE UNAVAILABLE': 'BRON NIET BESCHIKBAAR',
-        'ERROR': 'FOUT',
-        // Verdicts (short, shown on report cards/chips)
-        'Supported': 'Ondersteund',
-        'Partial': 'Gedeeltelijk',
-        'Not Supported': 'Niet ondersteund',
-        'Unavailable': 'Niet beschikbaar',
-        // Reason tag on a 'not supported' verdict
-        'Contradiction': 'Tegenstrijdigheid',
-        'Omission': 'Ontbrekende informatie',
-
-        // Report progress
-        'Checking citation [{num}]': 'Bronvermelding [{num}] controleren',
-        'Fetching source for [{num}]': 'Bron voor [{num}] ophalen',
-        'Verifying citation [{num}]': 'Bronvermelding [{num}] verifiëren',
-        'Rate limited, retrying in {secs}s...':
-            'Aanvraaglimiet bereikt, nieuwe poging over {secs} s…',
-        'Checking combined sources {token}': 'Gecombineerde bronnen {token} controleren',
-        'Cancelled after {done} of {total} citations': 'Geannuleerd na {done} van {total} bronvermeldingen',
-        'Cancelled after {done} of {total} citation': 'Geannuleerd na {done} van {total} bronvermelding',
-        ' · ~{duration} remaining': ' · nog ongeveer {duration}',
-
-        // Report summary
-        'supported': 'ondersteund',
-        'partial': 'gedeeltelijk',
-        'not supported': 'niet ondersteund',
-        'unavailable': 'niet beschikbaar',
-        'errors': 'fouten',
-        'skipped': 'overgeslagen',
-        'Skipped': 'Overgeslagen',
-        'Show {label} citations': 'Toon bronvermeldingen: {label}',
-        'Hide {label} citations': 'Verberg bronvermeldingen: {label}',
-        '{count} citations checked': '{count} bronvermeldingen gecontroleerd',
-        '{count} citation checked': '{count} bronvermelding gecontroleerd',
-        '{citations} citations across {claims} claims':
-            '{citations} bronvermeldingen bij {claims} beweringen',
-        '{citations} citations across {claims} claim':
-            '{citations} bronvermeldingen bij {claims} bewering',
-        ' · {input} input + {output} output tokens':
-            ' · {input} invoer- + {output} uitvoertokens',
-        'Revision: ': 'Versie: ',
-
-        // Report cards / groups
-        '⚠ Source is long, only partially checked.':
-            '⚠ Bron is lang en slechts gedeeltelijk gecontroleerd.',
-        '⚠ Combined sources are long, only partially checked.':
-            '⚠ Gecombineerde bronnen zijn lang en slechts gedeeltelijk gecontroleerd.',
-        'Checking combined sources…': 'Gecombineerde bronnen controleren…',
-        'All citations are hidden by the current filters. Click a filter above to show them.':
-            'Alle bronvermeldingen zijn verborgen door de huidige filters. Klik hierboven op een filter om ze te tonen.',
-
-        // Notifications / dialogs
-        'Report copied to clipboard!': 'Rapport gekopieerd naar het klembord!',
-        'No citations found on this page.': 'Geen bronvermeldingen gevonden op deze pagina.',
-        'Are you sure you want to remove the stored API key?':
-            'Weet je zeker dat je de opgeslagen API-sleutel wilt verwijderen?',
-        'Enter your {name} API Key...': 'Voer je API-sleutel voor {name} in…',
-        'Set {name} API Key': 'API-sleutel voor {name} instellen',
-        'Enter your {name} API Key to enable source verification:':
-            'Voer je API-sleutel voor {name} in om broncontrole in te schakelen:',
-        'Estimated time: ~{minutes} minutes.\n\nContinue?':
-            'Geschatte tijd: ongeveer {minutes} minuten.\n\nDoorgaan?',
-        'Estimated time: ~{minutes} minute.\n\nContinue?':
-            'Geschatte tijd: ongeveer {minutes} minuut.\n\nDoorgaan?',
-
-        // Generated result comments
-        'No URL found in reference': 'Geen URL gevonden in de bronvermelding',
-        'None of the grouped sources could be retrieved.':
-            'Geen van de bronnen in de groep kon worden opgehaald.',
-        'Could not fetch source content': 'Broninhoud kon niet worden opgehaald',
-
-        // Exported reports (wikitext + plain text)
-        'Citation verification report': 'Rapport over bronvermeldingscontrole',
-        'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
-            'Dit is een experimentele controle van de artikelbronnen door [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Gebruik de resultaten met voorzichtigheid, houd rekening met de [[:en:User:Alaexis/AI_Source_Verification#Limitations|beperkingen]] en laat gerust feedback achter op de [[:en:User_talk:Alaexis/AI_Source_Verification|overlegpagina]].',
-        'Revision checked: ': 'Gecontroleerde versie: ',
-        '! # !! Verdict !! Source !! Quote !! Comments':
-            '! # !! Oordeel !! Bron !! Citaat !! Opmerkingen',
-        '{{tick}} Supported': '{{tick}} Ondersteund',
-        '{{bang}} Partially supported': '{{bang}} Gedeeltelijk ondersteund',
-        '{{cross}} Not supported': '{{cross}} Niet ondersteund',
-        '{{hmmm}} Source unavailable': '{{hmmm}} Bron niet beschikbaar',
-        "''(Combined sources are long, only partially checked.)''":
-            "''(Gecombineerde bronnen zijn lang en slechts gedeeltelijk gecontroleerd.)''",
-        "''(Source is long, only partially checked.)''":
-            "''(Bron is lang en slechts gedeeltelijk gecontroleerd.)''",
-        '(combined)': '(gecombineerd)',
-        // Link text for the source column of the wikitext table: [url source]
-        'source': 'bron',
-        "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.": 
-            "'''Samenvatting:''' {supported} ondersteund, {partial} gedeeltelijk ondersteund, {notSupported} niet ondersteund, {unavailable} bron niet beschikbaar van de {claims}.",
-        '{count} citations': '{count} bronvermeldingen',
-        '{count} citation': '{count} bronvermelding',
-        '{claims} claims ({citations} citations)': '{claims} beweringen ({citations} bronvermeldingen)',
-        '{claims} claim ({citations} citations)': '{claims} bewering ({citations} bronvermeldingen)',
-        'a PublicAI-hosted open-source LLM': 'een open-sourcetaalmodel gehost door PublicAI',
-        'a HuggingFace-hosted open-source LLM ({model})':
-            'een open-sourcetaalmodel gehost door HuggingFace ({model})',
-        'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
-            'een open-sourcetaalmodel gehost door Wikimedia Lift Wing ({model})',
-        'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] using {model} on ~~~~~.':
-            'Gegenereerd door [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] met {model} op ~~~~~.',
-        ' Tokens used: {input} input, {output} output.':
-            ' Tokens gebruikt: {input} invoer, {output} uitvoer.',
-        'Citation Verification Report: {title}': 'Rapport over bronvermeldingscontrole: {title}',
-        'Provider: {name}': 'Aanbieder: {name}',
-        'Revision: {rev}': 'Versie: {rev}',
-        'Claim: {text}': 'Bewering: {text}',
-        'Sources: {urls}': 'Bronnen: {urls}',
-        'Source: {url}': 'Bron: {url}',
-        'Quote: "{text}"': 'Citaat: "{text}"',
-        'Comments: {text}': 'Opmerkingen: {text}',
-        'From the source': 'Uit de bron',
-        'Note: Combined sources are long, only partially checked.':
-            'Opmerking: gecombineerde bronnen zijn lang en slechts gedeeltelijk gecontroleerd.',
-        'Note: Source is long, only partially checked.':
-            'Opmerking: bron is lang en slechts gedeeltelijk gecontroleerd.',
-        'Tokens used: {input} input, {output} output':
-            'Tokens gebruikt: {input} invoer, {output} uitvoer',
-        // Sidebar chrome and the state-driven panel
-        'Settings': 'Instellingen',
-        'Done': 'Gereed',
-        'Open settings': 'Instellingen openen',
-        'Upload PDF': 'PDF uploaden',
-        'or paste the text below': 'of plak de tekst hieronder',
-        'Click any citation number in the article to check whether its source actually supports the claim.':
-            'Klik op een bronvermeldingsnummer in het artikel om te controleren of de bron de bewering daadwerkelijk ondersteunt.',
-        'Ready · free, no setup needed': 'Gereed · gratis, geen configuratie nodig',
-        'Ready · using your API key': 'Gereed · je API-sleutel wordt gebruikt',
-        'Add an API key in settings to start':
-            'Voeg een API-sleutel toe via Instellingen om te beginnen',
-        'Checking citations…': 'Bronvermeldingen controleren…',
-        'Model: {model}': 'Model: {model}',
-        // Verdict framing: the assessment is attributed, and each verdict says
-        // what the editor should do next.
-        'AI assessment': 'AI-beoordeling',
-        'Read the source before changing the article — this is a machine reading, not a fact.':
-            'Lees de bron voordat je het artikel aanpast — dit is een geautomatiseerde lezing, geen feit.',
-        'Spot-check the source yourself — this is a machine reading, not a fact.':
-            'Controleer de bron zelf — dit is een geautomatiseerde lezing, geen feit.',
-        'The tool could not read this source. Try pasting the text or uploading a PDF.':
-            'De tool kon deze bron niet lezen. Probeer de tekst te plakken of een PDF te uploaden.',
-        'How accurate is this?': 'Hoe nauwkeurig is dit?',
-        'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
-            'Bij een vergelijking met 186 door mensen beoordeelde bronvermeldingen werd een melding ‘niet ondersteund’ in ongeveer twee derde van de gevallen door een beoordelaar bevestigd. Zie elk oordeel als aanleiding om de bron te lezen, niet als conclusie.',
-
-        // Status strip
-        'Could not extract claim text': 'Beweringstekst kon niet worden geëxtraheerd',
-        'Skipped (claim too short to check)': 'Overgeslagen (bewering te kort om te controleren)',
-        'Skipped: the text before this citation ("{claim}") is too short to check as a claim.':
-            'Overgeslagen: de tekst vóór deze bronvermelding ("{claim}") is te kort om als bewering te controleren.',
-        'The text before this citation is too short to check as a claim.':
-            'De tekst vóór deze bronvermelding is te kort om als bewering te controleren.',
-        'No URL found in reference. Please paste the source text below.':
-            'Geen URL gevonden in de bronvermelding. Plak de brontekst hieronder.',
-        'Google Books sources cannot be fetched. Please paste the source text below.':
-            'Bronnen van Google Books kunnen niet worden opgehaald. Plak de brontekst hieronder.',
-        'Fetching source content...': 'Broninhoud ophalen…',
-        'Could not fetch source{status}{reason}. Please paste the source text below.':
-            'Bron{status}{reason} kon niet worden opgehaald. Plak de brontekst hieronder.',
-        'Source fetched. Ready to verify.': 'Bron opgehaald. Klaar om te controleren.',
-        'Ready to verify claim against source': 'Klaar om de bewering aan de hand van de bron te controleren',
-        'Error: {message}': 'Fout: {message}',
-        'Please enter some source text': 'Voer brontekst in',
-        'Source text loaded (trimmed to {count} characters). Ready to verify.':
-            'Brontekst geladen (ingekort tot {count} tekens). Klaar om te controleren.',
-        'Source text loaded. Ready to verify.': 'Brontekst geladen. Klaar om te controleren.',
-        'Cancelled': 'Geannuleerd',
-        'Please choose a PDF file.': 'Kies een PDF-bestand.',
-        'Reading {name}…': '{name} lezen…',
-        'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
-            'Deze PDF bevat geen selecteerbare tekst (het lijkt een scan). Plak in plaats daarvan de relevante passage.',
-        'Loaded text from {name}. Ready to verify.': 'Tekst uit {name} geladen. Klaar om te controleren.',
-        'Could not read that PDF: {message}. Try pasting the text instead.':
-            'Deze PDF kon niet worden gelezen: {message}. Probeer de tekst te plakken.',
-        'Switched to {name}': 'Overgeschakeld naar {name}',
-        'Paste replacement source text below, then click Load Text.':
-            'Plak hieronder vervangende brontekst en klik daarna op Tekst laden.',
-        'This provider does not require an API key.': 'Voor deze aanbieder is geen API-sleutel nodig.',
-        'API key set successfully!': 'API-sleutel ingesteld!',
-        'This provider does not use a stored API key.': 'Deze aanbieder gebruikt geen opgeslagen API-sleutel.',
-        'API key removed successfully!': 'API-sleutel verwijderd!',
-        'Missing API key (for this provider), claim, or source content':
-            'API-sleutel (voor deze aanbieder), bewering of broninhoud ontbreekt',
-        'Verifying claim against source...': 'Bewering aan de hand van de bron controleren…',
-        'Verification complete!': 'Controle voltooid!',
-
-        // Pre-filled wiki edit summary
-        'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
-            'bron ondersteunt bewering niet (gecontroleerd met [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
-    };
-
-    // Registered UI languages, keyed by the MediaWiki language-code prefix that
-    // selects them. English is the absence of a table, not an entry here.
-    const MESSAGES = {
-        fr: FR_MESSAGES,
-        es: ES_MESSAGES,
-        ru: RU_MESSAGES,
-        he: HE_MESSAGES,
-        nl: NL_MESSAGES
-    };
-
-    // UI languages written right to left. The sidebar's `dir` follows the UI
-    // language (see createUI()), so its text, flex rows and logical CSS
-    // properties mirror; which screen edge it docks to is a separate question,
-    // answered by detectDockSide().
-    const RTL_LANGS = new Set(['he']);
-
-    // How each localized language is named to the LLM when asking it to write
-    // its free-text "comments" in that language. Keys must match MESSAGES.
-    const PROMPT_LANGUAGES = {
-        fr: 'French (français)',
-        es: 'Spanish (español)',
-        ru: 'Russian (русский)',
-        he: 'Hebrew (עברית)',
-        nl: 'Dutch (Nederlands)'
-    };
-
-    // Pick the UI language from the wiki's content language, falling back to the
-    // user's interface language. Matching is by prefix, so regional variants
-    // (es-419, fr-ca) resolve to their base table.
-    function detectUiLang() {
-        try {
-            if (typeof mw !== 'undefined') {
-                const lang = String(mw.config.get('wgContentLanguage')
-                    || mw.config.get('wgUserLanguage') || 'en').toLowerCase();
-                for (const code of Object.keys(MESSAGES)) {
-                    if (lang === code || lang.startsWith(code + '-')) return code;
-                }
-            }
-        } catch (e) { /* non-MediaWiki context: keep English */ }
-        return 'en';
-    }
-
-    // The wiki's raw content-language code, unrestricted to the languages
-    // MESSAGES has a full UI translation for. detectUiLang() stays scoped to
-    // MESSAGES so an unsupported UI language still falls back to English
-    // strings rather than a half-translated sidebar; this is used only to
-    // tell the LLM which language the article (and therefore the claim) is
-    // in, which localizeSystemPrompt() needs for every wiki, not just the
-    // ones with a full sidebar translation.
-    function detectArticleLangCode() {
-        try {
-            if (typeof mw !== 'undefined') {
-                const lang = mw.config.get('wgContentLanguage') || mw.config.get('wgUserLanguage');
-                if (lang) return String(lang).toLowerCase();
-            }
-        } catch (e) { /* non-MediaWiki context: no article language to report */ }
-        return null;
-    }
-
-    // Which screen edge the sidebar docks to: the page's end side, so it sits
-    // opposite the skin's navigation menus. MediaWiki sets <html dir> from the
-    // interface language and mirrors the whole skin with it, so on an RTL page
-    // (he.wikipedia, or any wiki viewed with an RTL interface language) the
-    // menus are on the right and the panel belongs on the left. Deliberately
-    // not tied to the UI language: an English sidebar on ar.wikipedia still
-    // has to stay out of the mirrored skin's way.
-    function detectDockSide() {
-        try {
-            if (typeof document !== 'undefined' && document.documentElement
-                && String(document.documentElement.dir).toLowerCase() === 'rtl') return 'left';
-        } catch (e) { /* no DOM: default side */ }
-        return 'right';
-    }
-
     class WikipediaSourceVerifier {
         constructor() {
             // UI language: a key of MESSAGES on wikis in that language,
@@ -11030,11 +11029,12 @@ function useToolforgeSourceFetcher() {
         //
         // core/prompts.js's withCommentLanguage() does the identical thing for
         // the batch pipeline (service/verifier.js) — kept as a second copy
-        // rather than a shared call because this method (and PROMPT_LANGUAGES
-        // above) sit outside the <core-injected> block tests/i18n.test.js lifts
-        // out of main.js by exact text match; tests/prompts.test.js's
-        // cross-check test pins the two to produce identical output so a
-        // change to one that isn't mirrored in the other fails the suite.
+        // rather than a shared call, since this method closes over `this.lang`
+        // / `this.articleLangCode` (instance state the batch pipeline doesn't
+        // have) while PROMPT_LANGUAGES itself now lives in core/i18n.js.
+        // tests/prompts.test.js's cross-check test pins the two to produce
+        // identical output so a change to one that isn't mirrored in the
+        // other fails the suite.
         localizeSystemPrompt(prompt) {
             const language = PROMPT_LANGUAGES[this.lang];
             const languageInstruction = language

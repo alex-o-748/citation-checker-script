@@ -15,6 +15,7 @@ import {
   COMMENT_LANGUAGE_NAMES,
   withCommentLanguage,
 } from '../core/prompts.js';
+import { PROMPT_LANGUAGES } from '../core/i18n.js';
 
 test('generateSystemPrompt returns a non-empty string', () => {
   const out = generateSystemPrompt();
@@ -232,18 +233,19 @@ test('PROMPT_VERSION is bumped whenever the system prompt text changes', () => {
 
 // --- withCommentLanguage / COMMENT_LANGUAGE_NAMES ---
 //
-// This is a second, standalone copy of main.js's PROMPT_LANGUAGES /
-// localizeSystemPrompt() — not a shared call — because that pair lives
-// outside the <core-injected> block tests/i18n.test.js lifts out of main.js
-// by exact text match (FR_MESSAGES ... class WikipediaSourceVerifier), so a
-// same-named export injected from here would collide with main.js's own
-// declaration. See core/prompts.js's comment on COMMENT_LANGUAGE_NAMES.
+// withCommentLanguage() is a second, standalone copy of main.js's
+// localizeSystemPrompt() — not a shared call — because that method closes
+// over `this.lang` / `this.articleLangCode` (instance state the batch
+// pipeline doesn't have). It keeps its own copy of the language-name table,
+// COMMENT_LANGUAGE_NAMES, hand-duplicated from core/i18n.js's PROMPT_LANGUAGES
+// (imported above only for the cross-check harness below). See
+// core/prompts.js's comment on COMMENT_LANGUAGE_NAMES.
 //
 // The cross-check test below is what keeps the two from drifting apart
-// silently: it extracts main.js's real localizeSystemPrompt()/PROMPT_LANGUAGES
-// the same way tests/i18n.test.js does, and asserts byte-identical output
-// against withCommentLanguage() across every case that matters. If someone
-// edits the directive text in one copy and not the other, this fails.
+// silently: it extracts main.js's real localizeSystemPrompt() the same way
+// tests/i18n.test.js does, and asserts byte-identical output against
+// withCommentLanguage() across every case that matters. If someone edits the
+// directive text in one copy and not the other, this fails.
 
 test('withCommentLanguage leaves an English prompt untouched', () => {
   const prompt = 'SYSTEM PROMPT';
@@ -278,25 +280,19 @@ const MAIN_JS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'm
 const MAIN_SRC = fs.readFileSync(MAIN_JS, 'utf8');
 
 function extractMainJsLocalizer() {
-  const i18nStart = MAIN_SRC.indexOf('    const FR_MESSAGES = {');
-  const i18nEnd = MAIN_SRC.indexOf('    class WikipediaSourceVerifier {');
-  assert.ok(i18nStart !== -1 && i18nEnd > i18nStart, 'i18n block not found in main.js — see tests/i18n.test.js');
-  const i18nBlock = MAIN_SRC.slice(i18nStart, i18nEnd);
-
   const methodStart = MAIN_SRC.indexOf('        localizeSystemPrompt(prompt) {');
   assert.ok(methodStart !== -1, 'localizeSystemPrompt() not found in main.js — did it get renamed?');
   const methodEnd = MAIN_SRC.indexOf('\n        }\n', methodStart);
   const method = MAIN_SRC.slice(methodStart, methodEnd + '\n        }'.length);
 
-  const build = new Function(`
-${i18nBlock}
+  const build = new Function('PROMPT_LANGUAGES', `
     class Harness {
       constructor(lang, articleLangCode) { this.lang = lang; this.articleLangCode = articleLangCode; }
 ${method}
     }
     return Harness;
   `);
-  return build();
+  return build(PROMPT_LANGUAGES);
 }
 
 const MainJsHarness = extractMainJsLocalizer();

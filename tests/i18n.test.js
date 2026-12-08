@@ -3,13 +3,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MESSAGES, RTL_LANGS, PROMPT_LANGUAGES, detectUiLang, detectArticleLangCode, detectDockSide } from '../core/i18n.js';
 
 const MAIN_JS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'main.js');
 const SRC = fs.readFileSync(MAIN_JS, 'utf8');
 
-// main.js is a browser userscript wrapped in an IIFE that expects `mw`, so it
-// can't be imported. As in styles.test.js, we lift the i18n block and the two
-// methods that consume it out of the source and run them in isolation.
+// The message tables and detection functions live in core/i18n.js (imported
+// above) and can be tested directly. t() and localizeSystemPrompt() are still
+// hand-written methods on WikipediaSourceVerifier in main.js — a browser
+// userscript wrapped in an IIFE that expects `mw`, so it can't be imported —
+// so, as in styles.test.js, we lift just those two methods out of the source
+// and run them in isolation, closing over the real MESSAGES/PROMPT_LANGUAGES.
 function sliceMethod(name, opening) {
   const start = SRC.indexOf(opening);
   assert.ok(start !== -1, `${name}() not found in main.js — did the method get renamed?`);
@@ -18,21 +22,13 @@ function sliceMethod(name, opening) {
   return SRC.slice(start, end + '\n        }'.length);
 }
 
-const I18N_START = SRC.indexOf('    const FR_MESSAGES = {');
-const I18N_END = SRC.indexOf('    class WikipediaSourceVerifier {');
-assert.ok(I18N_START !== -1, 'FR_MESSAGES not found in main.js');
-assert.ok(I18N_END > I18N_START, 'WikipediaSourceVerifier not found after the i18n block');
-
-const I18N_BLOCK = SRC.slice(I18N_START, I18N_END);
 const T_METHOD = sliceMethod('t', '        t(en, params) {');
 const LOCALIZE_METHOD = sliceMethod('localizeSystemPrompt', '        localizeSystemPrompt(prompt) {');
 
-// `mw` and `document` are constructor parameters rather than globals, so
-// passing `undefined` exercises the non-MediaWiki / no-DOM fallback paths
-// faithfully.
-function loadI18n(mwStub, documentStub) {
-  const build = new Function('mw', 'document', `
-${I18N_BLOCK}
+// Harness never needs its constructor's detectUiLang()/detectArticleLangCode()
+// fallback in practice (every test below passes an explicit lang), so it's
+// built once against the real, unstubbed detect functions.
+const Harness = new Function('MESSAGES', 'PROMPT_LANGUAGES', 'detectUiLang', 'detectArticleLangCode', `
     class Harness {
       constructor(lang, articleLangCode) {
         this.lang = lang === undefined ? detectUiLang() : lang;
@@ -41,16 +37,41 @@ ${I18N_BLOCK}
 ${T_METHOD}
 ${LOCALIZE_METHOD}
     }
-    return { MESSAGES, PROMPT_LANGUAGES, RTL_LANGS, detectUiLang, detectArticleLangCode, detectDockSide, Harness };
-  `);
-  return build(mwStub, documentStub);
+    return Harness;
+  `)(MESSAGES, PROMPT_LANGUAGES, detectUiLang, detectArticleLangCode);
+
+// detectUiLang()/detectArticleLangCode()/detectDockSide() read `mw`/`document`
+// as bare globals (guarded by `typeof mw !== 'undefined'`, for the
+// non-MediaWiki / no-DOM fallback), not as parameters — so stubbing them means
+// patching globalThis for the duration of the call, then restoring it,
+// mirroring the `globalThis.document` stubbing in tests/urls.test.js.
+function withGlobals(stubs, fn) {
+  const saved = Object.keys(stubs).map((key) => [key, key in globalThis, globalThis[key]]);
+  for (const [key, value] of Object.entries(stubs)) {
+    if (value === undefined) delete globalThis[key]; else globalThis[key] = value;
+  }
+  try {
+    return fn();
+  } finally {
+    for (const [key, had, prev] of saved) {
+      if (had) globalThis[key] = prev; else delete globalThis[key];
+    }
+  }
+}
+
+function loadI18n(mwStub, documentStub) {
+  return {
+    MESSAGES, PROMPT_LANGUAGES, RTL_LANGS, Harness,
+    detectUiLang: () => withGlobals({ mw: mwStub }, detectUiLang),
+    detectArticleLangCode: () => withGlobals({ mw: mwStub }, detectArticleLangCode),
+    detectDockSide: () => withGlobals({ document: documentStub }, detectDockSide),
+  };
 }
 
 function wikiWithLang(contentLanguage, userLanguage) {
   return { config: { get: (k) => (k === 'wgContentLanguage' ? contentLanguage : userLanguage) } };
 }
 
-const { MESSAGES, PROMPT_LANGUAGES, RTL_LANGS, Harness } = loadI18n(undefined);
 const LANGS = Object.keys(MESSAGES);
 
 // Placeholders are substituted by t() via a literal `{name}` split, so a
