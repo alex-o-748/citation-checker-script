@@ -984,7 +984,7 @@ Rationale and the outstanding benchmark re-run: `docs/design-plans/2026-08-04-so
 
 ### UI localization — every user-facing string goes through `this.t()`
 
-The sidebar UI is localized (currently French, Spanish, Russian and Hebrew); the LLM prompts in `core/prompts.js` stay English, because the few-shot examples are tuned against the benchmark. The message tables and detection functions below live in `core/i18n.js` (inlined into `main.js` by `scripts/sync-main.js` like every other `core/` module):
+The sidebar UI is localized (currently French, Spanish, Russian, Hebrew, Dutch and Persian); the LLM prompts in `core/prompts.js` stay English, because the few-shot examples are tuned against the benchmark. The message tables and detection functions below live in `core/i18n.js` (inlined into `main.js` by `scripts/sync-main.js` like every other `core/` module):
 
 | Piece | Holds |
 |-------|-------|
@@ -1010,6 +1010,8 @@ The sidebar UI is localized (currently French, Spanish, Russian and Hebrew); the
 A bare infinitive reads as a clipped fragment once it has to carry a whole sentence, which is why the two cases differ. French uses the `vous` imperative throughout, matching fr.wikipedia.
 
 **Hebrew register:** Hebrew imperatives are gendered (`לחץ` / `לחצי`), so like es.wikipedia the table never addresses the reader: verbal nouns for action labels (`שמירה`, `העלאת PDF`), impersonal `יש ל…` / `אפשר ל…` + infinitive for prose. Its wikitext report uses plain glyphs (✓ ⚠ ✗ ?) instead of `{{tick}}`-style templates, which aren't known to exist on he.wikipedia.
+
+**Persian register:** unlike Hebrew, Persian verbs carry no grammatical gender, so there is no form to avoid — action labels use the bare verb stem with no personal ending (`ذخیره` Save, `لغو` Cancel), the standard form across Persian software, while sentences of running prose use the polite plural imperative (`…کلیک کنید`) already standard in fa.wikipedia's own interface. `راستی‌آزمایی` ("fact-checking") is reserved for the tool's primary verify action; `بررسی` ("check/examine") covers the secondary checks (lead, uncited text, severity, knowledge).
 
 **Right-to-left.** Two independent decisions, on purpose:
 
