@@ -321,7 +321,7 @@ test('buildTalkSectionTitle keeps joined citation numbers for group checks', () 
 
 test('buildTalkSectionBody records article, source, verdict, claim and reasoning', () => {
   const body = buildTalkSectionBody(CONTEXT);
-  assert.match(body, /\* '''Article:''' \[https:\/\/en\.wikipedia\.org\/wiki\/Barack_Obama Barack Obama\], citation \[12\]/);
+  assert.match(body, /\* '''Article:''' Barack Obama, citation \[12\]$/m);
   assert.match(body, /\* '''Source:''' https:\/\/example\.com\/source/);
   assert.match(body, /\* '''Tool's verdict:''' NOT SUPPORTED \(Claude, claude-sonnet-4-6\)/);
   assert.match(body, /\* '''Claim checked:''' <nowiki>He was born in Honolulu\.<\/nowiki>/);
@@ -340,7 +340,7 @@ test('buildTalkSectionBody names the revision the check ran against', () => {
   });
   assert.match(
     body,
-    /\* '''Article:''' \[https:\/\/en\.wikipedia\.org\/wiki\/Barack_Obama Barack Obama\], citation \[12\], revision \[https:\/\/en\.wikipedia\.org\/w\/index\.php\?title=Barack_Obama&oldid=1234567 1234567\]/,
+    /\* '''Article:''' Barack Obama, citation \[12\], revision \[https:\/\/en\.wikipedia\.org\/w\/index\.php\?title=Barack_Obama&oldid=1234567 1234567\]/,
   );
 });
 
@@ -367,6 +367,15 @@ test('buildTalkSectionBody ignores a revision id that is not a plain number', ()
     const body = buildTalkSectionBody({ ...CONTEXT, revisionId: bad });
     assert.equal(body.includes('revision'), false, `leaked ${JSON.stringify(bad)}`);
   }
+});
+
+// The article URL the userscript passes can be /w/index.php with its query
+// dropped, which links to the Main Page; the name is enough, and the revision
+// permalink is the link.
+test('buildTalkSectionBody names the article without linking it', () => {
+  const body = buildTalkSectionBody({ ...CONTEXT, articleUrl: 'https://en.wikipedia.org/w/index.php' });
+  assert.match(body, /^\* '''Article:''' Barack Obama, citation \[12\]$/m);
+  assert.equal(body.includes('index.php'), false);
 });
 
 test('buildTalkSectionBody tells the editor where to write and to sign', () => {

@@ -6380,15 +6380,19 @@ function buildTalkSectionBody(fields = {}) {
     } = fields;
 
     const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();
-    const label = clean(articleTitle) || clean(articleUrl);
+    // The article is named, not linked. The revision permalink below is the
+    // link that matters, and the URL the userscript passes was built from
+    // origin + pathname, which on an index.php?title=…&oldid=… page is just
+    // /w/index.php: a link to the Main Page (check 9a57375b).
+    const title = clean(articleTitle);
+    const label = title || (articleUrl ? encodeURI(clean(articleUrl)) : '');
     const toolLines = [];
 
-    if (articleUrl && label) {
+    if (label) {
         const cite = clean(citationNumber);
         // The revision is what makes the report reproducible, and it belongs
         // on the Article line because it is a property of the article, not of
-        // the check: the plain link goes to whatever the page says today, so
-        // without the permalink a reader arriving at this section a month
+        // the check: without it a reader arriving at this section a month
         // later cannot tell whether they are looking at the text the tool
         // read. Linked when the caller supplied a permalink, bare otherwise —
         // the number alone still identifies the revision.
@@ -6396,7 +6400,7 @@ function buildTalkSectionBody(fields = {}) {
         const revText = rev === null ? '' : (revisionUrl
             ? `[${encodeURI(String(revisionUrl))} ${rev}]`
             : String(rev));
-        toolLines.push(`* '''Article:''' [${encodeURI(String(articleUrl))} ${label}]${cite ? `, citation [${cite}]` : ''}${revText ? `, revision ${revText}` : ''}`);
+        toolLines.push(`* '''Article:''' ${label}${cite ? `, citation [${cite}]` : ''}${revText ? `, revision ${revText}` : ''}`);
     }
     if (sourceUrl) {
         // encodeURI neutralises {{ }} (the one wikitext construct a citation
