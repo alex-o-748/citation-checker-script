@@ -36,6 +36,8 @@ const CORE_ORDER = [
   'lead-check.js',
   'uncited-check.js',
   'knowledge-check.js',
+  'saved-reports.js',
+  'report-store.js',
 ];
 
 function stripEsm(source) {

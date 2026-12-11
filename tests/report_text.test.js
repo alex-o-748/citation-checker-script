@@ -200,6 +200,17 @@ test('a stopped run says where it stopped, in both exports', () => {
   assert.doesNotMatch(makeHarness([baseUnit({})]).generatePlainTextReport(), /Cancelled/);
 });
 
+// The saved copy of a run still going is written as if the page were left
+// at that moment (savedReportTexts()): it says interrupted, not cancelled.
+test('an interrupted run says so, in both exports', () => {
+  const h = makeHarness([baseUnit({})], { state: { reportStopped: { done: 1, total: 40, interrupted: true } } });
+  assert.match(h.generateWikitextReport(), /^Interrupted after 1 of 40 citations\.$/m);
+  assert.match(h.generatePlainTextReport(), /^Interrupted after 1 of 40 citations\.$/m);
+  assert.doesNotMatch(h.generatePlainTextReport(), /Cancelled/);
+  const one = makeHarness([baseUnit({})], { state: { reportStopped: { done: 0, total: 1, interrupted: true } } });
+  assert.match(one.generatePlainTextReport(), /^Interrupted after 0 of 1 citation\.$/m);
+});
+
 test('the plain text report carries the whole claim', () => {
   const claimText = 'The bridge, '.repeat(20) + 'opened in 1998.';
   const text = makeHarness([baseUnit({ claimText })]).generatePlainTextReport();
