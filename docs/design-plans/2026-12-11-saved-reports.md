@@ -1,6 +1,6 @@
 # Saved reports: a Verify All report survives leaving the page
 
-> **Status (2026-12-11):** Proposed. Design only, for the owner's review; nothing is built.
+> **Status (2026-12-11):** Proposed. Design only, for the owner's review; nothing is built. Recommended order: [Phase 1](#phase-1-save-the-exported-texts) (save the two exported texts, link to them) first; the rest of this doc is phase 2.
 
 A Verify All report lives in the sidebar's memory and nothing else. Close the
 tab, reload, follow a link in the same tab, or come back after saving an edit,
@@ -17,6 +17,78 @@ report; the leave-page prompt stays as it is; findings are stored, not source
 text; there is no server-side history. This doc does not reopen any of them.
 
 ---
+
+## Phase 1: save the exported texts
+
+**Recommendation: build this first.** It fixes what the editor reported (leaving
+the page loses the report) for about a third of the work of the full design,
+and it blocks none of it.
+
+### What it is
+
+- When a run ends, and after each row while it runs (coalesced as in [When it saves](#when-it-saves)), save the two strings Copy report already produces: `generateWikitextReport()` and `generatePlainTextReport()`. Nothing else from the report.
+- The main view gets one line per saved report: *Saved report · 3 Dec, 14:20 · revision 1268803311 · Wikitext · Plain text*. An interrupted run's line adds *Interrupted*, and its texts are the export of what had finished (the exports already say where a stopped run stopped).
+- Each link opens the text read-only, with a Copy button, in a new tab, so it can sit beside the article as the editor already works. The tab is written directly (`window.open()` then its document), not opened from a `blob:` URL: a blob URL dies when the article page that made it reloads.
+
+The record is small and has nothing to migrate:
+
+| Field | Notes |
+| --- | --- |
+| `runId`, `userId`, `wiki`, `pageId`, `title`, `revisionId` | As in [the record](#the-record) |
+| `startedAt`, `updatedAt`, `status` | `running` / `complete` / `stopped` / `interrupted`, derived as in [When it saves](#when-it-saves) |
+| `counts` | `{ checked, total, flagged }`, for the entry line |
+| `uiLang` | The language the texts are in |
+| `wikitext`, `plainText` | The two exports, as Copy report would have given them at save time |
+
+### What stays from the full design
+
+Automatic saving in IndexedDB with every call wrapped; the per-run Web Lock for
+interrupted runs; retention (one report per revision, 5 revisions per article,
+50 reports, 90 days, 20 MB); the *Keep reports in this browser* setting (on) and
+*Clear saved reports*; per-account records; the several-tabs rules. Each is
+simpler, since a record is two strings and a few fields.
+
+### What it removes
+
+- The schema, its versions and migrations: a string never needs migrating. The record still carries `schemaVersion` so phase 2 can tell the two kinds apart.
+- Step 0's refactor of the twenty `this.report*` fields into one object.
+- The restored and snapshot views, and replaying rows through the renderer.
+- Feedback on saved reports, and the guarantee that restoring never logs (nothing is restored).
+- The export-parity work: the saved text *is* the export. (The texts are generated during the run, so the model line names the run's model.)
+
+### What it gives up
+
+- **The uncited-text, severity and knowledge-check results.** The exports never had them. The lead check's flagged sentences are in, not the covered ones.
+- **Filters and sort.** Supported rows are in the text.
+- **Feedback** after the editor has read the source, when it is most informed.
+- **The later steps.** Re-running changed citations, resuming and re-checking one row need each row's claim, URL and footnote as data. Reports saved as text can't be upgraded to phase 2; they just stay text.
+- **Clickable footnotes in the wikitext**, which work only once it is posted on a wiki page. The plain text's revision link and source URLs work.
+
+### Middle option (not recommended for now)
+
+Save the full record of phase 2, but show only the two text links, built from
+the record by the export code. It keeps the later steps open from the first
+saved report, at the cost of step 0's refactor and the schema, without the
+snapshot view, restored mode or feedback. Worth it only if resuming or
+re-running changed citations is wanted soon.
+
+### New strings for phase 1
+
+`Saved report · {time} · revision {rev}`, `Saved report · {time} · this revision`,
+`Wikitext`, `Plain text`, `Interrupted`, `In progress in another tab`,
+`Interrupted after {done} of {total} citation(s)`, `Copy`, and the settings
+strings (`Keep reports in this browser`, its note, `Clear saved reports ({count})`,
+the confirmation and notices), as listed in [UI text and styles](#ui-text-and-styles),
+with the same five tables and register rules. `Wikitext` and `Plain text`
+already exist (the Copy report menu); reuse them.
+
+---
+
+## Phase 2: the full saved report
+
+The rest of this doc. It builds on phase 1's storage, setting, retention and
+entry line, and replaces the two-strings record with the full one. Phase 1
+records stay readable as text links until they age out.
 
 ## Decisions
 
