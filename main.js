@@ -7896,6 +7896,8 @@ function useToolforgeSourceFetcher() {
             this.reportMode = false;
             this.reportCancelled = false;
             this.reportRunning = false;
+            // The beforeunload listener while a Verify All run is going, or null.
+            this.leaveGuard = null;
             this.reportResults = [];
             this.reportGroupResults = new Map();
             this.sourceCache = new Map();
@@ -10773,6 +10775,7 @@ function useToolforgeSourceFetcher() {
             if (stopBtn) {
                 stopBtn.addEventListener('click', () => {
                     this.reportCancelled = true;
+                    this.setLeaveGuard(false);
                     stopBtn.disabled = true;
                 });
             }
@@ -10896,6 +10899,7 @@ function useToolforgeSourceFetcher() {
 
             this.buttons.stopAll.on('click', () => {
                 this.reportCancelled = true;
+                this.setLeaveGuard(false);
             });
 
             this.buttons.backToReport.on('click', () => {
@@ -13343,6 +13347,26 @@ function useToolforgeSourceFetcher() {
             return mergeReportUnits(this.reportResults, this.reportGroupResults);
         }
 
+        // Ask before the tab is closed, reloaded or navigated away while a
+        // Verify All run is going: nothing of a report survives the page, so
+        // leaving mid-run throws away every call made so far. The browser
+        // shows its own wording (custom text is ignored). Attached only while
+        // a run is going, and released on Stop: a finished report's Edit
+        // section links shouldn't ask every time.
+        setLeaveGuard(on) {
+            if (on && !this.leaveGuard) {
+                this.leaveGuard = (e) => {
+                    e.preventDefault();
+                    e.returnValue = '';
+                    return '';
+                };
+                window.addEventListener('beforeunload', this.leaveGuard);
+            } else if (!on && this.leaveGuard) {
+                window.removeEventListener('beforeunload', this.leaveGuard);
+                this.leaveGuard = null;
+            }
+        }
+
         // `leadOnly`: the lead check alone, as a report with no citation
         // rows. `uncitedOnly`: the uncited-text check alone, whatever its
         // setting says (the quiet link under that setting), for an editor
@@ -13394,6 +13418,7 @@ function useToolforgeSourceFetcher() {
             this.reportMode = true;
             this.reportRunning = true;
             this.reportCancelled = false;
+            this.setLeaveGuard(true);
             this.reportResults = [];
             // Collective (multi-source) verdicts for adjacent-citation groups,
             // keyed by groupId. Kept separate from reportResults (which stays
@@ -13688,6 +13713,7 @@ function useToolforgeSourceFetcher() {
 
             // Finalize
             this.reportRunning = false;
+            this.setLeaveGuard(false);
             if (this.reportLead && this.reportLead.state === 'pending') {
                 this.reportLead.state = 'stopped';
                 this.renderReportLead();
