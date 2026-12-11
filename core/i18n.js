@@ -440,6 +440,19 @@ export const FR_MESSAGES = {
     // Pre-filled wiki edit summary
     'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
         'la source n’appuie pas l’affirmation (vérifié avec [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'Rapports précédents',
+    'Saved in this browser only. Nothing is stored on the wiki.': 'Enregistrés dans ce navigateur uniquement. Rien n’est stocké sur le wiki.',
+    '{time} · this revision': '{time} · cette révision',
+    '{time} · revision {rev}': '{time} · révision {rev}',
+    '{count} citation checked, {flagged} flagged': '{count} citation vérifiée, signalements : {flagged}',
+    '{count} citations checked, {flagged} flagged': '{count} citations vérifiées, signalements : {flagged}',
+    '{done} of {total} citations checked, {flagged} flagged': '{done} sur {total} citations vérifiées, signalements : {flagged}',
+    'Interrupted': 'Interrompu',
+    'In progress in another tab': 'En cours dans un autre onglet',
+    'Interrupted after {done} of {total} citation': 'Interrompu après {done} sur {total} citation',
+    'Interrupted after {done} of {total} citations': 'Interrompu après {done} sur {total} citations',
+    'This report could not be saved in the browser.': 'Ce rapport n’a pas pu être enregistré dans le navigateur.',
 };
 
 // Spanish. es.wikipedia's interface deliberately avoids addressing the
@@ -873,6 +886,19 @@ export const ES_MESSAGES = {
     // Pre-filled wiki edit summary
     'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
         'la fuente no respalda la afirmación (comprobado con [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'Informes anteriores',
+    'Saved in this browser only. Nothing is stored on the wiki.': 'Guardados solo en este navegador. No se guarda nada en el wiki.',
+    '{time} · this revision': '{time} · esta revisión',
+    '{time} · revision {rev}': '{time} · revisión {rev}',
+    '{count} citation checked, {flagged} flagged': '{count} cita comprobada, señaladas: {flagged}',
+    '{count} citations checked, {flagged} flagged': '{count} citas comprobadas, señaladas: {flagged}',
+    '{done} of {total} citations checked, {flagged} flagged': '{done} de {total} citas comprobadas, señaladas: {flagged}',
+    'Interrupted': 'Interrumpido',
+    'In progress in another tab': 'En curso en otra pestaña',
+    'Interrupted after {done} of {total} citation': 'Interrumpido tras {done} de {total} cita',
+    'Interrupted after {done} of {total} citations': 'Interrumpido tras {done} de {total} citas',
+    'This report could not be saved in the browser.': 'No se ha podido guardar este informe en el navegador.',
 };
 
 // Russian. Standard MediaWiki UI register: imperative verb forms for
@@ -1302,6 +1328,19 @@ export const RU_MESSAGES = {
     // Pre-filled wiki edit summary
     'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
         'источник не подтверждает утверждение (проверено с помощью [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'Предыдущие отчёты',
+    'Saved in this browser only. Nothing is stored on the wiki.': 'Хранятся только в этом браузере. В вики ничего не сохраняется.',
+    '{time} · this revision': '{time} · эта версия',
+    '{time} · revision {rev}': '{time} · версия {rev}',
+    '{count} citation checked, {flagged} flagged': 'Проверено сносок: {count}, отмечено: {flagged}',
+    '{count} citations checked, {flagged} flagged': 'Проверено сносок: {count}, отмечено: {flagged}',
+    '{done} of {total} citations checked, {flagged} flagged': 'Проверено сносок: {done} из {total}, отмечено: {flagged}',
+    'Interrupted': 'Прервано',
+    'In progress in another tab': 'Выполняется в другой вкладке',
+    'Interrupted after {done} of {total} citation': 'Прервано после проверки {done} из {total} сноски',
+    'Interrupted after {done} of {total} citations': 'Прервано после проверки {done} из {total} сносок',
+    'This report could not be saved in the browser.': 'Не удалось сохранить этот отчёт в браузере.',
 };
 
 // Hebrew. Right-to-left: RTL_LANGS below flips the sidebar's text
@@ -1740,6 +1779,19 @@ export const HE_MESSAGES = {
     // Pre-filled wiki edit summary
     'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
         'המקור אינו תומך בטענה (נבדק באמצעות [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'דוחות קודמים',
+    'Saved in this browser only. Nothing is stored on the wiki.': 'נשמרים בדפדפן הזה בלבד. שום דבר לא נשמר בוויקי.',
+    '{time} · this revision': '{time} · הגרסה הזו',
+    '{time} · revision {rev}': '{time} · גרסה {rev}',
+    '{count} citation checked, {flagged} flagged': 'נבדקה {count} הערת שוליים, סומנו: {flagged}',
+    '{count} citations checked, {flagged} flagged': 'נבדקו {count} הערות שוליים, סומנו: {flagged}',
+    '{done} of {total} citations checked, {flagged} flagged': 'נבדקו {done} מתוך {total} הערות שוליים, סומנו: {flagged}',
+    'Interrupted': 'הופסק',
+    'In progress in another tab': 'בתהליך בלשונית אחרת',
+    'Interrupted after {done} of {total} citation': 'הופסק לאחר {done} מתוך {total} הערת שוליים',
+    'Interrupted after {done} of {total} citations': 'הופסק לאחר {done} מתוך {total} הערות שוליים',
+    'This report could not be saved in the browser.': 'לא ניתן היה לשמור את הדוח הזה בדפדפן.',
 };
 
 export const NL_MESSAGES = {
@@ -2142,6 +2194,19 @@ export const NL_MESSAGES = {
     // Pre-filled wiki edit summary
     'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
         'bron ondersteunt bewering niet (gecontroleerd met [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'Eerdere rapporten',
+    'Saved in this browser only. Nothing is stored on the wiki.': 'Alleen in deze browser opgeslagen. Er wordt niets op de wiki bewaard.',
+    '{time} · this revision': '{time} · deze versie',
+    '{time} · revision {rev}': '{time} · versie {rev}',
+    '{count} citation checked, {flagged} flagged': '{count} bronvermelding gecontroleerd, {flagged} gemarkeerd',
+    '{count} citations checked, {flagged} flagged': '{count} bronvermeldingen gecontroleerd, {flagged} gemarkeerd',
+    '{done} of {total} citations checked, {flagged} flagged': '{done} van {total} bronvermeldingen gecontroleerd, {flagged} gemarkeerd',
+    'Interrupted': 'Onderbroken',
+    'In progress in another tab': 'Bezig in een ander tabblad',
+    'Interrupted after {done} of {total} citation': 'Onderbroken na {done} van {total} bronvermelding',
+    'Interrupted after {done} of {total} citations': 'Onderbroken na {done} van {total} bronvermeldingen',
+    'This report could not be saved in the browser.': 'Dit rapport kon niet in de browser worden opgeslagen.',
 };
 
 // Registered UI languages, keyed by the MediaWiki language-code prefix that

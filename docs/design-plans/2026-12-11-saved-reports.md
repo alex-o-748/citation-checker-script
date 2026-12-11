@@ -1,6 +1,6 @@
 # Saved reports: a Verify All report survives leaving the page
 
-> **Status (2026-12-11):** Proposed. Design only, for the owner's review; nothing is built. Recommended order: [Phase 1](#phase-1-save-the-exported-texts) (save the two exported texts, copy them from a list of previous reports) first; the rest of this doc is phase 2.
+> **Status (2026-12-11):** Phase 1 implemented on `claude/adoring-newton-22uic0` (PR #442): `core/saved-reports.js`, `core/report-store.js`, and "Previous reports" in the userscript's main view. [Phase 1](#phase-1-save-the-exported-texts) records the two decisions that differ from this doc's first draft: there is no setting and no Clear button. Phase 2 (the rest of this doc) is proposed, not started.
 
 A Verify All report lives in the sidebar's memory and nothing else. Close the
 tab, reload, follow a link in the same tab, or come back after saving an edit,
@@ -46,9 +46,28 @@ The record is small and has nothing to migrate:
 
 Automatic saving in IndexedDB with every call wrapped; the per-run Web Lock for
 interrupted runs; retention (one report per revision, 5 revisions per article,
-50 reports, 90 days, 20 MB); the *Keep reports in this browser* setting (on) and
-*Clear saved reports*; per-account records; the several-tabs rules. Each is
-simpler, since a record is two strings and a few fields.
+50 reports, 90 days, 20 MB); per-account records; the several-tabs rules. Each
+is simpler, since a record is two strings and a few fields.
+
+### Decided at review (2026-12-11): no setting, no Clear button
+
+The owner's call: saving is the tool's default behaviour, with **no setting to
+turn it off and no Clear saved reports button**. Retention is what bounds the
+store. This reverses [§ Privacy](#privacy)'s setting and button for phase 1. The
+trade-off: on a shared computer, the next person using the same browser profile
+and account can copy the reports for up to 90 days, and removing them before
+then means clearing the wiki's site data in the browser.
+`core/report-store.js` keeps `clear()` and its "cleared" marker (tested), so a
+button is a small change if editors ask for one.
+
+### As built
+
+- `beginSavedReport()` at the start of Verify All (not for a lead-only or uncited-only run: their exports hold no citations), `scheduleReportSave()` after each row (at most one write every 2 s), `finishSavedReport()` at the end, `pagehide` flushes. A run's writes are chained, so its last one stays.
+- Mid-run saves generate the exports as if the run had been interrupted at that row, so the saved text of a run whose page was closed ends *Interrupted after {done} of {total} citations.* The live report's state is restored after each such call.
+- An interrupted record is not rewritten: its status is derived when the list is drawn (`deriveSavedStatus()`).
+- A store that is missing (a private window) saves nothing silently; one that refuses a write gets one notice per run. A full quota runs retention and retries once.
+- Checked on a live enwiki article in Chromium: a saved interrupted run and a finished one both came back after a reload, and Copy report copied the saved text.
+
 
 ### What it removes
 
@@ -80,10 +99,9 @@ re-running changed citations is wanted soon.
 `{time} · this revision`, `{time} · revision {rev}`, the counts line
 (`{checked} citations checked, {flagged} flagged` and its singular and
 `{done} of {total}` forms), `Interrupted`, `In progress in another tab`,
-`Interrupted after {done} of {total} citation(s)`, and the settings strings
-(`Keep reports in this browser`, its note, `Clear saved reports ({count})`, the
-confirmation and notices), as listed in [UI text and styles](#ui-text-and-styles),
-with the same five tables and register rules. `Copy report`, `Wikitext`,
+`Interrupted after {done} of {total} citation(s)` and
+`This report could not be saved in the browser.`, with the same five tables and
+register rules. `Copy report`, `Wikitext`,
 `Plain text` and `Report copied to clipboard!` already exist; reuse them.
 
 ---

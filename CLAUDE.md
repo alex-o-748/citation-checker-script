@@ -18,6 +18,7 @@ core/                            # Shared logic, imported by benchmark/, cli/, s
   models.js                      # Provider/model registry — the one place a model id is named
   pipeline.js                    # verifyCitation(): fetch -> prompt -> model -> parse -> quote, in one call
   lead.js, lead-check.js         # The lead check: lead sentences and body, and every lead sentence against the body (see "The lead check" below)
+  saved-reports.js, report-store.js  # Saved Verify All reports: the record, retention, and the IndexedDB adapter (see "Saved reports" below)
 cli/verify.js                    # Node CLI front-end (verify a single citation from the command line)
 bin/ccs                          # Executable shim for the CLI
 scripts/sync-main.js             # Inlines core/ modules into main.js for the userscript build
@@ -97,6 +98,7 @@ docs/                            # Reference docs + design plans (see docs/READM
 | `renderReportBar()` / `updateReportProgress()` / `renderReportSummary()` | The report's bar (status and Stop while a run is going; Back and Copy report after), and the citations section's status, distribution bar, filter chips and sort order |
 | `articleUncited()` / `runReportUncitedCheck()` / `renderReportUncited()` | The uncited-text check (`core/uncited-check.js`), opt-in: a phase of Verify All after the lead's, on its own model (`uncitedProvider()`); the report's "Uncited text" section, the lead's shape with `findingHtml()` rows (see "Uncited text is checked" below) |
 | `getCountedReportUnits()` | `getReportUnits()` minus set-aside lead citations: what the summary, the severity ranking and the exports count |
+| `beginSavedReport()` / `scheduleReportSave()` / `finishSavedReport()` / `renderSavedReports()` | Saved reports: Verify All's two exported texts kept in IndexedDB as the run goes, listed under "Previous reports" in the main view with the report bar's own Copy report menu (see "Saved reports" below) |
 | `runReportKnowledgeCheck()` / `renderReportKnowledge()` | The knowledge check (`core/knowledge-check.js`), opt-in: a phase of Verify All after the uncited check; a doubted citation gets a quiet "?" and sorts first within its severity tier (see "The knowledge check" below) |
 
 ## Benchmark Suite
@@ -774,6 +776,23 @@ Rules to keep:
   `#verifier-report-view` bring them onto the report's type scale.
 
 The single-check view (a citation clicked in the article) is unchanged.
+
+### Saved reports (`core/saved-reports.js`, `core/report-store.js`; read before touching them)
+
+Leaving the page used to lose a Verify All report. Now every run's wikitext and
+plain-text exports are kept in the browser (IndexedDB, `sourceVerifierReports`)
+as the run goes, and the main view lists this article's reports under
+"Previous reports", each with the report bar's own **Copy report ▾** menu. This
+is phase 1 of `docs/design-plans/2026-12-11-saved-reports.md`; phase 2 (the
+full report reopened as a snapshot) is designed, not built. Rules to keep:
+
+- **Always on: no setting, no Clear button.** The owner's decision (2026-12-11). Retention bounds the store: one report per revision of an article (a finished or stopped run replaces earlier ones of its revision; an interrupted one never does), the 5 newest revisions per article, 50 reports, 90 days, 20 MB per wiki.
+- **Copy report does the same thing everywhere**: the text goes to the clipboard. Don't make a saved report's Wikitext open a tab: the same word would mean two things.
+- **Store the exports, never source text or rows as data.** A record is the two strings plus what the list line needs. Rows as data are phase 2, with its own schema.
+- **Every storage call resolves.** A missing store (a private window, blocked site data) saves nothing, silently; a store that refuses a write gets one notice per run. A failure costs the saved copy, never the live report.
+- **Mid-run saves say "Interrupted after …"**: `savedReportTexts()` sets `reportStopped` to `{ done, total, interrupted: true }` for the length of the export call and restores it. The run's last save replaces that text.
+- **A running record is never replaced or evicted.** A run holds a Web Lock (`savedRunLockName()`) while it goes; without the Locks API, a write in the last 10 minutes counts as alive. A record from a newer schema is never shown, replaced or evicted.
+- **Saved reports are not logged** and are not on the wiki. `core/` is a published interface; both modules are in `CORE_ORDER` and are additions only.
 
 ### Sentence splitting differs between the batch and the userscript (read before touching `lastSentence`)
 
