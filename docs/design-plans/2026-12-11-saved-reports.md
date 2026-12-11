@@ -1,6 +1,6 @@
 # Saved reports: a Verify All report survives leaving the page
 
-> **Status (2026-12-11):** Proposed. Design only, for the owner's review; nothing is built. Recommended order: [Phase 1](#phase-1-save-the-exported-texts) (save the two exported texts, link to them) first; the rest of this doc is phase 2.
+> **Status (2026-12-11):** Proposed. Design only, for the owner's review; nothing is built. Recommended order: [Phase 1](#phase-1-save-the-exported-texts) (save the two exported texts, copy them from a list of previous reports) first; the rest of this doc is phase 2.
 
 A Verify All report lives in the sidebar's memory and nothing else. Close the
 tab, reload, follow a link in the same tab, or come back after saving an edit,
@@ -27,8 +27,10 @@ and it blocks none of it.
 ### What it is
 
 - When a run ends, and after each row while it runs (coalesced as in [When it saves](#when-it-saves)), save the two strings Copy report already produces: `generateWikitextReport()` and `generatePlainTextReport()`. Nothing else from the report.
-- The main view gets one line per saved report: *Saved report · 3 Dec, 14:20 · revision 1268803311 · Wikitext · Plain text*. An interrupted run's line adds *Interrupted*, and its texts are the export of what had finished (the exports already say where a stopped run stopped).
-- Each link opens the text read-only, with a Copy button, in a new tab, so it can sit beside the article as the editor already works. The tab is written directly (`window.open()` then its document), not opened from a `blob:` URL: a blob URL dies when the article page that made it reloads.
+- The main view gets a **Previous reports** heading, with *Saved in this browser only. Nothing is stored on the wiki.* under it, then one line per saved report: *3 Dec, 14:20 · this revision* over *42 citations checked, 6 flagged*. An interrupted run's line adds *Interrupted*, and its texts are the export of what had finished (the exports already say where a stopped run stopped).
+- Each line has the live report's own **Copy report ▾** menu, Wikitext or Plain text, and it does the same thing: puts the text on the clipboard and shows *Report copied to clipboard!*. The same labels, the same control and the same `copyReportToClipboard()` path, given the saved string instead of a freshly generated one.
+
+Rejected: **links that open the text in a new tab.** It would suit the editor who keeps the report beside the article, but *Wikitext* would then copy in the live report and open a tab here, one word doing two things. It is also a viewer to build. The editor can paste the copied text wherever they keep it.
 
 The record is small and has nothing to migrate:
 
@@ -54,7 +56,7 @@ simpler, since a record is two strings and a few fields.
 - Step 0's refactor of the twenty `this.report*` fields into one object.
 - The restored and snapshot views, and replaying rows through the renderer.
 - Feedback on saved reports, and the guarantee that restoring never logs (nothing is restored).
-- The export-parity work: the saved text *is* the export. (The texts are generated during the run, so the model line names the run's model.)
+- The export-parity work: the saved text *is* the export.
 
 ### What it gives up
 
@@ -74,13 +76,15 @@ re-running changed citations is wanted soon.
 
 ### New strings for phase 1
 
-`Saved report · {time} · revision {rev}`, `Saved report · {time} · this revision`,
-`Wikitext`, `Plain text`, `Interrupted`, `In progress in another tab`,
-`Interrupted after {done} of {total} citation(s)`, `Copy`, and the settings
-strings (`Keep reports in this browser`, its note, `Clear saved reports ({count})`,
-the confirmation and notices), as listed in [UI text and styles](#ui-text-and-styles),
-with the same five tables and register rules. `Wikitext` and `Plain text`
-already exist (the Copy report menu); reuse them.
+`Previous reports`, `Saved in this browser only. Nothing is stored on the wiki.`,
+`{time} · this revision`, `{time} · revision {rev}`, the counts line
+(`{checked} citations checked, {flagged} flagged` and its singular and
+`{done} of {total}` forms), `Interrupted`, `In progress in another tab`,
+`Interrupted after {done} of {total} citation(s)`, and the settings strings
+(`Keep reports in this browser`, its note, `Clear saved reports ({count})`, the
+confirmation and notices), as listed in [UI text and styles](#ui-text-and-styles),
+with the same five tables and register rules. `Copy report`, `Wikitext`,
+`Plain text` and `Report copied to clipboard!` already exist; reuse them.
 
 ---
 
