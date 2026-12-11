@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LEAD_OUTCOMES } from '../core/lead-check.js';
 
 const MAIN_JS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'main.js');
 
@@ -40,17 +41,19 @@ function methods() {
   ].join('\n');
 }
 
-function makeHarness(reportUnits, { revId = null } = {}) {
+function makeHarness(reportUnits, { revId = null, state = {} } = {}) {
   const mw = { config: { get: key => (key === 'wgTitle' ? 'Test Article' : null) } };
-  const Harness = new Function('mw', `
+  const Harness = new Function('mw', 'LEAD_OUTCOMES', `
+    const SKIPPED_VERDICT = 'SKIPPED';
     class Harness {
       constructor(reportUnits) {
         this.reportUnits = reportUnits;
         this.reportRevisionId = ${JSON.stringify(revId)};
         this.reportTokenUsage = { input: 0, output: 0 };
-        this.providers = { claude: { name: 'Claude', model: 'claude-sonnet-4-6' } };
+        this.providers = { claude: { name: 'Claude', model: 'claude-sonnet-4-6' }, openai: { name: 'OpenAI', model: 'gpt-x' } };
         this.currentProvider = 'claude';
         this.reportLead = null;
+        this.reportStopped = null;
       }
       t(en, params) {
         let s = en;
@@ -62,9 +65,9 @@ function makeHarness(reportUnits, { revId = null } = {}) {
 ${methods()}
     }
     return Harness;
-  `)(mw);
+  `)(mw, LEAD_OUTCOMES);
 
-  return new Harness(reportUnits);
+  return Object.assign(new Harness(reportUnits), state);
 }
 
 const baseUnit = (overrides) => ({
@@ -159,4 +162,65 @@ test('a set-aside lead citation is left out of both exports, and no lead section
   assert.match(wiki, /0 partially supported, 1 not supported/);
   assert.doesNotMatch(wiki, /Lead vs body/);
   assert.doesNotMatch(h.generatePlainTextReport(), /\[2\]/);
+});
+
+test('skipped and failed rows are counted as not checked, never as an unavailable source', () => {
+  const h = makeHarness([
+    baseUnit({ citationNumber: 1, verdict: 'SOURCE UNAVAILABLE' }),
+    baseUnit({ citationNumber: 2, verdict: 'SKIPPED' }),
+    baseUnit({ citationNumber: 3, verdict: 'ERROR', comments: 'HTTP 500' }),
+  ]);
+  const wiki = h.generateWikitextReport();
+  assert.match(wiki, /1 source unavailable out of 3 citations/);
+  assert.match(wiki, /^Not checked: 2 \(claim too short, or the check failed\)\.$/m);
+  const text = h.generatePlainTextReport();
+  assert.match(text, /^Summary: 0 supported, .*1 source unavailable out of 3 citations\.$/m);
+  assert.match(text, /^Not checked: 2/m);
+  // Labels, not raw verdict codes.
+  assert.match(text, /^\[2\] Skipped \(claim too short to check\)$/m);
+  assert.doesNotMatch(text, /SKIPPED/);
+});
+
+test('no "Not checked" line when every claim got a verdict', () => {
+  const h = makeHarness([baseUnit({})]);
+  assert.doesNotMatch(h.generateWikitextReport(), /Not checked/);
+  assert.doesNotMatch(h.generatePlainTextReport(), /Not checked/);
+});
+
+test('the exports name the model the run used, not the one selected now', () => {
+  const h = makeHarness([baseUnit({})], { state: { reportProvider: 'openai', currentProvider: 'claude' } });
+  assert.match(h.generateWikitextReport(), /using gpt-x/);
+  assert.match(h.generatePlainTextReport(), /^Provider: OpenAI$/m);
+});
+
+test('a stopped run says where it stopped, in both exports', () => {
+  const h = makeHarness([baseUnit({})], { state: { reportStopped: { done: 1, total: 40 } } });
+  assert.match(h.generateWikitextReport(), /^Cancelled after 1 of 40 citations\.$/m);
+  assert.match(h.generatePlainTextReport(), /^Cancelled after 1 of 40 citations\.$/m);
+  assert.doesNotMatch(makeHarness([baseUnit({})]).generatePlainTextReport(), /Cancelled/);
+});
+
+test('the plain text report carries the whole claim', () => {
+  const claimText = 'The bridge, '.repeat(20) + 'opened in 1998.';
+  const text = makeHarness([baseUnit({ claimText })]).generatePlainTextReport();
+  assert.ok(text.includes(`Claim: ${claimText}`));
+});
+
+test('a lead check that was stopped is reported as not checked, not left out', () => {
+  const reportLead = { sentences: [{ text: 'A.' }, { text: 'B.' }], results: [], state: 'stopped' };
+  const h = makeHarness([baseUnit({})], { state: { reportLead } });
+  assert.match(h.generateWikitextReport(), /=== Lead vs body ===\nnot checked \(stopped\)/);
+  assert.match(h.generatePlainTextReport(), /^Lead vs body: not checked \(stopped\)$/m);
+});
+
+test('a lead check stopped part-way says how far it got', () => {
+  const reportLead = {
+    sentences: [{ text: 'A.' }, { text: 'B.' }, { text: 'C.' }],
+    results: [{ text: 'A.', outcome: LEAD_OUTCOMES.COVERED }],
+    state: 'done',
+  };
+  const h = makeHarness([baseUnit({})], { state: { reportLead } });
+  assert.match(h.generateWikitextReport(), /1 of 3 lead sentences are covered in the body\. Stopped after 1 of 3 sentences\./);
+  const done = { ...reportLead, sentences: reportLead.sentences.slice(0, 1) };
+  assert.doesNotMatch(makeHarness([baseUnit({})], { state: { reportLead: done } }).generateWikitextReport(), /Stopped after/);
 });
