@@ -342,6 +342,7 @@ export const FR_MESSAGES = {
     'source': 'source',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''Résumé :''' {supported} confirmées, {partial} partiellement confirmées, {notSupported} non confirmées, {unavailable} sources indisponibles sur {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).': 'Non vérifiées : {count} (affirmation trop courte, ou échec de la vérification).',
     '{count} citations': '{count} citations',
     '{count} citation': '{count} citation',
     '{claims} claims ({citations} citations)': '{claims} affirmations ({citations} citations)',
@@ -774,6 +775,7 @@ export const ES_MESSAGES = {
     'source': 'fuente',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''Resumen:''' {supported} respaldadas, {partial} parcialmente respaldadas, {notSupported} no respaldadas, {unavailable} con la fuente no disponible, de un total de {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).': 'Sin verificar: {count} (afirmación demasiado corta o fallo de la verificación).',
     '{count} citations': '{count} citas',
     '{count} citation': '{count} cita',
     '{claims} claims ({citations} citations)': '{claims} afirmaciones ({citations} citas)',
@@ -1202,6 +1204,7 @@ export const RU_MESSAGES = {
     'source': 'источник',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''Итог:''' подтверждено — {supported}, частично подтверждено — {partial}, не подтверждено — {notSupported}, источник недоступен — {unavailable} из {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).': 'Не проверено: {count} (утверждение слишком короткое или проверка не удалась).',
     '{count} citations': '{count} сносок',
     '{count} citation': '{count} сноска',
     '{claims} claims ({citations} citations)': '{claims} утверждений ({citations} сносок)',
@@ -1639,6 +1642,7 @@ export const HE_MESSAGES = {
     'source': 'מקור',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''סיכום:''' נתמכות – {supported}, נתמכות חלקית – {partial}, לא נתמכות – {notSupported}, המקור אינו זמין – {unavailable}, מתוך {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).': 'לא נבדקו: {count} (הטענה קצרה מדי, או שהבדיקה נכשלה).',
     '{count} citations': '{count} הערות שוליים',
     '{count} citation': '{count} הערת שוליים',
     '{claims} claims ({citations} citations)': '{claims} טענות ({citations} הערות שוליים)',
@@ -2038,6 +2042,7 @@ export const NL_MESSAGES = {
     'source': 'bron',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.": 
         "'''Samenvatting:''' {supported} ondersteund, {partial} gedeeltelijk ondersteund, {notSupported} niet ondersteund, {unavailable} bron niet beschikbaar van de {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).': 'Niet gecontroleerd: {count} (bewering te kort, of de controle mislukte).',
     '{count} citations': '{count} bronvermeldingen',
     '{count} citation': '{count} bronvermelding',
     '{claims} claims ({citations} citations)': '{claims} beweringen ({citations} bronvermeldingen)',

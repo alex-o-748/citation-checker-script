@@ -351,6 +351,7 @@ const FR_MESSAGES = {
     'source': 'source',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''Résumé :''' {supported} confirmées, {partial} partiellement confirmées, {notSupported} non confirmées, {unavailable} sources indisponibles sur {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).': 'Non vérifiées : {count} (affirmation trop courte, ou échec de la vérification).',
     '{count} citations': '{count} citations',
     '{count} citation': '{count} citation',
     '{claims} claims ({citations} citations)': '{claims} affirmations ({citations} citations)',
@@ -783,6 +784,7 @@ const ES_MESSAGES = {
     'source': 'fuente',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''Resumen:''' {supported} respaldadas, {partial} parcialmente respaldadas, {notSupported} no respaldadas, {unavailable} con la fuente no disponible, de un total de {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).': 'Sin verificar: {count} (afirmación demasiado corta o fallo de la verificación).',
     '{count} citations': '{count} citas',
     '{count} citation': '{count} cita',
     '{claims} claims ({citations} citations)': '{claims} afirmaciones ({citations} citas)',
@@ -1211,6 +1213,7 @@ const RU_MESSAGES = {
     'source': 'источник',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''Итог:''' подтверждено — {supported}, частично подтверждено — {partial}, не подтверждено — {notSupported}, источник недоступен — {unavailable} из {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).': 'Не проверено: {count} (утверждение слишком короткое или проверка не удалась).',
     '{count} citations': '{count} сносок',
     '{count} citation': '{count} сноска',
     '{claims} claims ({citations} citations)': '{claims} утверждений ({citations} сносок)',
@@ -1648,6 +1651,7 @@ const HE_MESSAGES = {
     'source': 'מקור',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''סיכום:''' נתמכות – {supported}, נתמכות חלקית – {partial}, לא נתמכות – {notSupported}, המקור אינו זמין – {unavailable}, מתוך {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).': 'לא נבדקו: {count} (הטענה קצרה מדי, או שהבדיקה נכשלה).',
     '{count} citations': '{count} הערות שוליים',
     '{count} citation': '{count} הערת שוליים',
     '{claims} claims ({citations} citations)': '{claims} טענות ({citations} הערות שוליים)',
@@ -2047,6 +2051,7 @@ const NL_MESSAGES = {
     'source': 'bron',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.": 
         "'''Samenvatting:''' {supported} ondersteund, {partial} gedeeltelijk ondersteund, {notSupported} niet ondersteund, {unavailable} bron niet beschikbaar van de {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).': 'Niet gecontroleerd: {count} (bewering te kort, of de controle mislukte).',
     '{count} citations': '{count} bronvermeldingen',
     '{count} citation': '{count} bronvermelding',
     '{claims} claims ({citations} citations)': '{claims} beweringen ({citations} bronvermeldingen)',
@@ -11882,7 +11887,7 @@ function useToolforgeSourceFetcher() {
                     case 'NOT SUPPORTED': verdictWiki = this.t('{{cross}} Not supported'); break;
                     case 'SOURCE UNAVAILABLE': verdictWiki = this.t('{{hmmm}} Source unavailable'); break;
                     case SKIPPED_VERDICT: verdictWiki = this.t('Skipped (claim too short to check)'); break;
-                    default: verdictWiki = r.verdict; break;
+                    default: verdictWiki = this.t(r.verdict); break;
                 }
                 if (r.verdict === 'NOT SUPPORTED' && r.reason_type) {
                     verdictWiki += ` (${this.reasonTypeLabel(r.reason_type)})`;
@@ -11916,26 +11921,16 @@ function useToolforgeSourceFetcher() {
             wikitext += `|}\n\n`;
             wikitext += this.leadReportLines('wikitext');
 
-            const counts = { supported: 0, partial: 0, notSupported: 0, unavailable: 0 };
-            for (const r of reportUnits) {
-                if (r.verdict === 'SUPPORTED') counts.supported++;
-                else if (r.verdict === 'PARTIALLY SUPPORTED') counts.partial++;
-                else if (r.verdict === 'NOT SUPPORTED') counts.notSupported++;
-                else counts.unavailable++;
-            }
-            const citationCount = reportUnits.reduce((n, u) => n + (u.groupSize || 1), 0);
-            const claimsPhrase = citationCount === reportUnits.length
-                ? this.t(reportUnits.length === 1 ? '{count} citation' : '{count} citations', { count: reportUnits.length })
-                : this.t(reportUnits.length === 1 ? '{claims} claim ({citations} citations)' : '{claims} claims ({citations} citations)', { claims: reportUnits.length, citations: citationCount });
-            wikitext += this.t("'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.", { supported: counts.supported, partial: counts.partial, notSupported: counts.notSupported, unavailable: counts.unavailable, claims: claimsPhrase }) + `\n`;
+            wikitext += this.reportSummaryLines(reportUnits).join('\n') + `\n`;
 
-            const provider = this.providers[this.currentProvider];
+            const providerId = this.reportProvider || this.currentProvider;
+            const provider = this.providers[providerId];
             let modelDesc;
-            if (this.currentProvider === 'publicai') {
+            if (providerId === 'publicai') {
                 modelDesc = this.t('a PublicAI-hosted open-source LLM');
-            } else if (this.currentProvider === 'huggingface') {
+            } else if (providerId === 'huggingface') {
                 modelDesc = this.t('a HuggingFace-hosted open-source LLM ({model})', { model: provider.model });
-            } else if (this.currentProvider.startsWith('liftwing')) {
+            } else if (providerId.startsWith('liftwing')) {
                 modelDesc = this.t('a Wikimedia Lift Wing-hosted open-source LLM ({model})', { model: provider.model });
             } else {
                 modelDesc = provider.model;
@@ -11949,22 +11944,52 @@ function useToolforgeSourceFetcher() {
             return wikitext;
         }
 
+        // The exports' summary, in wikitext: the verdict counts over the
+        // claims checked, what was not checked (skipped or failed: neither is
+        // a source that was unavailable), and where a stopped run stopped, so
+        // a partial report never reads as the whole article.
+        reportSummaryLines(reportUnits) {
+            const counts = { supported: 0, partial: 0, notSupported: 0, unavailable: 0, notChecked: 0 };
+            for (const r of reportUnits) {
+                if (r.verdict === 'SUPPORTED') counts.supported++;
+                else if (r.verdict === 'PARTIALLY SUPPORTED') counts.partial++;
+                else if (r.verdict === 'NOT SUPPORTED') counts.notSupported++;
+                else if (r.verdict === 'SOURCE UNAVAILABLE') counts.unavailable++;
+                else counts.notChecked++;
+            }
+            const citationCount = reportUnits.reduce((n, u) => n + (u.groupSize || 1), 0);
+            const claimsPhrase = citationCount === reportUnits.length
+                ? this.t(reportUnits.length === 1 ? '{count} citation' : '{count} citations', { count: reportUnits.length })
+                : this.t(reportUnits.length === 1 ? '{claims} claim ({citations} citations)' : '{claims} claims ({citations} citations)', { claims: reportUnits.length, citations: citationCount });
+            const lines = [this.t("'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.", { ...counts, claims: claimsPhrase })];
+            if (counts.notChecked) {
+                lines.push(this.t('Not checked: {count} (claim too short, or the check failed).', { count: counts.notChecked }));
+            }
+            if (this.reportStopped) {
+                lines.push(this.t(this.reportStopped.total === 1 ? 'Cancelled after {done} of {total} citation' : 'Cancelled after {done} of {total} citations', this.reportStopped) + '.');
+            }
+            return lines;
+        }
+
         generatePlainTextReport() {
             const articleTitle = typeof mw !== 'undefined' ? mw.config.get('wgTitle') : document.title;
             const revId = this.reportRevisionId;
             let text = this.t('Citation Verification Report: {title}', { title: articleTitle }) + `\n`;
-            text += this.t('Provider: {name}', { name: this.providers[this.currentProvider].name }) + `\n`;
+            text += this.t('Provider: {name}', { name: this.providers[this.reportProvider || this.currentProvider].name }) + `\n`;
             if (revId) {
                 const permalink = this.getRevisionPermalinkUrl(revId);
                 text += this.t('Revision: {rev}', { rev: `${revId}${permalink ? ` (${permalink})` : ''}` }) + `\n`;
             }
             text += `${'='.repeat(60)}\n\n`;
 
-            for (const r of this.getCountedReportUnits()) {
-                const claimExcerpt = `${r.claimText.substring(0, 100)}${r.claimText.length > 100 ? '...' : ''}`;
+            const reportUnits = this.getCountedReportUnits();
+            for (const r of reportUnits) {
+                const claimExcerpt = r.claimText;
                 const verdictLabel = (r.verdict === 'NOT SUPPORTED' && r.reason_type)
                     ? `${this.t(r.verdict)} (${this.reasonTypeLabel(r.reason_type)})`
-                    : this.t(r.verdict);
+                    : r.verdict === SKIPPED_VERDICT
+                        ? this.t('Skipped (claim too short to check)')
+                        : this.t(r.verdict);
                 if (r.isGroup) {
                     const token = (r.groupCitationNumbers || []).map(n => `[${n}]`).join('');
                     text += `${token} ${this.t('(combined)')} ${verdictLabel}\n`;
@@ -11986,6 +12011,9 @@ function useToolforgeSourceFetcher() {
             }
 
             text += this.leadReportLines('plaintext');
+
+            // The same summary as the wikitext's, without its bold markup.
+            text += this.reportSummaryLines(reportUnits).map(l => l.replace(/'''/g, '')).join('\n') + `\n`;
 
             if (this.reportTokenUsage.input + this.reportTokenUsage.output > 0) {
                 text += this.t('Tokens used: {input} input, {output} output', { input: this.reportTokenUsage.input.toLocaleString(), output: this.reportTokenUsage.output.toLocaleString() }) + `\n`;
@@ -12901,13 +12929,22 @@ function useToolforgeSourceFetcher() {
         // citations (shown apart, not in the table above).
         leadReportLines(format) {
             const lead = this.reportLead;
-            if (!lead || lead.state !== 'done') return '';
+            if (!lead || lead.state === 'pending' || lead.state === 'running') return '';
+            // Stopped before the lead check began: say so rather than leave
+            // the section out, so the report doesn't read as if it never ran.
+            if (lead.state === 'stopped') {
+                const line = `${this.t('Lead vs body')}: ${this.t('not checked (stopped)')}`;
+                return format === 'wikitext' ? `=== ${this.t('Lead vs body')} ===\n${this.t('not checked (stopped)')}\n\n` : `${line}\n\n`;
+            }
             const results = lead.results || [];
             const covered = results.filter(r => r.outcome === LEAD_OUTCOMES.COVERED).length;
             const flagged = results.filter(r => r.outcome === LEAD_OUTCOMES.NOT_COVERED || r.outcome === LEAD_OUTCOMES.CONTRADICTED);
             const demoted = this.getReportUnits().filter(u => u.leadDemoted).length;
             const findingLabel = r => (r.outcome === LEAD_OUTCOMES.CONTRADICTED ? this.t('Contradicts the body') : this.t('Not covered in the body'));
-            const summary = this.t('{covered} of {total} lead sentences are covered in the body.', { covered, total: lead.sentences.length });
+            const stoppedAt = results.length < lead.sentences.length
+                ? ' ' + this.t('Stopped after {done} of {total} sentences.', { done: results.length, total: lead.sentences.length })
+                : '';
+            const summary = this.t('{covered} of {total} lead sentences are covered in the body.', { covered, total: lead.sentences.length }) + stoppedAt;
             const demotedLine = demoted
                 ? this.t(demoted === 1 ? '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.' : '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.', { count: demoted })
                 : '';
@@ -13428,6 +13465,9 @@ function useToolforgeSourceFetcher() {
             this.reportTokenUsage = { input: 0, output: 0 };
             this.hasReport = true;
             this.reportRevisionId = this.getArticleRevisionId();
+            // The exports name the model that made the verdicts, not whichever
+            // one is selected when Copy report is clicked.
+            this.reportProvider = this.currentProvider;
             this.reportSeverity = this.severityEnabled;
             this.reportKnowledge = this.knowledgeCheckEnabled && !noCitations;
             this.severityInputs = new Map();
