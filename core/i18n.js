@@ -2144,6 +2144,442 @@ export const NL_MESSAGES = {
         'bron ondersteunt bewering niet (gecontroleerd met [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
 };
 
+// Persian (Farsi), right-to-left. Persian verbs carry no grammatical gender
+// (unlike Hebrew), so the register split here follows convention rather than
+// any ambiguity to avoid: action labels (buttons, menu items) use the bare
+// verb stem with no personal ending — the standard form across Persian
+// software ("ذخیره" Save, "لغو" Cancel) — while sentences of running prose use
+// the polite plural imperative ("…کلیک کنید") already standard in fa.wikipedia's
+// own interface, rather than an invented impersonal construction. "Verify" is
+// rendered as "راستی‌آزمایی" throughout — the term Persian fact-checking outlets
+// use for this exact action — reserved for the tool's primary action, with
+// "بررسی" (check/examine) for the secondary checks (lead, uncited text,
+// severity, knowledge). Numerals inside prose are kept as Western digits, as
+// every other table here does, so a `{count}`/`{num}` substitution never sits
+// next to a mismatched digit style.
+export const FA_MESSAGES = {
+    // Sidebar structure
+    'Selected Claim': 'ادعای انتخاب‌شده',
+    'Click on a reference number [1] next to a claim to verify it against its source.':
+        'برای راستی‌آزمایی یک ادعا در برابر منبعش، روی شمارهٔ ارجاع [1] کنار آن کلیک کنید.',
+    'Source Content': 'محتوای منبع',
+    'No source loaded yet.': 'هنوز منبعی بارگیری نشده است.',
+    'Verification Result': 'نتیجهٔ راستی‌آزمایی',
+
+    // Buttons and inputs
+    'Close': 'بستن',
+    'Set API Key': 'تنظیم کلید واسط برنامه‌نویسی کاربردی',
+    'Verify Claim': 'راستی‌آزمایی ادعا',
+    'Verifying...': 'در حال راستی‌آزمایی…',
+    'Change Key': 'تغییر کلید',
+    'Remove API Key': 'حذف کلید واسط برنامه‌نویسی کاربردی',
+    'Paste the source text here...': 'متن منبع را اینجا بچسبانید…',
+    'Load Text': 'بارگیری متن',
+    'Cancel': 'انصراف',
+    'Paste source text manually': 'چسباندن دستی متن منبع',
+    'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
+        'محتوای دریافت‌شدهٔ منبع را با متنی که می‌چسبانید جایگزین کنید (مثلاً متن کامل مقاله از کتابخانهٔ ویکی‌پدیا)',
+    'Verify All Citations': 'راستی‌آزمایی همهٔ ارجاع‌ها',
+    'Stop': 'توقف',
+    'Back to Report': 'بازگشت به گزارش',
+    'Save': 'ذخیره',
+    'Give feedback': 'ارسال بازخورد',
+
+    // Feedback controls
+    'Was this right?': 'این نتیجه درست بود؟',
+    'Yes': 'بله',
+    'No': 'خیر',
+    'This verdict looks right': 'این نتیجه درست به نظر می‌رسد',
+    'This verdict looks wrong': 'این نتیجه نادرست به نظر می‌رسد',
+    'What should it have been?': 'نتیجهٔ درست چه بود؟',
+    'Thanks — recorded.': 'سپاسگزاریم — ثبت شد.',
+    'Could not record that, sorry.': 'متأسفانه این مورد ثبت نشد.',
+    'Comment': 'نظر',
+    'Edit Section': 'ویرایش بخش',
+
+    // Provider info
+    '✓ Using your {name} API key': '✓ استفاده از کلید واسط برنامه‌نویسی کاربردی شخصی {name}',
+    '✓ Free to use. Optional: ': '✓ استفادهٔ رایگان. اختیاری: ',
+    'add your {name} API key': 'افزودن کلید واسط برنامه‌نویسی کاربردی {name}',
+    '✓ Free to use': '✓ استفادهٔ رایگان',
+    'API key configured for {name}': 'کلید واسط برنامه‌نویسی کاربردی برای {name} تنظیم شده است',
+    'API key required for {name}': 'برای {name} کلید واسط برنامه‌نویسی کاربردی لازم است',
+    'Results are logged for research. Your username is not recorded.':
+        'نتیجه‌ها برای پژوهش ثبت می‌شوند. نام کاربری شما ثبت نمی‌شود.',
+    'Claim scope': 'گستردهٔ ادعا',
+    'Full claim': 'ادعای کامل',
+    'Last sentence only': 'فقط جملهٔ آخر',
+    '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
+        '«فقط جملهٔ آخر» از علامت‌گذاری ادعای چندجمله‌ای به‌عنوان تأییدنشده، صرفاً به این دلیل که جمله‌ای پیش از آن ارجاع ندارد، خودداری می‌کند.',
+    'Rank problems by severity': 'رتبه‌بندی مشکلات بر اساس شدت',
+    // Lead check (core/lead-check.js)
+    'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
+        '«راستی‌آزمایی همه» هر جملهٔ مقدمه را نیز در برابر باقی مقاله بررسی می‌کند، زیرا ممکن است ادعای مقدمه در متن اصلی مقاله منبع‌دهی شده باشد. ارجاعی در مقدمه که فقط بخشی از ادعای خود را تأیید کند، در این صورت کنار گذاشته می‌شود و به‌عنوان مشکل شمرده نمی‌شود. این کار چند درخواست مدل اضافی برای هر مقاله دارد.',
+    'Check the lead against the body':
+        'بررسی مقدمه در برابر متن اصلی',
+    'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
+        'این ارجاع در مقدمه است، جایی که ممکن است یک ادعا به‌جای ارجاع خودش، توسط متن اصلی مقاله تأیید شده باشد. این نتیجه ممکن است فقط به این معنا باشد که منبع بخشی از جمله را تأیید می‌کند. «راستی‌آزمایی همهٔ ارجاع‌ها» مقدمه را نیز در برابر متن اصلی بررسی می‌کند.',
+    'Set aside: lead':
+        'کنار گذاشته‌شده: مقدمه',
+    'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
+        'در مقدمه، ممکن است یک ادعا به‌جای ارجاع خودش توسط متن اصلی مقاله تأیید شده باشد؛ بنابراین ارجاعی در مقدمه که فقط بخشی از ادعای خود، یا هیچ‌چیز از آن را تأیید کند، به‌عنوان مشکل شمرده نمی‌شود. بررسی مقدمهٔ بالا نشان می‌دهد متن اصلی چه می‌گوید. اگر ادعا مناقشه‌برانگیز باشد، این موارد ارزش نگاهی دوباره را دارند.',
+    '{covered} of {total} lead sentences are covered in the body.':
+        '{covered} از {total} جملهٔ مقدمه در متن اصلی پوشش داده شده است.',
+    'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
+        'متن اصلی طولانی است، بنابراین فقط بخش‌های نزدیک‌تر به مقدمه ارسال شدند. جمله‌ای که «پوشش‌نیافته» گزارش شده، ممکن است در بخشی باشد که ارسال نشده است.',
+    'Covered in the body ({count})':
+        'پوشش‌یافته در متن اصلی ({count})',
+    'Lead vs body':
+        'مقدمه در برابر متن اصلی',
+    'Contradicts the body':
+        'در تناقض با متن اصلی',
+    'Not covered in the body':
+        'پوشش‌نیافته در متن اصلی',
+    'From the body':
+        'از متن اصلی',
+    'Section: {section}':
+        'بخش: {section}',
+    'Checking the lead against the body':
+        'در حال بررسی مقدمه در برابر متن اصلی',
+    '! Lead sentence !! Finding !! Quote from the body !! Comments':
+        '! جملهٔ مقدمه !! یافته !! نقل‌قول از متن اصلی !! نظرها',
+    'Lead sentence: {text}':
+        'جملهٔ مقدمه: {text}',
+    'This article has no body to check the lead against.':
+        'این مقاله بخش متن اصلی ندارد که مقدمه در برابر آن بررسی شود.',
+    '{count} lead citation set aside':
+        '{count} ارجاع مقدمه کنار گذاشته شد',
+    '{count} lead citations set aside':
+        '{count} ارجاع مقدمه کنار گذاشته شدند',
+    'Citations':
+        'ارجاع‌ها',
+    'Details':
+        'جزئیات',
+    'Edit section':
+        'ویرایش بخش',
+    'Back':
+        'بازگشت',
+    'Copy report':
+        'رونوشت از گزارش',
+    'Wikitext':
+        'ویکی‌متن',
+    'Plain text':
+        'متن ساده',
+    '{count} hidden by filter':
+        '{count} با پالایه پنهان شد',
+    'runs after the citations':
+        'پس از ارجاع‌ها اجرا می‌شود',
+    'checking, {done} of {total}':
+        'در حال بررسی، {done} از {total}',
+    '{covered} of {total} sentences covered':
+        '{covered} از {total} جمله پوشش داده شده',
+    'not checked (stopped)':
+        'بررسی‌نشده (متوقف شد)',
+    '{count} lead sentence could not be checked.':
+        '{count} جملهٔ مقدمه بررسی نشد.',
+    '{count} lead sentences could not be checked.':
+        '{count} جملهٔ مقدمه بررسی نشدند.',
+    '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
+        '{count} ارجاع مقدمه کنار گذاشته شد: منبع آن فقط بخشی از ادعای خود را تأیید می‌کند، که ممکن است در مقدمه بقیهٔ آن توسط متن اصلی پوشش داده شود.',
+    '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
+        '{count} ارجاع مقدمه کنار گذاشته شدند: منبع‌های آن‌ها فقط بخشی از ادعاهای خود را تأیید می‌کنند، که ممکن است در مقدمه بقیهٔ آن توسط متن اصلی پوشش داده شود.',
+    // Uncited-text check (core/uncited-check.js)
+    'Check uncited text against general knowledge':
+        'بررسی متن بدون ارجاع در برابر دانش عمومی',
+    'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
+        'با یک سرویس‌دهندهٔ رایگان، این بررسی روی {model} اجرا می‌شود؛ با سرویس‌دهنده‌ای که کلید API خود را دارد، روی مدل همان سرویس‌دهنده.',
+    'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
+        '«راستی‌آزمایی همه» جمله‌هایی را که ارجاع ندارند نیز در برابر دانش عمومی مدل بررسی می‌کند و تا سه جملهٔ نادرست‌به‌نظررسیده را فهرست می‌کند تا برایشان منبعی پیدا شود. مدل می‌تواند دربارهٔ جمله‌ای درست اشتباه کند، پس این یک دعوت به بررسی است، نه یک یافتهٔ قطعی. این کار چند درخواست مدل اضافی برای هر مقاله دارد.',
+    'Uncited text':
+        'متن بدون ارجاع',
+    '{count} of {total} sentences may be wrong':
+        '{count} از {total} جمله ممکن است نادرست باشد',
+    'nothing found in {total} sentences':
+        'چیزی در {total} جمله یافت نشد',
+    'no uncited sentences to check':
+        'جمله‌ای بدون ارجاع برای بررسی نیست',
+    'could not read the article text':
+        'متن مقاله خوانده نشد',
+    'nothing found in {checked} of {total} sentences':
+        'چیزی در {checked} از {total} جمله یافت نشد',
+    'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
+        'با {model} بررسی شد، بر اساس دانش عمومی آن و نه یک منبع. یافتن یک مورد دلیلی برای جستجوی منبع پیش از هر تغییری است.',
+    'Only the first {count} of {total} sentences with no citation were checked.':
+        'فقط {count} جملهٔ اول از {total} جملهٔ بدون ارجاع بررسی شد.',
+    'Stopped after {done} of {total} sentences.':
+        'پس از {done} از {total} جمله متوقف شد.',
+    '{count} sentence with no citation could not be checked.':
+        '{count} جملهٔ بدون ارجاع بررسی نشد.',
+    '{count} sentences with no citation could not be checked.':
+        '{count} جملهٔ بدون ارجاع بررسی نشدند.',
+    'Doubted: “{text}”':
+        'مورد تردید: «{text}»',
+    'No citation, may be wrong':
+        'بدون ارجاع، ممکن است نادرست باشد',
+    'Run only this check on this article':
+        'فقط این بررسی را روی این مقاله اجرا کن',
+    'A check is already running.':
+        'بررسی‌ای از پیش در حال اجراست.',
+    'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
+        'پاراگراف‌های خوانده‌شده: {paragraphs}؛ جمله‌ها: {sentences} ({cited} با ارجاع، {uncited} بدون ارجاع).',
+    'Left out: {short} too short, {leadIns} introducing a list or quotation.':
+        'کنار گذاشته‌شده: {short} خیلی کوتاه، {leadIns} معرفی‌کنندهٔ فهرست یا نقل‌قول.',
+    'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
+        'درخواست‌های مدل: {calls} ({failed} ناموفق)؛ جمله‌های علامت‌گذاری‌شده: {flagged}، نمایش‌داده‌شده: {shown}.',
+    'Sentences checked ({count})':
+        'جمله‌های بررسی‌شده ({count})',
+    'Checking uncited text':
+        'در حال بررسی متن بدون ارجاع',
+    'Check flagged citations against general knowledge':
+        'بررسی ارجاع‌های علامت‌گذاری‌شده در برابر دانش عمومی',
+    'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+        '«راستی‌آزمایی همه» از مدل نیز می‌پرسد — بدون نشان دادن منبع به آن — که آیا دلیلی دارد فکر کند هر ادعای علامت‌گذاری‌شده نادرست است. مواردی که مدل به آن‌ها تردید دارد یک علامت «؟» کوچک می‌گیرند، با دلیل آن در جزئیات، و در ترتیب «جدی‌ترین‌ها اول» در میان مشکلات هم‌شدت، اول می‌آیند. بقیه همان‌طور که هستند باقی می‌مانند: نبودِ تردید، ادعا را درست نمی‌کند. این کار چند درخواست مدل اضافی برای هر مقاله دارد.',
+    'Checking flagged claims against general knowledge':
+        'در حال بررسی ادعاهای علامت‌گذاری‌شده در برابر دانش عمومی',
+    'Without reading the source, the model believes: {comment}':
+        'بدون خواندن منبع، مدل بر این باور است: {comment}',
+    'Without reading the source, the model doubts this claim':
+        'بدون خواندن منبع، مدل به این ادعا تردید دارد',
+    'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
+        'یک بررسی دیگر روی هر ارجاع علامت‌گذاری‌شده اجرا می‌کند تا یک واقعیت کلیدی متناقض را از یک جزئیات کوچک غایب تشخیص دهد. برای هر ارجاع علامت‌گذاری‌شده یک درخواست مدل اضافی هزینه دارد.',
+    'Checking severity…': 'در حال ارزیابی شدت…',
+    'Checking severity of [{num}]': 'در حال ارزیابی شدت [{num}]',
+    'Severity': 'شدت',
+    'Key fact contradicted': 'واقعیت کلیدی متناقض است',
+    'Detail contradicted': 'جزئیات متناقض است',
+    'Key fact not in source': 'واقعیت کلیدی در منبع نیست',
+    'Only a minor detail missing': 'فقط یک جزئیات کوچک غایب است',
+    'Unclear: source only partly read': 'نامشخص: منبع فقط تا حدی خوانده شد',
+    'Unclear: not every cited source was read': 'نامشخص: همهٔ منبع‌های ارجاع‌شده خوانده نشدند',
+    'Second check found it supported': 'بررسی دوم آن را تأییدشده یافت',
+    'Not ranked': 'رتبه‌بندی‌نشده',
+    'Contradicted': 'متناقض',
+    'Not in source': 'در منبع نیست',
+    '(minor)': '(کوچک)',
+    'Order': 'ترتیب',
+    'Article order': 'ترتیب مقاله',
+    'Most serious first': 'جدی‌ترین‌ها اول',
+
+    // Verifier tab + first-run notification
+    'Verify': 'راستی‌آزمایی',
+    'Verify claims against sources': 'راستی‌آزمایی ادعاها در برابر منبع‌ها',
+    'Source Verifier': 'راستی‌آزمایی منابع',
+    'Source Verifier installed — click the ': 'راستی‌آزمایی منابع نصب شد — روی زبانهٔ ',
+    ' tab to get started.': ' کلیک کنید تا شروع کنید.',
+
+    // Source display
+    '✓ PDF content extracted{pageInfo}': '✓ محتوای PDF استخراج شد{pageInfo}',
+    ' (page {page} of {total})': ' (صفحهٔ {page} از {total})',
+    ' ({pages} pages)': ' ({pages} صفحه)',
+    '✓ Content fetched successfully': '✓ محتوا با موفقیت دریافت شد',
+    'Content will be fetched by AI during verification.':
+        'محتوا در زمان راستی‌آزمایی توسط هوش مصنوعی دریافت خواهد شد.',
+    '⚠ The source is long and can only be checked partially.':
+        '⚠ منبع طولانی است و فقط می‌توان بخشی از آن را بررسی کرد.',
+    'Source URL:': 'نشانی منبع:',
+    'No URL found. Please paste the source text below:':
+        'نشانی‌ای یافت نشد. لطفاً متن منبع را در زیر بچسبانید:',
+    'Manual Source Text:': 'متن منبع (دستی):',
+    'No source loaded.': 'منبعی بارگیری نشده است.',
+    'Click "Verify Claim" to verify the selected claim against the source.':
+        'برای راستی‌آزمایی ادعای انتخاب‌شده در برابر منبع، روی «راستی‌آزمایی ادعا» کلیک کنید.',
+    'Part of a group of {count} citations: {numbers}':
+        'بخشی از گروهی با {count} ارجاع: {numbers}',
+
+    // Verdicts (full, shown for a single verification)
+    'SUPPORTED': 'تأییدشده',
+    'PARTIALLY SUPPORTED': 'تاحدی تأییدشده',
+    'NOT SUPPORTED': 'تأییدنشده',
+    'SOURCE UNAVAILABLE': 'منبع غیرقابل‌دسترس',
+    'ERROR': 'خطا',
+    // Verdicts (short, shown on report cards/chips)
+    'Supported': 'تأییدشده',
+    'Partial': 'تاحدی',
+    'Not Supported': 'تأییدنشده',
+    'Unavailable': 'غیرقابل‌دسترس',
+    // Reason tag on a 'not supported' verdict
+    'Contradiction': 'تناقض',
+    'Omission': 'حذف',
+
+    // Report progress
+    'Checking citation [{num}]': 'در حال بررسی ارجاع [{num}]',
+    'Fetching source for [{num}]': 'در حال دریافت منبع برای [{num}]',
+    'Verifying citation [{num}]': 'در حال راستی‌آزمایی ارجاع [{num}]',
+    'Rate limited, retrying in {secs}s...':
+        'محدودیت نرخ درخواست؛ تلاش دوباره تا {secs} ثانیهٔ دیگر…',
+    'Checking combined sources {token}': 'در حال بررسی منبع‌های ترکیبی {token}',
+    'Cancelled after {done} of {total} citations': 'پس از {done} از {total} ارجاع لغو شد',
+    'Cancelled after {done} of {total} citation': 'پس از {done} از {total} ارجاع لغو شد',
+    ' · ~{duration} remaining': ' · ~{duration} باقی‌مانده',
+
+    // Report summary
+    'supported': 'تأییدشده',
+    'partial': 'تاحدی',
+    'not supported': 'تأییدنشده',
+    'unavailable': 'غیرقابل‌دسترس',
+    'errors': 'خطاها',
+    'skipped': 'ردشده',
+    'Skipped': 'ردشده',
+    'Show {label} citations': 'نمایش ارجاع‌های «{label}»',
+    'Hide {label} citations': 'پنهان‌کردن ارجاع‌های «{label}»',
+    '{count} citations checked': '{count} ارجاع بررسی شد',
+    '{count} citation checked': '{count} ارجاع بررسی شد',
+    '{citations} citations across {claims} claims':
+        '{citations} ارجاع در {claims} ادعا',
+    '{citations} citations across {claims} claim':
+        '{citations} ارجاع در {claims} ادعا',
+    ' · {input} input + {output} output tokens':
+        ' · {input} توکن ورودی + {output} توکن خروجی',
+    'Revision: ': 'نسخه: ',
+
+    // Report cards / groups
+    '⚠ Source is long, only partially checked.':
+        '⚠ منبع طولانی است، فقط بخشی بررسی شد.',
+    '⚠ Combined sources are long, only partially checked.':
+        '⚠ منبع‌های ترکیبی طولانی‌اند، فقط بخشی بررسی شد.',
+    'Checking combined sources…': 'در حال بررسی منبع‌های ترکیبی…',
+    'All citations are hidden by the current filters. Click a filter above to show them.':
+        'همهٔ ارجاع‌ها با پالایه‌های فعلی پنهان شده‌اند. برای نمایش آن‌ها روی یکی از پالایه‌های بالا کلیک کنید.',
+
+    // Notifications / dialogs
+    'Report copied to clipboard!': 'گزارش در کلیپ‌بورد رونوشت شد!',
+    'No citations found on this page.': 'ارجاعی در این صفحه یافت نشد.',
+    'Are you sure you want to remove the stored API key?':
+        'آیا مطمئنید می‌خواهید کلید API ذخیره‌شده را حذف کنید؟',
+    'Enter your {name} API Key...': 'کلید API {name} خود را وارد کنید…',
+    'Set {name} API Key': 'تنظیم کلید API {name}',
+    'Enter your {name} API Key to enable source verification:':
+        'برای فعال‌کردن راستی‌آزمایی منبع، کلید API {name} خود را وارد کنید:',
+    'Estimated time: ~{minutes} minutes.\n\nContinue?':
+        'زمان تخمینی: ~{minutes} دقیقه.\n\nادامه می‌دهید؟',
+    'Estimated time: ~{minutes} minute.\n\nContinue?':
+        'زمان تخمینی: ~{minutes} دقیقه.\n\nادامه می‌دهید؟',
+
+    // Generated result comments
+    'No URL found in reference': 'نشانی‌ای در ارجاع یافت نشد',
+    'None of the grouped sources could be retrieved.':
+        'هیچ‌یک از منبع‌های گروه‌شده دریافت نشد.',
+    'Could not fetch source content': 'محتوای منبع دریافت نشد',
+
+    // Exported reports (wikitext + plain text)
+    'Citation verification report': 'گزارش راستی‌آزمایی ارجاع‌ها',
+    'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
+        'این یک بررسی آزمایشی از منبع‌های مقاله توسط [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] است. با احتیاط به آن نگاه کنید، از [[:en:User:Alaexis/AI_Source_Verification#Limitations|محدودیت‌های]] آن آگاه باشید و در صورت تمایل بازخورد خود را در [[:en:User_talk:Alaexis/AI_Source_Verification|صفحهٔ بحث]] بنویسید.',
+    'Revision checked: ': 'نسخهٔ بررسی‌شده: ',
+    '! # !! Verdict !! Source !! Quote !! Comments':
+        '! # !! نتیجه !! منبع !! نقل‌قول !! نظرها',
+    '{{tick}} Supported': '{{tick}} تأییدشده',
+    '{{bang}} Partially supported': '{{bang}} تاحدی تأییدشده',
+    '{{cross}} Not supported': '{{cross}} تأییدنشده',
+    '{{hmmm}} Source unavailable': '{{hmmm}} منبع غیرقابل‌دسترس',
+    "''(Combined sources are long, only partially checked.)''":
+        "''(منبع‌های ترکیبی طولانی‌اند، فقط بخشی بررسی شد.)''",
+    "''(Source is long, only partially checked.)''":
+        "''(منبع طولانی است، فقط بخشی بررسی شد.)''",
+    '(combined)': '(ترکیبی)',
+    // Link text for the source column of the wikitext table: [url source]
+    'source': 'منبع',
+    "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
+        "'''خلاصه:''' از {claims} ادعا؛ {supported} تأییدشده، {partial} تاحدی تأییدشده، {notSupported} تأییدنشده، {unavailable} منبع غیرقابل‌دسترس.",
+    '{count} citations': '{count} ارجاع',
+    '{count} citation': '{count} ارجاع',
+    '{claims} claims ({citations} citations)': '{claims} ادعا ({citations} ارجاع)',
+    '{claims} claim ({citations} citations)': '{claims} ادعا ({citations} ارجاع)',
+    'a PublicAI-hosted open-source LLM': 'یک مدل زبانی متن‌باز میزبانی‌شده توسط PublicAI',
+    'a HuggingFace-hosted open-source LLM ({model})':
+        'یک مدل زبانی متن‌باز میزبانی‌شده توسط HuggingFace ({model})',
+    'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
+        'یک مدل زبانی متن‌باز میزبانی‌شده توسط Wikimedia Lift Wing ({model})',
+    'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] using {model} on ~~~~~.':
+        'ساخته‌شده توسط [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] با استفاده از {model} در ~~~~~.',
+    ' Tokens used: {input} input, {output} output.':
+        ' توکن‌های استفاده‌شده: {input} ورودی، {output} خروجی.',
+    'Citation Verification Report: {title}': 'گزارش راستی‌آزمایی ارجاع‌ها: {title}',
+    'Provider: {name}': 'سرویس‌دهنده: {name}',
+    'Revision: {rev}': 'نسخه: {rev}',
+    'Claim: {text}': 'ادعا: {text}',
+    'Sources: {urls}': 'منبع‌ها: {urls}',
+    'Source: {url}': 'منبع: {url}',
+    'Quote: "{text}"': 'نقل‌قول: «{text}»',
+    'Comments: {text}': 'نظرها: {text}',
+    'From the source': 'از منبع',
+    'Note: Combined sources are long, only partially checked.':
+        'توجه: منبع‌های ترکیبی طولانی‌اند، فقط بخشی بررسی شد.',
+    'Note: Source is long, only partially checked.':
+        'توجه: منبع طولانی است، فقط بخشی بررسی شد.',
+    'Tokens used: {input} input, {output} output':
+        'توکن‌های استفاده‌شده: {input} ورودی، {output} خروجی',
+    // Sidebar chrome and the state-driven panel
+    'Settings': 'تنظیمات',
+    'Done': 'انجام شد',
+    'Open settings': 'بازکردن تنظیمات',
+    'Upload PDF': 'بارگذاری PDF',
+    'or paste the text below': 'یا متن را در زیر بچسبانید',
+    'Click any citation number in the article to check whether its source actually supports the claim.':
+        'برای بررسی اینکه آیا منبع واقعاً ادعا را تأیید می‌کند یا نه، روی هر شمارهٔ ارجاع در مقاله کلیک کنید.',
+    'Ready · free, no setup needed': 'آماده · رایگان، بدون نیاز به تنظیم',
+    'Ready · using your API key': 'آماده · با استفاده از کلید API شما',
+    'Add an API key in settings to start':
+        'برای شروع، یک کلید API در تنظیمات اضافه کنید',
+    'Checking citations…': 'در حال بررسی ارجاع‌ها…',
+    'Model: {model}': 'مدل: {model}',
+    // Verdict framing: the assessment is attributed, and each verdict says
+    // what the editor should do next.
+    'AI assessment': 'ارزیابی هوش مصنوعی',
+    'Read the source before changing the article — this is a machine reading, not a fact.':
+        'پیش از تغییر مقاله منبع را بخوانید — این یک برداشت ماشینی است، نه یک واقعیت.',
+    'Spot-check the source yourself — this is a machine reading, not a fact.':
+        'خودتان منبع را به‌صورت نمونه‌ای بررسی کنید — این یک برداشت ماشینی است، نه یک واقعیت.',
+    'The tool could not read this source. Try pasting the text or uploading a PDF.':
+        'ابزار نتوانست این منبع را بخواند. متن را بچسبانید یا یک PDF بارگذاری کنید.',
+    'How accurate is this?': 'این ابزار چقدر دقیق است؟',
+    'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
+        'بر اساس سنجش با 186 ارجاعِ برچسب‌خوردهٔ انسانی، علامت «تأییدنشده» تقریباً در دوسوم موارد توسط یک بازبین تأیید شده است. هر نتیجه را دلیلی برای خواندن منبع در نظر بگیرید، نه یک نتیجه‌گیری قطعی.',
+
+    // Status strip
+    'Could not extract claim text': 'متن ادعا استخراج نشد',
+    'Skipped (claim too short to check)': 'ردشده (ادعا برای بررسی خیلی کوتاه است)',
+    'Skipped: the text before this citation ("{claim}") is too short to check as a claim.': 'ردشده: متن پیش از این ارجاع («{claim}») برای بررسی به‌عنوان ادعا خیلی کوتاه است.',
+    'The text before this citation is too short to check as a claim.': 'متن پیش از این ارجاع برای بررسی به‌عنوان ادعا خیلی کوتاه است.',
+    'No URL found in reference. Please paste the source text below.':
+        'نشانی‌ای در ارجاع یافت نشد. لطفاً متن منبع را در زیر بچسبانید.',
+    'Google Books sources cannot be fetched. Please paste the source text below.':
+        'منبع‌های Google Books را نمی‌توان دریافت کرد. لطفاً متن منبع را در زیر بچسبانید.',
+    'Fetching source content...': 'در حال دریافت محتوای منبع…',
+    'Could not fetch source{status}{reason}. Please paste the source text below.':
+        'منبع دریافت نشد{status}{reason}. لطفاً متن منبع را در زیر بچسبانید.',
+    'Source fetched. Ready to verify.': 'منبع دریافت شد. آماده برای راستی‌آزمایی.',
+    'Ready to verify claim against source': 'آماده برای راستی‌آزمایی ادعا در برابر منبع',
+    'Error: {message}': 'خطا: {message}',
+    'Please enter some source text': 'لطفاً متنی برای منبع وارد کنید',
+    'Source text loaded (trimmed to {count} characters). Ready to verify.':
+        'متن منبع بارگیری شد (کوتاه‌شده به {count} نویسه). آماده برای راستی‌آزمایی.',
+    'Source text loaded. Ready to verify.': 'متن منبع بارگیری شد. آماده برای راستی‌آزمایی.',
+    'Cancelled': 'لغو شد',
+    'Please choose a PDF file.': 'لطفاً یک فایل PDF انتخاب کنید.',
+    'Reading {name}…': 'در حال خواندن {name}…',
+    'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
+        'این PDF متن قابل‌انتخابی ندارد (به نظر اسکن‌شده می‌رسد). به‌جای آن، لطفاً بخش مربوط را بچسبانید.',
+    'Loaded text from {name}. Ready to verify.': 'متن از {name} بارگیری شد. آماده برای راستی‌آزمایی.',
+    'Could not read that PDF: {message}. Try pasting the text instead.':
+        'آن PDF خوانده نشد: {message}. به‌جای آن، متن را بچسبانید.',
+    'Switched to {name}': 'تغییر یافت به {name}',
+    'Paste replacement source text below, then click Load Text.':
+        'متن جایگزین منبع را در زیر بچسبانید، سپس روی «بارگیری متن» کلیک کنید.',
+    'This provider does not require an API key.': 'این سرویس‌دهنده به کلید API نیاز ندارد.',
+    'API key set successfully!': 'کلید API با موفقیت تنظیم شد!',
+    'This provider does not use a stored API key.': 'این سرویس‌دهنده از کلید API ذخیره‌شده استفاده نمی‌کند.',
+    'API key removed successfully!': 'کلید API با موفقیت حذف شد!',
+    'Missing API key (for this provider), claim, or source content':
+        'کلید API (برای این سرویس‌دهنده)، ادعا، یا محتوای منبع موجود نیست',
+    'Verifying claim against source...': 'در حال راستی‌آزمایی ادعا در برابر منبع…',
+    'Verification complete!': 'راستی‌آزمایی کامل شد!',
+
+    // Pre-filled wiki edit summary
+    'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
+        'منبع ادعا را تأیید نمی‌کند (بررسی‌شده با [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+};
+
 // Registered UI languages, keyed by the MediaWiki language-code prefix that
 // selects them. English is the absence of a table, not an entry here.
 export const MESSAGES = {
@@ -2151,14 +2587,15 @@ export const MESSAGES = {
     es: ES_MESSAGES,
     ru: RU_MESSAGES,
     he: HE_MESSAGES,
-    nl: NL_MESSAGES
+    nl: NL_MESSAGES,
+    fa: FA_MESSAGES
 };
 
 // UI languages written right to left. The sidebar's `dir` follows the UI
 // language (see createUI()), so its text, flex rows and logical CSS
 // properties mirror; which screen edge it docks to is a separate question,
 // answered by detectDockSide().
-export const RTL_LANGS = new Set(['he']);
+export const RTL_LANGS = new Set(['he', 'fa']);
 
 // How each localized language is named to the LLM when asking it to write
 // its free-text "comments" in that language. Keys must match MESSAGES.
@@ -2167,7 +2604,8 @@ export const PROMPT_LANGUAGES = {
     es: 'Spanish (español)',
     ru: 'Russian (русский)',
     he: 'Hebrew (עברית)',
-    nl: 'Dutch (Nederlands)'
+    nl: 'Dutch (Nederlands)',
+    fa: 'Persian (فارسی)'
 };
 
 // Pick the UI language from the wiki's content language, falling back to the
