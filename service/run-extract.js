@@ -100,9 +100,14 @@ async function stubFetchSource() {
 }
 
 // One gate per run, as in service/run-sweep.js: no two requests in flight to
-// one host, the Wayback fallback's included.
+// one host, the Wayback fallback's included, and none to a host that keeps
+// refusing connections.
 function makeLiveFetchSource() {
-    const hostGate = createHostGate();
+    const hostGate = createHostGate({
+        onRefusalTrip: (host, refusals) => process.stderr.write(
+            `${host} refused ${refusals} connections in a row; not fetching from it for a while\n`
+        ),
+    });
     return (url, pageNum) =>
         fetchSourceContent(url, pageNum, { workerBase: TOOLFORGE_SOURCE_FETCHER_BASE, hostGate });
 }

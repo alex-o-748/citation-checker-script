@@ -69,7 +69,7 @@ import { selectCandidates, CRITERIA, isBlpByCategories } from './article-picker.
 import { runBatch, ARTICLE_OUTCOMES } from './claim-extractor.js';
 import { fetchArticleHtml, hostForWiki, langCodeForWiki } from '../core/wikipedia.js';
 import { fetchSourceContent, STUB_FETCH_ERROR } from '../core/worker.js';
-import { createHostGate, DEFAULT_FETCH_CONCURRENCY } from './host-pool.js';
+import { createHostGate, DEFAULT_FETCH_CONCURRENCY, DEFAULT_REFUSAL_COOLDOWN_MS } from './host-pool.js';
 import { verifyCitation, verifyGroup, verifyLead, verifyUncited, verifyKnowledge, makeModelCaller, ProviderAuthError } from './verifier.js';
 import { isLeadDemotedVerdict } from '../core/lead.js';
 import { isJudgedUnavailable } from '../core/groups.js';
@@ -364,11 +364,20 @@ export async function stubFetchSource() {
 
 // One gate per run, shared by every fetch in it: it is what keeps two
 // concurrent citations whose fallbacks both land on web.archive.org from
-// reaching it at once. See service/host-pool.js.
-function makeLiveFetchSource() {
-    const hostGate = createHostGate();
-    return (url, pageNum) =>
+// reaching it at once, and what stops sending to a host that keeps refusing
+// connections. See service/host-pool.js. The gate rides on the returned
+// function so the summary can report the hosts it stopped sending to.
+function makeLiveFetchSource(stderr) {
+    const hostGate = createHostGate({
+        onRefusalTrip: (host, refusals) => stderr.write(
+            `sweep: ${host} refused ${refusals} connections in a row; not fetching from it for ` +
+            `${DEFAULT_REFUSAL_COOLDOWN_MS / 60000} min (archived citations go to their live URL meanwhile)\n`
+        ),
+    });
+    const fetchSource = (url, pageNum) =>
         fetchSourceContent(url, pageNum, { workerBase: TOOLFORGE_SOURCE_FETCHER_BASE, hostGate });
+    fetchSource.hostGate = hostGate;
+    return fetchSource;
 }
 
 function sleep(ms) {
@@ -722,7 +731,7 @@ export async function runSweep(opts, {
     if (opts.liveSourceFetch) {
         stderr.write(`sweep: fetching real sources via ${TOOLFORGE_SOURCE_FETCHER_BASE}.\n`);
     }
-    const fetchSource = fetchSourceFn ?? (opts.liveSourceFetch ? makeLiveFetchSource() : stubFetchSource);
+    const fetchSource = fetchSourceFn ?? (opts.liveSourceFetch ? makeLiveFetchSource(stderr) : stubFetchSource);
 
     const callModel = makeModelCallerFn({
         provider: opts.provider, apiKey, model: opts.model, workerBase: opts.workerBase,
@@ -807,7 +816,8 @@ export async function runSweep(opts, {
     //
     // `halted` is checked by the producer between articles (so a fatal error
     // stops further fetching, not just further verifying — the property the
-    // old fully-serial loop had for free) and by each worker before acting on
+    // old fully-serial loop had for free; the one article fetched ahead is
+    // aborted, see generateTasks()) and by each worker before acting on
     // a pulled task (so tasks already queued up from an already-fetched
     // article are drained without dispatching new model calls, rather than
     // processed). Tasks already in flight when halted flips are allowed to
@@ -866,14 +876,12 @@ export async function runSweep(opts, {
         };
     }
 
-    // Answers "is fetch or verify the bottleneck" without guessing. `fetchMs`
-    // is true wall-clock time (the producer is the only thing calling
-    // articles.next(), so these deltas never overlap with each other — they
-    // DO overlap with worker time, since fetch(article N+1) and verify
-    // (article N's citations) run concurrently by design, so fetchMs isn't
-    // simply subtractable from the run's total wall-clock; it's a real lower
-    // bound on how much wall-clock fetch time this run paid, comparable directly
-    // against the total). `verifyMs`/`verifyCalls` are summed across
+    // Answers "is fetch or verify the bottleneck" without guessing.
+    // `fetchWaitMs` is wall-clock time the run spent with an article's tasks
+    // all handed out and the next article still being fetched: the part of
+    // fetching that checking did not hide (see generateTasks()'s fetch-ahead).
+    // Near zero means the model is the bottleneck; a large share of the run's
+    // total means fetching is. `verifyMs`/`verifyCalls` are summed across
     // opts.concurrency workers running in parallel — a sum of durations, not
     // wall-clock — so `verifyMs / verifyCalls` is a genuine average per-call
     // latency, but `verifyMs` itself is not a wall-clock figure (divide by
@@ -881,7 +889,8 @@ export async function runSweep(opts, {
     // SOURCE UNAVAILABLE citations and skipped groups, which return near
     // instantly — noted where this prints, not filtered out, to keep this
     // one pass over every task instead of two.
-    const timing = { fetchMs: 0, verifyMs: 0, verifyCalls: 0, verifyMinMs: Infinity, verifyMaxMs: 0 };
+    const timing = { fetchWaitMs: 0, verifyMs: 0, verifyCalls: 0, verifyMinMs: Infinity, verifyMaxMs: 0 };
+    const runStartedAt = Date.now();
 
     // withRetry() (core/retry.js) already exposes onAttemptFailed for
     // exactly this — verifyCitation()/verifyGroup() already pass their
@@ -919,22 +928,44 @@ export async function runSweep(opts, {
         if (ms > timing.verifyMaxMs) timing.verifyMaxMs = ms;
     }
 
+    // Aborted once the run halts: the article being fetched ahead (below)
+    // starts no new source fetch after that, though the ones in flight finish.
+    const fetchAbort = new AbortController();
+
     async function* generateTasks() {
-        // Deliberately not `for await (const article of runBatch(...))`:
-        // for-await-of fetches the *next* value before running the loop
-        // body, so a halted check inside the body would let one extra
-        // article's worth of fetching slip through after halting before it
-        // took effect. Driving runBatch's iterator by hand puts the check
-        // before each fetch instead of after.
+        // Fetch ahead: the next article's fetch starts as soon as this one's
+        // is done, so its sources come in while this article's citations are
+        // checked. It used to start only once every task of this article had
+        // been taken by a worker, which with one worker (the scheduled jobs'
+        // setting until 2026-12-12) meant fetching and checking never
+        // overlapped at all: a sweep's time was the sum of the two rather
+        // than the larger. One article ahead, not more: it bounds the extra
+        // memory to one article's sources.
+        //
+        // Halting is still checked before each article is taken. What it can
+        // no longer prevent is the one fetch already started ahead; that one
+        // is aborted (runBatch's signal: no new source fetches) and its
+        // result dropped. Driving runBatch's iterator by hand rather than with
+        // for-await-of is what keeps that to one article.
         const articles = runBatch(candidates, {
             parseHtml, fetchArticle: fetchArticleFn, fetchSource, langCode: articleLangCode, fetchConcurrency,
+            signal: fetchAbort.signal,
         });
+        let ahead = articles.next();
+        const stop = () => {
+            fetchAbort.abort();
+            // Never awaited now, so a failure in it must not surface as an
+            // unhandled rejection after the run has stopped.
+            ahead.catch(() => {});
+        };
         while (true) {
-            if (halted) return;
-            const fetchStartedAt = Date.now();
-            const { value: article, done } = await articles.next();
-            timing.fetchMs += Date.now() - fetchStartedAt;
+            if (halted) { stop(); return; }
+            const waitStartedAt = Date.now();
+            const { value: article, done } = await ahead;
+            timing.fetchWaitMs += Date.now() - waitStartedAt;
             if (done) return;
+            if (halted) { stop(); return; }
+            ahead = articles.next();
 
             funnel.articles++;
             if (article.outcome !== ARTICLE_OUTCOMES.OK) {
@@ -1420,16 +1451,25 @@ export async function runSweep(opts, {
             : '')
     );
     if (!cleanError) stderr.write(`sweep: wrote clean CSV to ${cleanOut}.\n`);
+    const totalMs = Date.now() - runStartedAt;
     stderr.write(
-        `sweep: timing — fetch (wall-clock, up to ${fetchConcurrency} source(s) at once): ${(timing.fetchMs / 1000).toFixed(3)}s. ` +
+        `sweep: timing — ${(totalMs / 1000).toFixed(3)}s from the first article to the last finding, ` +
+        `${(timing.fetchWaitMs / 1000).toFixed(3)}s of it (${totalMs ? Math.round(100 * timing.fetchWaitMs / totalMs) : 0}%) ` +
+        `waiting on article fetches that checking did not overlap (up to ${fetchConcurrency} source(s) fetched at once; ` +
+        `the next article is fetched while this one is checked). ` +
         `verify: ${timing.verifyCalls} call(s), ${(timing.verifyMs / 1000).toFixed(3)}s summed across ` +
         `${opts.concurrency} concurrent worker(s) (~${timing.verifyCalls ? (timing.verifyMs / timing.verifyCalls).toFixed(0) : 0}ms/call avg, ` +
         `min ${timing.verifyCalls ? timing.verifyMinMs : 0}ms, max ${timing.verifyMaxMs}ms; ` +
-        `includes near-instant short-circuited/skipped tasks, which pull the average and min down). ` +
-        `fetch and verify run concurrently in this pipeline (fetch(article N+1) overlaps verify(article N)), so ` +
-        `these two numbers don't simply add up to the total wall-clock time — compare fetch's figure against the ` +
-        `total run time (e.g. from the shell's own \`time\`) to see how much of it fetch alone accounts for.\n`
+        `includes near-instant short-circuited/skipped tasks, which pull the average and min down).\n`
     );
+    const refusals = fetchSource.hostGate?.refusalStats?.() ?? new Map();
+    if (refusals.size) {
+        stderr.write(
+            `sweep: hosts that refused connections until the sweep stopped sending to them: ` +
+            [...refusals].map(([host, s]) => `${host} (${s.trips} time(s); ${s.notAttempted} request(s) not sent)`).join(', ') +
+            `. Their archived citations were checked against the live URL where it answered.\n`
+        );
+    }
     stderr.write(
         `sweep: retries — ${retryStats.failedAttempts} failed attempt(s) across ${retryStats.callsRetried} call(s) ` +
         `retried at least once, ${(retryStats.backoffMs / 1000).toFixed(3)}s spent sleeping in backoff. This time is ` +

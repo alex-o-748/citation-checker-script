@@ -22,7 +22,9 @@
 //                  `hostGate`, and wraps each request it actually makes. That
 //                  is what catches the convergence the pool cannot see: every
 //                  dead link's fallback goes to archive.org and then
-//                  web.archive.org, whatever host the citation named.
+//                  web.archive.org, whatever host the citation named. It
+//                  also stops sending to a host that keeps refusing
+//                  connections (see "Hosts that keep refusing" below).
 //
 // tf-source-fetcher additionally paces each host at one request per second on
 // its own side (src/rateLimiter.js), so this is a second, client-side layer,
@@ -47,15 +49,107 @@ export function hostOf(url) {
     }
 }
 
+// --- Hosts that keep refusing connections ---
+//
+// core/worker.js retries a refused connection (ECONNREFUSED) on purpose: a
+// publisher that refuses for a while — a firewall reacting to a burst, a
+// server mid-restart — is common, and the retry often gets through. That is
+// right for one citation and very wrong for a host that refuses *everything*.
+//
+// Found 2026-12-12: web.archive.org refused every connection from
+// tf-source-fetcher (archive.org, the availability API, still answered).
+// About half of all sources are web.archive.org links — the URL picker
+// prefers a citation's archived copy — and each one spent four attempts and
+// ~7s of backoff, ~10s in all, in the one queue every web.archive.org request
+// shares, before falling back to the live URL. On a 40-article enwiki sample
+// that is ~3,500 sources, about ten hours of a sweep spent waiting in line to
+// be refused.
+//
+// So the gate counts consecutive refusals per host. After `refusalTrip` in a
+// row, it stops sending that host anything for `refusalCooldownMs` and answers
+// for it at once with a result core/worker.js does not retry (below): an
+// archived citation goes straight to its live URL, a dead link straight past
+// its Wayback snapshot. After the cooldown, the next request is let through;
+// one more refusal closes the host again, anything else clears it.
+export const DEFAULT_REFUSAL_TRIP = 5;
+export const DEFAULT_REFUSAL_COOLDOWN_MS = 5 * 60 * 1000;
+
+const REFUSED = 'ECONNREFUSED';
+
+/** Whether a fetch result says the host refused the connection. */
+export function isRefusal(result) {
+    return Boolean(result) && typeof result === 'object' && result.errorCode === REFUSED;
+}
+
+// What the gate returns instead of calling a host it has stopped sending to.
+// Shaped for core/worker.js: the message starts "fetch failed", so
+// classifyFetchError() files it under publisher_network as before, but is not
+// exactly "fetch failed", so isRetryableProxyResult() does not retry it.
+// tests/host-pool.test.js checks both against the real functions.
+export function notAttemptedResult(host, refusals) {
+    return {
+        content: null,
+        error: `fetch failed (not attempted: ${host} refused the last ${refusals} connections)`,
+        status: null,
+        errorCode: REFUSED,
+        notAttempted: true,
+    };
+}
+
 /**
  * A per-host mutex: `gate(host, fn)` runs `fn` once fewer than `perHost`
  * calls for that host are running, in arrival order, and resolves with its
  * result. Idle hosts are dropped, so the map holds only hosts with work.
+ *
+ * It also stops calling a host that has refused `refusalTrip` connections in
+ * a row (see above); `onRefusalTrip(host, refusals)` is told each time that
+ * happens, and `gate.refusalStats()` reports, per host that tripped, how many
+ * times it did and how many requests were answered without being sent.
+ * `refusalTrip: Infinity` turns this off.
  */
-export function createHostGate({ perHost = 1 } = {}) {
+export function createHostGate({
+    perHost = 1,
+    refusalTrip = DEFAULT_REFUSAL_TRIP,
+    refusalCooldownMs = DEFAULT_REFUSAL_COOLDOWN_MS,
+    onRefusalTrip,
+    now = Date.now,
+} = {}) {
     const hosts = new Map(); // host -> { active, waiters: [resolve] }
+    // host -> { refusals, openUntil }: only hosts whose latest answer was a
+    // refusal, so it stays as small as the set of refusing hosts.
+    const refusing = new Map();
+    const stats = new Map(); // host -> { trips, notAttempted }
 
-    return async function gate(host, fn) {
+    const closed = host => {
+        const r = refusing.get(host);
+        return Boolean(r && r.refusals >= refusalTrip && now() < r.openUntil);
+    };
+    const answerFor = host => {
+        const s = stats.get(host);
+        s.notAttempted++;
+        return notAttemptedResult(host, refusing.get(host).refusals);
+    };
+    const record = (host, result) => {
+        if (!isRefusal(result)) {
+            // A non-object (the Wayback lookup returns a URL or null) says
+            // nothing about refusals either way.
+            if (result && typeof result === 'object') refusing.delete(host);
+            return;
+        }
+        const r = refusing.get(host) ?? { refusals: 0, openUntil: 0 };
+        r.refusals++;
+        refusing.set(host, r);
+        if (r.refusals >= refusalTrip) {
+            r.openUntil = now() + refusalCooldownMs;
+            const s = stats.get(host) ?? { trips: 0, notAttempted: 0 };
+            s.trips++;
+            stats.set(host, s);
+            onRefusalTrip?.(host, r.refusals);
+        }
+    };
+
+    async function gate(host, fn) {
+        if (closed(host)) return answerFor(host);
         let state = hosts.get(host);
         if (!state) {
             state = { active: 0, waiters: [] };
@@ -69,7 +163,11 @@ export function createHostGate({ perHost = 1 } = {}) {
             await new Promise(resolve => state.waiters.push(resolve));
         }
         try {
-            return await fn();
+            // Checked again: the host may have tripped while this call waited.
+            if (closed(host)) return answerFor(host);
+            const result = await fn();
+            record(host, result);
+            return result;
         } finally {
             const next = state.waiters.shift();
             if (next) {
@@ -78,7 +176,10 @@ export function createHostGate({ perHost = 1 } = {}) {
                 hosts.delete(host);
             }
         }
-    };
+    }
+
+    gate.refusalStats = () => new Map([...stats].map(([host, s]) => [host, { ...s }]));
+    return gate;
 }
 
 /**
