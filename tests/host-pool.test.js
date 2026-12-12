@@ -6,6 +6,7 @@ import {
     runHostPool,
     hostOf,
     DEFAULT_FETCH_CONCURRENCY,
+    notAttemptedResult,
 } from '../service/host-pool.js';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -138,4 +139,138 @@ test('a throwing job does not stall the pool', async () => {
 
 test('an empty job list resolves immediately', async () => {
     await runHostPool([], () => { throw new Error('should not run'); }, { concurrency: 4, keyOf: j => j });
+});
+
+// --- Hosts that keep refusing connections ---
+
+const refused = () => ({ content: null, error: 'fetch failed', status: null, errorCode: 'ECONNREFUSED' });
+const fetched = () => ({ content: 'x'.repeat(200), error: null, status: 200 });
+
+// A gate on a hand-moved clock, recording every call it actually makes.
+function refusalGate(options = {}) {
+    const clock = { t: 0 };
+    const trips = [];
+    const gate = createHostGate({
+        refusalTrip: 3, refusalCooldownMs: 1000, now: () => clock.t,
+        onRefusalTrip: (host, n) => trips.push([host, n]), ...options,
+    });
+    const sent = [];
+    const call = (host, answer) => gate(host, async () => { sent.push(host); return answer(); });
+    return { gate, clock, trips, sent, call };
+}
+
+test('a host that refuses refusalTrip times in a row is not called again during the cooldown', async () => {
+    const g = refusalGate();
+    for (let i = 0; i < 3; i++) await g.call('web.archive.org', refused);
+    assert.deepEqual(g.trips, [['web.archive.org', 3]]);
+
+    const result = await g.call('web.archive.org', fetched);
+    assert.equal(g.sent.length, 3, 'the fourth request was answered without being sent');
+    assert.equal(result.content, null);
+    assert.equal(result.notAttempted, true);
+    assert.match(result.error, /^fetch failed \(not attempted: web\.archive\.org refused the last 3 connections\)$/);
+    assert.deepEqual(g.gate.refusalStats().get('web.archive.org'), { trips: 1, notAttempted: 1 });
+});
+
+test('the refusal count is per host and consecutive: any other answer clears it', async () => {
+    const g = refusalGate();
+    await g.call('a.example', refused);
+    await g.call('a.example', refused);
+    await g.call('a.example', fetched);
+    await g.call('a.example', refused);
+    await g.call('a.example', refused);
+    await g.call('b.example', refused);
+    assert.deepEqual(g.trips, [], 'never three refusals in a row from one host');
+    assert.equal(g.sent.length, 6);
+
+    // A 404 or a timeout is an answer about the source, not a refusal.
+    await g.call('a.example', () => ({ content: null, error: 'Source returned HTTP 404', status: 404 }));
+    await g.call('a.example', refused);
+    await g.call('a.example', refused);
+    assert.deepEqual(g.trips, []);
+});
+
+test('a non-object result (the Wayback lookup\'s URL or null) neither counts nor clears', async () => {
+    const g = refusalGate();
+    await g.call('archive.org', refused);
+    await g.call('archive.org', refused);
+    await g.call('archive.org', () => null);
+    await g.call('archive.org', () => 'https://web.archive.org/web/2020id_/https://x.example/');
+    await g.call('archive.org', refused);
+    assert.deepEqual(g.trips, [['archive.org', 3]]);
+});
+
+test('after the cooldown one request goes through: a refusal closes the host again, an answer clears it', async () => {
+    const g = refusalGate();
+    for (let i = 0; i < 3; i++) await g.call('h.example', refused);
+    g.clock.t = 999;
+    await g.call('h.example', fetched);
+    assert.equal(g.sent.length, 3, 'still closed just before the cooldown ends');
+
+    g.clock.t = 1000;
+    await g.call('h.example', refused);
+    assert.equal(g.sent.length, 4, 'one request let through once the cooldown is over');
+    assert.equal(g.trips.length, 2, 'and its refusal closes the host again at once');
+    await g.call('h.example', fetched);
+    assert.equal(g.sent.length, 4);
+
+    g.clock.t = 2000;
+    await g.call('h.example', fetched);
+    await g.call('h.example', fetched);
+    assert.equal(g.sent.length, 6, 'an answer after the cooldown clears it');
+    assert.deepEqual(g.gate.refusalStats().get('h.example'), { trips: 2, notAttempted: 2 });
+});
+
+test('calls already waiting for the host when it trips are answered without being sent', async () => {
+    const g = refusalGate();
+    const pending = Array.from({ length: 6 }, () => g.call('w.example', refused));
+    const results = await Promise.all(pending);
+    assert.equal(g.sent.length, 3);
+    assert.equal(results.filter(r => r.notAttempted).length, 3);
+});
+
+test('refusalTrip: Infinity keeps calling a host however often it refuses', async () => {
+    const g = refusalGate({ refusalTrip: Infinity });
+    for (let i = 0; i < 20; i++) await g.call('w.example', refused);
+    assert.equal(g.sent.length, 20);
+    assert.deepEqual(g.trips, []);
+});
+
+test('core/worker.js does not retry the gate\'s answer, and files it as the publisher\'s network failure', async () => {
+    const { isRetryableProxyResult, classifyFetchError, FETCH_ERROR_KINDS } = await import('../core/worker.js');
+    // The real refusal it replaces is retried; that is the cost being avoided.
+    assert.equal(isRetryableProxyResult(refused()), true);
+    const answer = notAttemptedResult('web.archive.org', 5);
+    assert.equal(isRetryableProxyResult(answer), false);
+    assert.equal(classifyFetchError(answer.error), FETCH_ERROR_KINDS.PUBLISHER_NETWORK);
+});
+
+test('with the gate, a refused archived citation stops costing retries and goes to its live URL', async () => {
+    const { fetchSourceContent } = await import('../core/worker.js');
+    const originalFetch = globalThis.fetch;
+    const proxied = [];
+    globalThis.fetch = async url => {
+        const target = decodeURIComponent(String(url).split('?fetch=')[1] ?? '');
+        proxied.push(new URL(target).host);
+        if (target.startsWith('https://web.archive.org/')) {
+            return { status: 200, json: async () => ({ content: null, error: 'fetch failed', status: null, errorCode: 'ECONNREFUSED' }) };
+        }
+        return { status: 200, json: async () => ({ content: 'live text '.repeat(30), status: 200 }) };
+    };
+    const hostGate = createHostGate({ refusalTrip: 5 });
+    const retry = { minBackoffMs: 0, maxBackoffMs: 0, jitterMs: 0 };
+    try {
+        for (let i = 0; i < 10; i++) {
+            const result = await fetchSourceContent(
+                `https://web.archive.org/web/20200101000000/https://news${i}.example/story`, null,
+                { workerBase: 'https://fetcher.example', hostGate, retry },
+            );
+            assert.ok(result.content, `citation ${i} falls back to its live URL`);
+        }
+        const toArchive = proxied.filter(h => h === 'web.archive.org').length;
+        assert.equal(toArchive, 5, 'four attempts for the first citation, one for the second, then none');
+        assert.equal(proxied.length - toArchive, 10, 'every citation still reaches its live URL');
+    } finally {
+        globalThis.fetch = originalFetch;
+    }
 });

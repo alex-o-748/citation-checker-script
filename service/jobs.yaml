@@ -25,6 +25,17 @@
 # 2Gi: what run-pick-pilot.js needs, and what the sweep fits in since its
 # source cache was bounded (service/claim-extractor.js). Steps run one at a
 # time, each in its own process, so the largest single step sets the size.
+#
+# --concurrency=4 --delay-ms=0: Lift Wing (llm-qwen38-27b through
+# tf-llm-router) tops out at about one call a second from one client, and four
+# calls in flight already reach it. Measured 2026-12-12 on 40 distinct
+# benchmark rows per level: 1 in flight 0.22 calls/s, 4 0.96, 8 1.06, 16 1.11
+# with the slowest tenth of calls at 29s or more. More than four only makes
+# each call wait longer, editors' calls from the userscript included. The
+# run-sweep.js defaults (1, and a 1s pause after each call) date from the
+# Cloudflare Worker route, which 429'd on back-to-back calls; the router
+# doesn't. With them, an enwiki article (~270 model calls) took about 25
+# minutes of model time alone.
 
 - name: ruwiki-sweep
   # 3 articles a week while the schedule is an experiment; raise --max once
@@ -40,7 +51,7 @@
   # pair once /hf answers again.
   command: >-
     node citation-checker-script/service/run-periodic.js --wiki ruwiki --max 3
-    --no-recheck
+    --no-recheck --sweep-arg=--concurrency=4 --sweep-arg=--delay-ms=0
   image: node18
   schedule: "0 3 * * 1"   # Mondays 03:00 UTC
   emails: onfailure
@@ -50,12 +61,13 @@
 - name: enwiki-sweep
   # Same experiment as ruwiki-sweep: 3 articles a week and no recheck, for
   # the reasons given there. A day apart from it, so the two never share the
-  # Wiki Replicas and Lift Wing; a run takes about 2 hours for 3 articles.
+  # Wiki Replicas and Lift Wing; a run took about 2 hours for 3 articles
+  # before --concurrency=4 --delay-ms=0 (see the top of this file).
   # The pick leaves out every enwiki article already in ToolsDB (all earlier
   # enwiki batches were imported on 2026-12-05).
   command: >-
     node citation-checker-script/service/run-periodic.js --wiki enwiki --max 3
-    --no-recheck
+    --no-recheck --sweep-arg=--concurrency=4 --sweep-arg=--delay-ms=0
   image: node18
   schedule: "0 3 * * 2"   # Tuesdays 03:00 UTC
   emails: onfailure
