@@ -449,6 +449,19 @@ const FR_MESSAGES = {
     // Pre-filled wiki edit summary
     'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
         'la source n’appuie pas l’affirmation (vérifié avec [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'Rapports précédents',
+    'Saved in this browser only. Nothing is stored on the wiki.': 'Enregistrés dans ce navigateur uniquement. Rien n’est stocké sur le wiki.',
+    '{time} · this revision': '{time} · cette révision',
+    '{time} · revision {rev}': '{time} · révision {rev}',
+    '{count} citation checked, {flagged} flagged': '{count} citation vérifiée, signalements : {flagged}',
+    '{count} citations checked, {flagged} flagged': '{count} citations vérifiées, signalements : {flagged}',
+    '{done} of {total} citations checked, {flagged} flagged': '{done} sur {total} citations vérifiées, signalements : {flagged}',
+    'Interrupted': 'Interrompu',
+    'In progress in another tab': 'En cours dans un autre onglet',
+    'Interrupted after {done} of {total} citation': 'Interrompu après {done} sur {total} citation',
+    'Interrupted after {done} of {total} citations': 'Interrompu après {done} sur {total} citations',
+    'This report could not be saved in the browser.': 'Ce rapport n’a pas pu être enregistré dans le navigateur.',
 };
 
 // Spanish. es.wikipedia's interface deliberately avoids addressing the
@@ -882,6 +895,19 @@ const ES_MESSAGES = {
     // Pre-filled wiki edit summary
     'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
         'la fuente no respalda la afirmación (comprobado con [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'Informes anteriores',
+    'Saved in this browser only. Nothing is stored on the wiki.': 'Guardados solo en este navegador. No se guarda nada en el wiki.',
+    '{time} · this revision': '{time} · esta revisión',
+    '{time} · revision {rev}': '{time} · revisión {rev}',
+    '{count} citation checked, {flagged} flagged': '{count} cita comprobada, señaladas: {flagged}',
+    '{count} citations checked, {flagged} flagged': '{count} citas comprobadas, señaladas: {flagged}',
+    '{done} of {total} citations checked, {flagged} flagged': '{done} de {total} citas comprobadas, señaladas: {flagged}',
+    'Interrupted': 'Interrumpido',
+    'In progress in another tab': 'En curso en otra pestaña',
+    'Interrupted after {done} of {total} citation': 'Interrumpido tras {done} de {total} cita',
+    'Interrupted after {done} of {total} citations': 'Interrumpido tras {done} de {total} citas',
+    'This report could not be saved in the browser.': 'No se ha podido guardar este informe en el navegador.',
 };
 
 // Russian. Standard MediaWiki UI register: imperative verb forms for
@@ -1311,6 +1337,19 @@ const RU_MESSAGES = {
     // Pre-filled wiki edit summary
     'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
         'источник не подтверждает утверждение (проверено с помощью [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'Предыдущие отчёты',
+    'Saved in this browser only. Nothing is stored on the wiki.': 'Хранятся только в этом браузере. В вики ничего не сохраняется.',
+    '{time} · this revision': '{time} · эта версия',
+    '{time} · revision {rev}': '{time} · версия {rev}',
+    '{count} citation checked, {flagged} flagged': 'Проверено сносок: {count}, отмечено: {flagged}',
+    '{count} citations checked, {flagged} flagged': 'Проверено сносок: {count}, отмечено: {flagged}',
+    '{done} of {total} citations checked, {flagged} flagged': 'Проверено сносок: {done} из {total}, отмечено: {flagged}',
+    'Interrupted': 'Прервано',
+    'In progress in another tab': 'Выполняется в другой вкладке',
+    'Interrupted after {done} of {total} citation': 'Прервано после проверки {done} из {total} сноски',
+    'Interrupted after {done} of {total} citations': 'Прервано после проверки {done} из {total} сносок',
+    'This report could not be saved in the browser.': 'Не удалось сохранить этот отчёт в браузере.',
 };
 
 // Hebrew. Right-to-left: RTL_LANGS below flips the sidebar's text
@@ -1749,6 +1788,19 @@ const HE_MESSAGES = {
     // Pre-filled wiki edit summary
     'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
         'המקור אינו תומך בטענה (נבדק באמצעות [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'דוחות קודמים',
+    'Saved in this browser only. Nothing is stored on the wiki.': 'נשמרים בדפדפן הזה בלבד. שום דבר לא נשמר בוויקי.',
+    '{time} · this revision': '{time} · הגרסה הזו',
+    '{time} · revision {rev}': '{time} · גרסה {rev}',
+    '{count} citation checked, {flagged} flagged': 'נבדקה {count} הערת שוליים, סומנו: {flagged}',
+    '{count} citations checked, {flagged} flagged': 'נבדקו {count} הערות שוליים, סומנו: {flagged}',
+    '{done} of {total} citations checked, {flagged} flagged': 'נבדקו {done} מתוך {total} הערות שוליים, סומנו: {flagged}',
+    'Interrupted': 'הופסק',
+    'In progress in another tab': 'בתהליך בלשונית אחרת',
+    'Interrupted after {done} of {total} citation': 'הופסק לאחר {done} מתוך {total} הערת שוליים',
+    'Interrupted after {done} of {total} citations': 'הופסק לאחר {done} מתוך {total} הערות שוליים',
+    'This report could not be saved in the browser.': 'לא ניתן היה לשמור את הדוח הזה בדפדפן.',
 };
 
 const NL_MESSAGES = {
@@ -2151,6 +2203,19 @@ const NL_MESSAGES = {
     // Pre-filled wiki edit summary
     'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
         'bron ondersteunt bewering niet (gecontroleerd met [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'Eerdere rapporten',
+    'Saved in this browser only. Nothing is stored on the wiki.': 'Alleen in deze browser opgeslagen. Er wordt niets op de wiki bewaard.',
+    '{time} · this revision': '{time} · deze versie',
+    '{time} · revision {rev}': '{time} · versie {rev}',
+    '{count} citation checked, {flagged} flagged': '{count} bronvermelding gecontroleerd, {flagged} gemarkeerd',
+    '{count} citations checked, {flagged} flagged': '{count} bronvermeldingen gecontroleerd, {flagged} gemarkeerd',
+    '{done} of {total} citations checked, {flagged} flagged': '{done} van {total} bronvermeldingen gecontroleerd, {flagged} gemarkeerd',
+    'Interrupted': 'Onderbroken',
+    'In progress in another tab': 'Bezig in een ander tabblad',
+    'Interrupted after {done} of {total} citation': 'Onderbroken na {done} van {total} bronvermelding',
+    'Interrupted after {done} of {total} citations': 'Onderbroken na {done} van {total} bronvermeldingen',
+    'This report could not be saved in the browser.': 'Dit rapport kon niet in de browser worden opgeslagen.',
 };
 
 // Registered UI languages, keyed by the MediaWiki language-code prefix that
@@ -7741,6 +7806,370 @@ async function runKnowledgeCheck({ claims, articleTitle, opening } = {}, deps = 
 function isKnowledgeDoubted(result) {
     return result?.outcome === KNOWLEDGE_OUTCOMES.DOUBTED;
 }
+
+// --- core/saved-reports.js ---
+// Saved Verify All reports: the pure part. A finished (or interrupted) report
+// is kept in the browser as the two texts Copy report produces, so leaving the
+// page doesn't lose it (docs/design-plans/2026-12-11-saved-reports.md, phase 1).
+// Here: the record's shape, its status, which records a finished run replaces,
+// and which ones retention clears out. No storage calls: core/report-store.js
+// is the IndexedDB side, and main.js wires the two together.
+//
+// Rules to keep:
+// - A record is the run's exported texts plus what the list line needs. Never
+//   source text, never the rows as data (that is phase 2, with its own schema).
+// - A record whose run is still going (its Web Lock is held, or, without the
+//   Locks API, it was written to recently) is never replaced or evicted.
+// - A record from a newer schema is never shown, replaced or evicted: a newer
+//   tab wrote it, and an older tab must not destroy it.
+
+const SAVED_REPORT_SCHEMA_VERSION = 1;
+
+const SAVED_REPORT_STATUSES = Object.freeze({
+    RUNNING: 'running',
+    COMPLETE: 'complete',
+    STOPPED: 'stopped',
+    INTERRUPTED: 'interrupted',
+});
+
+const SAVED_REPORT_DAY_MS = 24 * 60 * 60 * 1000;
+
+const SAVED_REPORT_LIMITS = Object.freeze({
+    revisionsPerArticle: 5,
+    reportsPerWiki: 50,
+    maxAgeMs: 90 * SAVED_REPORT_DAY_MS,
+    maxBytes: 20 * 1024 * 1024,
+});
+
+// Without the Web Locks API, a running record not written to for this long
+// belongs to a run that is gone. Longer than the longest retry back-off.
+const STALE_RUN_MS = 10 * 60 * 1000;
+
+// The name of the Web Lock a run holds while it goes.
+function savedRunLockName(runId) {
+    return `sv-report-run-${runId}`;
+}
+
+// The record for one run. `counts` is { done, total, flagged }: citations
+// checked, citations the run set out to check, and claims flagged (partially
+// or not supported). `bytes` is an estimate (UTF-16 code units), enough to
+// keep the store under its size cap.
+function buildSavedReport({
+    runId, userId = null, wiki = '', pageId, title = '', revisionId = null,
+    startedAt, updatedAt, status = SAVED_REPORT_STATUSES.RUNNING,
+    counts = { done: 0, total: 0, flagged: 0 }, uiLang = 'en',
+    wikitext = '', plainText = '',
+}) {
+    const record = {
+        runId: String(runId),
+        schemaVersion: SAVED_REPORT_SCHEMA_VERSION,
+        userId: userId == null ? null : Number(userId),
+        wiki: String(wiki || ''),
+        pageId: Number(pageId),
+        title: String(title || ''),
+        revisionId: revisionId == null ? null : Number(revisionId),
+        startedAt: Number(startedAt),
+        updatedAt: Number(updatedAt ?? startedAt),
+        status,
+        counts: {
+            done: Number(counts.done) || 0,
+            total: Number(counts.total) || 0,
+            flagged: Number(counts.flagged) || 0,
+        },
+        uiLang: String(uiLang || 'en'),
+        wikitext: String(wikitext || ''),
+        plainText: String(plainText || ''),
+        bytes: 0,
+    };
+    record.bytes = JSON.stringify(record).length * 2;
+    return record;
+}
+
+// A record this code can show: the right shape and not from a newer schema.
+function isReadableSavedReport(record) {
+    return Boolean(record)
+        && Number.isInteger(record.schemaVersion)
+        && record.schemaVersion >= 1
+        && record.schemaVersion <= SAVED_REPORT_SCHEMA_VERSION
+        && typeof record.runId === 'string'
+        && typeof record.wikitext === 'string'
+        && typeof record.plainText === 'string';
+}
+
+function isNewerSavedReportSchema(record) {
+    return Boolean(record) && Number.isInteger(record.schemaVersion) && record.schemaVersion > SAVED_REPORT_SCHEMA_VERSION;
+}
+
+// Whether the record's run is still going. `aliveRunIds` is the set of run
+// ids whose lock is held, or null when that can't be known (no Locks API):
+// then a recent write is taken as a sign of life.
+function isRunAlive(record, { aliveRunIds = null, now = Date.now() } = {}) {
+    if (!record || record.status !== SAVED_REPORT_STATUSES.RUNNING) return false;
+    if (aliveRunIds) return aliveRunIds.has(record.runId);
+    return now - Number(record.updatedAt || 0) <= STALE_RUN_MS;
+}
+
+// The status to show: a running record whose run is gone was interrupted.
+function deriveSavedStatus(record, options = {}) {
+    if (record.status !== SAVED_REPORT_STATUSES.RUNNING) return record.status;
+    return isRunAlive(record, options) ? SAVED_REPORT_STATUSES.RUNNING : SAVED_REPORT_STATUSES.INTERRUPTED;
+}
+
+// This article's reports for this account, newest first.
+function savedReportsForPage(records, { pageId, userId = null }) {
+    const user = userId == null ? null : Number(userId);
+    return (records || [])
+        .filter(r => isReadableSavedReport(r) && r.pageId === Number(pageId) && (r.userId ?? null) === user)
+        .sort((a, b) => b.updatedAt - a.updatedAt || b.startedAt - a.startedAt);
+}
+
+// The run ids a finished run replaces: earlier reports of the same revision
+// of the same article, for the same account, whose run is not going. Only a
+// complete or stopped run replaces anything; an interrupted one never does.
+function savedReportsToReplace(records, finished, options = {}) {
+    if (!finished) return [];
+    if (finished.status !== SAVED_REPORT_STATUSES.COMPLETE && finished.status !== SAVED_REPORT_STATUSES.STOPPED) return [];
+    return (records || [])
+        .filter(r => isReadableSavedReport(r)
+            && r.runId !== finished.runId
+            && r.pageId === finished.pageId
+            && r.revisionId === finished.revisionId
+            && (r.userId ?? null) === (finished.userId ?? null)
+            && r.startedAt <= finished.startedAt
+            && !isRunAlive(r, options))
+        .map(r => r.runId);
+}
+
+// The run ids retention clears out, oldest first: anything past the age
+// limit; per article and account, reports of all but the newest few
+// revisions; then, store-wide, anything past the count and the size caps.
+// A running record and a newer-schema record are never chosen, though both
+// count toward the caps.
+function selectSavedReportsForEviction(records, { now = Date.now(), limits = SAVED_REPORT_LIMITS, aliveRunIds = null } = {}) {
+    const evict = new Set();
+    const protectedIds = new Set();
+    for (const r of records || []) {
+        if (!r) continue;
+        if (isNewerSavedReportSchema(r) || isRunAlive(r, { aliveRunIds, now })) protectedIds.add(r.runId);
+    }
+    const candidates = (records || []).filter(r => r && !protectedIds.has(r.runId));
+
+    for (const r of candidates) {
+        if (!isReadableSavedReport(r) || now - Number(r.updatedAt || 0) > limits.maxAgeMs) evict.add(r.runId);
+    }
+
+    // Per article and account: keep the newest `revisionsPerArticle` revisions.
+    const byArticle = new Map();
+    for (const r of candidates) {
+        if (evict.has(r.runId)) continue;
+        const key = `${r.userId ?? ''}|${r.pageId}`;
+        if (!byArticle.has(key)) byArticle.set(key, []);
+        byArticle.get(key).push(r);
+    }
+    for (const list of byArticle.values()) {
+        const newestByRevision = new Map();
+        for (const r of list) {
+            const rev = String(r.revisionId);
+            newestByRevision.set(rev, Math.max(newestByRevision.get(rev) ?? 0, r.updatedAt));
+        }
+        const keep = new Set([...newestByRevision.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, limits.revisionsPerArticle)
+            .map(([rev]) => rev));
+        for (const r of list) if (!keep.has(String(r.revisionId))) evict.add(r.runId);
+    }
+
+    // Store-wide: count and size. What can't be evicted takes its room
+    // first; the rest is kept newest first while it fits.
+    let count = 0;
+    let bytes = 0;
+    for (const r of records || []) {
+        if (!r || !protectedIds.has(r.runId)) continue;
+        count += 1;
+        bytes += Number(r.bytes) || 0;
+    }
+    const remaining = candidates
+        .filter(r => !evict.has(r.runId))
+        .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+    for (const r of remaining) {
+        const size = Number(r.bytes) || 0;
+        if (count + 1 > limits.reportsPerWiki || bytes + size > limits.maxBytes) {
+            evict.add(r.runId);
+            continue;
+        }
+        count += 1;
+        bytes += size;
+    }
+    return [...evict];
+}
+
+// --- core/report-store.js ---
+// Saved Verify All reports: the IndexedDB side (see core/saved-reports.js for
+// the records themselves, and docs/design-plans/2026-12-11-saved-reports.md).
+//
+// Every method resolves and none throws. Storage can be missing or refused
+// (a private window, blocked site data, a full disk, another tab upgrading
+// the database), and a failure here must cost the saved copy, never the live
+// report. `indexedDB` is injected so the tests can pass fake-indexeddb, and
+// so a page without it gets a store that saves nothing.
+//
+// Two object stores: `reports` (keyed by runId, indexed by pageId) and `meta`,
+// which holds, per account, when the reports were last cleared. A running tab
+// reads that in the same transaction as each write, so a clear in one tab
+// stops another tab's run from putting its report back a second later.
+
+const REPORT_DB_NAME = 'sourceVerifierReports';
+const REPORT_DB_VERSION = 1;
+const REPORT_STORE_REPORTS = 'reports';
+const REPORT_STORE_META = 'meta';
+
+function reportClearedKey(userId) {
+    return `cleared:${userId == null ? '' : userId}`;
+}
+
+function idbRequestResult(request) {
+    return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+function idbTransactionDone(tx) {
+    return new Promise((resolve, reject) => {
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('transaction aborted'));
+    });
+}
+
+// Returns the store. With no usable `indexedDB` it is a store that keeps
+// nothing: put() reports { ok: false }, the reads come back empty.
+function openReportStore({ indexedDB: idb = null, dbName = REPORT_DB_NAME } = {}) {
+    let dbPromise = null;
+
+    function open() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve) => {
+            if (!idb || typeof idb.open !== 'function') return resolve(null);
+            let request;
+            try {
+                request = idb.open(dbName, REPORT_DB_VERSION);
+            } catch (e) {
+                return resolve(null);
+            }
+            request.onupgradeneeded = () => {
+                const db = request.result;
+                if (!db.objectStoreNames.contains(REPORT_STORE_REPORTS)) {
+                    const reports = db.createObjectStore(REPORT_STORE_REPORTS, { keyPath: 'runId' });
+                    reports.createIndex('pageId', 'pageId', { unique: false });
+                }
+                if (!db.objectStoreNames.contains(REPORT_STORE_META)) db.createObjectStore(REPORT_STORE_META, { keyPath: 'key' });
+            };
+            request.onsuccess = () => {
+                const db = request.result;
+                // Another tab is upgrading the database: let it, and stop
+                // saving here rather than block it.
+                db.onversionchange = () => {
+                    try { db.close(); } catch (e) {}
+                    dbPromise = Promise.resolve(null);
+                };
+                resolve(db);
+            };
+            request.onerror = () => resolve(null);
+            request.onblocked = () => resolve(null);
+        });
+        return dbPromise;
+    }
+
+    // Runs `fn(tx)` in one transaction; resolves to its value, or to
+    // `fallback` when storage is missing or anything fails.
+    async function run(storeNames, mode, fn, fallback) {
+        try {
+            const db = await open();
+            if (!db) return typeof fallback === 'function' ? fallback(null) : fallback;
+            const tx = db.transaction(storeNames, mode);
+            const done = idbTransactionDone(tx);
+            const value = await fn(tx);
+            await done;
+            return value;
+        } catch (e) {
+            return typeof fallback === 'function' ? fallback(e) : fallback;
+        }
+    }
+
+    return {
+        async available() {
+            return Boolean(await open());
+        },
+
+        // Writes the record unless this account's reports were cleared after
+        // its run started; then the record is deleted instead. Resolves to
+        // { ok: true }, { ok: false, cleared: true } or { ok: false, error }
+        // (error.name 'QuotaExceededError' when the disk or quota is full).
+        put(record) {
+            return run([REPORT_STORE_REPORTS, REPORT_STORE_META], 'readwrite', async (tx) => {
+                const meta = await idbRequestResult(tx.objectStore(REPORT_STORE_META).get(reportClearedKey(record.userId)));
+                if (meta && Number(meta.at) >= Number(record.startedAt)) {
+                    tx.objectStore(REPORT_STORE_REPORTS).delete(record.runId);
+                    return { ok: false, cleared: true };
+                }
+                tx.objectStore(REPORT_STORE_REPORTS).put(record);
+                return { ok: true };
+            }, (error) => ({ ok: false, error: error || null }));
+        },
+
+        get(runId) {
+            return run([REPORT_STORE_REPORTS], 'readonly', (tx) => idbRequestResult(tx.objectStore(REPORT_STORE_REPORTS).get(runId)), null);
+        },
+
+        list() {
+            return run([REPORT_STORE_REPORTS], 'readonly', (tx) => idbRequestResult(tx.objectStore(REPORT_STORE_REPORTS).getAll()), [])
+                .then(rows => rows || []);
+        },
+
+        listForPage(pageId) {
+            return run([REPORT_STORE_REPORTS], 'readonly', (tx) => idbRequestResult(tx.objectStore(REPORT_STORE_REPORTS).index('pageId').getAll(Number(pageId))), [])
+                .then(rows => rows || []);
+        },
+
+        // Resolves to true when every id was deleted.
+        delete(runIds) {
+            const ids = (runIds || []).filter(id => id != null);
+            if (!ids.length) return Promise.resolve(true);
+            return run([REPORT_STORE_REPORTS], 'readwrite', (tx) => {
+                const store = tx.objectStore(REPORT_STORE_REPORTS);
+                for (const id of ids) store.delete(id);
+                return true;
+            }, false);
+        },
+
+        // Deletes every report of this account, and records when, so a run
+        // still going in another tab doesn't write its report back.
+        // Resolves to the number deleted, or -1 on failure.
+        clear(userId, now = Date.now()) {
+            const user = userId == null ? null : Number(userId);
+            return run([REPORT_STORE_REPORTS, REPORT_STORE_META], 'readwrite', async (tx) => {
+                const store = tx.objectStore(REPORT_STORE_REPORTS);
+                const rows = (await idbRequestResult(store.getAll())) || [];
+                let deleted = 0;
+                for (const r of rows) {
+                    if ((r.userId ?? null) !== user) continue;
+                    store.delete(r.runId);
+                    deleted += 1;
+                }
+                tx.objectStore(REPORT_STORE_META).put({ key: reportClearedKey(user), at: now });
+                return deleted;
+            }, -1);
+        },
+
+        // When this account's reports were last cleared (0 if never).
+        clearedAt(userId) {
+            const user = userId == null ? null : Number(userId);
+            return run([REPORT_STORE_META], 'readonly', (tx) => idbRequestResult(tx.objectStore(REPORT_STORE_META).get(reportClearedKey(user))), null)
+                .then(meta => Number(meta?.at) || 0);
+        },
+    };
+}
 // </core-injected>
 
 // Cap for manually-pasted source text. Unlike fetched sources — which the
@@ -7932,6 +8361,15 @@ function useToolforgeSourceFetcher() {
             this.reportUncited = null;
             this.reportStopped = null;
             this.reportDurationMs = 0;
+            // Saved reports (core/saved-reports.js, core/report-store.js):
+            // each Verify All run's two exported texts are kept in this
+            // browser as it goes, so leaving the page doesn't lose them, and
+            // the main view lists them under "Previous reports". savedRun is
+            // the current run's saving state; savedReportList what the list
+            // shows.
+            this.reportStore = openReportStore({ indexedDB: this.browserIndexedDB() });
+            this.savedRun = null;
+            this.savedReportList = [];
 
             this.init();
         }
@@ -8084,6 +8522,7 @@ function useToolforgeSourceFetcher() {
                         </div>
                         <div id="verifier-controls">
                             <div id="verifier-buttons-container"></div>
+                            <div id="verifier-saved-reports"></div>
                         </div>
                         <div id="verifier-report-view" style="display:none;">
                             <div id="verifier-report-bar">
@@ -8128,6 +8567,7 @@ function useToolforgeSourceFetcher() {
             
             this.makeResizable();
             this.renderUiState();
+            this.renderSavedReports();
         }
 
         // The logo mark from assets/logo/sv_logo.svg, wordmark omitted (the
@@ -9012,11 +9452,13 @@ function useToolforgeSourceFetcher() {
                    bar and the chips that are its legend. No tinted pills, no
                    italics, no small capitals: each of those was one more kind
                    of text for the eye to sort out. */
+                #verifier-saved-reports,
                 #verifier-report-view {
                     font-size: 13px;
                     line-height: 1.45;
                     color: var(--sv-ink);
                 }
+                #verifier-saved-reports button,
                 #verifier-report-view button {
                     margin: 0;
                     padding: 0;
@@ -9026,13 +9468,17 @@ function useToolforgeSourceFetcher() {
                     border: none;
                     cursor: pointer;
                 }
+                #verifier-saved-reports summary,
                 #verifier-report-view summary {
                     list-style: none;
                     cursor: pointer;
                 }
+                #verifier-saved-reports summary::-webkit-details-marker,
                 #verifier-report-view summary::-webkit-details-marker {
                     display: none;
                 }
+                #verifier-saved-reports button:focus-visible,
+                #verifier-saved-reports summary:focus-visible,
                 #verifier-report-view button:focus-visible,
                 #verifier-report-view summary:focus-visible {
                     outline: 2px solid var(--sv-accent-fg);
@@ -9042,6 +9488,7 @@ function useToolforgeSourceFetcher() {
                 /* Every disclosure in the report (a section, a row, a folded
                    list, the Copy menu) uses this chevron: it points along the
                    text while closed and down while open. */
+                #verifier-saved-reports .sv-chevron,
                 #verifier-report-view .sv-chevron {
                     display: inline-block;
                     flex-shrink: 0;
@@ -9052,6 +9499,7 @@ function useToolforgeSourceFetcher() {
                     transform: rotate(-45deg);
                     transition: transform 0.12s;
                 }
+                #source-verifier-sidebar[dir="rtl"] #verifier-saved-reports .sv-chevron,
                 #source-verifier-sidebar[dir="rtl"] #verifier-report-view .sv-chevron {
                     transform: rotate(135deg);
                 }
@@ -9062,6 +9510,7 @@ function useToolforgeSourceFetcher() {
                     transform: rotate(-45deg);
                 }
                 #source-verifier-sidebar #verifier-report-view details[open] > summary > .sv-chevron,
+                #source-verifier-sidebar #verifier-saved-reports .sv-menu > summary > .sv-chevron,
                 #source-verifier-sidebar #verifier-report-view .sv-menu > summary > .sv-chevron,
                 #source-verifier-sidebar #verifier-report-view .sv-finding.sv-expanded > .sv-finding-head .sv-chevron {
                     margin-block-start: -3px;
@@ -9109,6 +9558,7 @@ function useToolforgeSourceFetcher() {
 
                 /* One pill for every small control: the bar's buttons, the
                    filter chips, the sort order. */
+                #verifier-saved-reports .sv-btn,
                 #verifier-report-view .sv-btn,
                 #verifier-report-view .sv-chip {
                     display: inline-flex;
@@ -9123,6 +9573,7 @@ function useToolforgeSourceFetcher() {
                     border: 1px solid var(--sv-border-chip);
                     border-radius: 13px;
                 }
+                #verifier-saved-reports .sv-btn:hover,
                 #verifier-report-view .sv-btn:hover,
                 #verifier-report-view .sv-chip:hover {
                     border-color: var(--sv-border-chip-hover);
@@ -9168,9 +9619,11 @@ function useToolforgeSourceFetcher() {
 
                 /* The Copy report menu: a <details> whose list floats under
                    its button. */
+                #verifier-saved-reports .sv-menu,
                 #verifier-report-view .sv-menu {
                     position: relative;
                 }
+                #verifier-saved-reports .sv-menu-list,
                 #verifier-report-view .sv-menu-list {
                     position: absolute;
                     inset-block-start: calc(100% + 4px);
@@ -9185,12 +9638,15 @@ function useToolforgeSourceFetcher() {
                     border-radius: 6px;
                     box-shadow: 0 2px 8px var(--sv-shadow);
                 }
+                #verifier-saved-reports .sv-menu-list button,
                 #verifier-report-view .sv-menu-list button {
                     padding: 5px 12px;
                     font-size: 12px;
                     text-align: start;
                     white-space: nowrap;
                 }
+                #verifier-saved-reports .sv-menu-list button:hover,
+                #verifier-saved-reports .sv-menu-list button:focus-visible,
                 #verifier-report-view .sv-menu-list button:hover,
                 #verifier-report-view .sv-menu-list button:focus-visible {
                     background: var(--sv-bg-2);
@@ -9587,6 +10043,39 @@ function useToolforgeSourceFetcher() {
                 }
                 .sv-lead-section {
                     color: var(--sv-ink-4);
+                }
+
+                /* Previous reports, under Verify All in the main view: a
+                   line per saved report, with the report bar's own Copy
+                   report menu. */
+                #verifier-saved-reports:empty {
+                    display: none;
+                }
+                #verifier-saved-reports {
+                    margin-top: 12px;
+                    padding-top: 10px;
+                    border-top: 1px solid var(--sv-border);
+                }
+                .sv-saved-title {
+                    font-weight: 600;
+                }
+                .sv-saved-note,
+                .sv-saved-counts {
+                    font-size: 12px;
+                    color: var(--sv-ink-4);
+                }
+                .sv-saved-report {
+                    display: flex;
+                    align-items: flex-start;
+                    justify-content: space-between;
+                    gap: 12px;
+                    margin-top: 10px;
+                }
+                .sv-saved-text {
+                    min-width: 0;
+                }
+                .sv-saved-copy {
+                    flex-shrink: 0;
                 }
 
                 /* The run's own facts, at the foot of the report. */
@@ -10740,6 +11229,8 @@ function useToolforgeSourceFetcher() {
                 this.hideSidebar();
             });
 
+            this.attachSavedReportHandlers();
+
             // Other tools dock panels to this edge too (CNfirmed, say);
             // using ours puts it back on top.
             const sidebar = document.getElementById('source-verifier-sidebar');
@@ -11355,6 +11846,7 @@ function useToolforgeSourceFetcher() {
             this.renderUiState();
             this.refreshOverrideButton();
             this.updateButtonVisibility();
+            this.renderSavedReports();
         }
 
         // While a run is going, the report's bar says what it is doing and
@@ -11966,7 +12458,12 @@ function useToolforgeSourceFetcher() {
                 lines.push(this.t('Not checked: {count} (claim too short, or the check failed).', { count: counts.notChecked }));
             }
             if (this.reportStopped) {
-                lines.push(this.t(this.reportStopped.total === 1 ? 'Cancelled after {done} of {total} citation' : 'Cancelled after {done} of {total} citations', this.reportStopped) + '.');
+                // An interrupted run is one whose page was left mid-run: the
+                // saved copy says so, rather than that someone pressed Stop.
+                const key = this.reportStopped.interrupted
+                    ? (this.reportStopped.total === 1 ? 'Interrupted after {done} of {total} citation' : 'Interrupted after {done} of {total} citations')
+                    : (this.reportStopped.total === 1 ? 'Cancelled after {done} of {total} citation' : 'Cancelled after {done} of {total} citations');
+                lines.push(this.t(key, this.reportStopped) + '.');
             }
             return lines;
         }
@@ -12024,6 +12521,10 @@ function useToolforgeSourceFetcher() {
 
         async copyReportToClipboard(format) {
             const text = format === 'wikitext' ? this.generateWikitextReport() : this.generatePlainTextReport();
+            return this.copyTextToClipboard(text);
+        }
+
+        async copyTextToClipboard(text) {
             try {
                 await navigator.clipboard.writeText(text);
                 mw.notify(this.t('Report copied to clipboard!'), { type: 'info', autoHide: true, autoHideSeconds: 3 });
@@ -13384,6 +13885,284 @@ function useToolforgeSourceFetcher() {
             return mergeReportUnits(this.reportResults, this.reportGroupResults);
         }
 
+        // ========================================
+        // SAVED REPORTS (core/saved-reports.js, core/report-store.js)
+        // ========================================
+        // A Verify All run's two exported texts, kept in this browser as the
+        // run goes: the leave-page prompt protects a run, nothing else
+        // protected a finished report. Always on, with no setting; retention
+        // (selectSavedReportsForEviction()) bounds what is kept. Every storage
+        // call resolves, so a failure costs the saved copy, never the report.
+
+        browserIndexedDB() {
+            try {
+                return typeof indexedDB !== 'undefined' ? indexedDB : null;
+            } catch (e) {
+                // Blocked site data can make the getter itself throw.
+                return null;
+            }
+        }
+
+        savedReportIdentity() {
+            try {
+                return {
+                    userId: mw.config.get('wgUserId') ?? null,
+                    wiki: mw.config.get('wgDBname') || '',
+                    pageId: Number(mw.config.get('wgArticleId')) || 0,
+                    title: mw.config.get('wgPageName') || '',
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Starts saving this run. A check run alone (the lead's, or the
+        // uncited text's) is not saved: its exports hold no citations.
+        beginSavedReport({ total, noCitations }) {
+            if (this.savedRun && this.savedRun.timer) clearTimeout(this.savedRun.timer);
+            this.savedRun = null;
+            if (noCitations) return;
+            const identity = this.savedReportIdentity();
+            if (!identity || !identity.pageId) return;
+            const run = {
+                ...identity,
+                runId: newCheckId(),
+                revisionId: this.reportRevisionId,
+                startedAt: Date.now(),
+                total,
+                timer: null,
+                stopped: false,
+                finished: false,
+                quotaRetried: false,
+                releaseLock: null,
+            };
+            this.savedRun = run;
+            // Held while the run goes, so another tab can tell a run still
+            // going from one whose page was closed (deriveSavedStatus()).
+            try {
+                if (typeof navigator !== 'undefined' && navigator.locks && navigator.locks.request) {
+                    navigator.locks.request(savedRunLockName(run.runId), () => run.finished
+                        ? Promise.resolve()
+                        : new Promise(resolve => { run.releaseLock = resolve; })).catch(() => {});
+                }
+            } catch (e) {}
+            if (!this.savedReportPagehide) {
+                this.savedReportPagehide = () => this.flushReportSave();
+                window.addEventListener('pagehide', this.savedReportPagehide);
+            }
+            this.flushReportSave();
+        }
+
+        // Coalesces the per-row saves: at most one write every 2 s.
+        scheduleReportSave() {
+            const run = this.savedRun;
+            if (!run || run.stopped || run.timer) return;
+            run.timer = setTimeout(() => {
+                run.timer = null;
+                this.flushReportSave();
+            }, 2000);
+        }
+
+        savedReportCounts() {
+            const flagged = this.getCountedReportUnits()
+                .filter(u => u.verdict === 'NOT SUPPORTED' || u.verdict === 'PARTIALLY SUPPORTED').length;
+            return { done: this.reportResults.length, total: this.savedRun ? this.savedRun.total : this.reportResults.length, flagged };
+        }
+
+        // The two exports as they stand. Mid-run they are written as if the
+        // run had been interrupted here, which is what they will be if the
+        // page goes now; the run's last save replaces them.
+        savedReportTexts(running) {
+            const stopped = this.reportStopped;
+            const done = this.reportResults.length;
+            const total = this.savedRun ? this.savedRun.total : done;
+            if (running && done < total) this.reportStopped = { done, total, interrupted: true };
+            try {
+                return { wikitext: this.generateWikitextReport(), plainText: this.generatePlainTextReport() };
+            } finally {
+                this.reportStopped = stopped;
+            }
+        }
+
+        // Writes the current run's record. Writes of one run go one at a
+        // time, in order, so the run's last save is the one that stays.
+        // Resolves to the record, or to null when nothing was saved.
+        flushReportSave(status = SAVED_REPORT_STATUSES.RUNNING) {
+            const run = this.savedRun;
+            if (!run || run.stopped) return Promise.resolve(null);
+            if (run.timer) {
+                clearTimeout(run.timer);
+                run.timer = null;
+            }
+            run.writing = (run.writing || Promise.resolve()).then(() => this.writeSavedRun(run, status));
+            return run.writing;
+        }
+
+        async writeSavedRun(run, status) {
+            if (run.stopped) return null;
+            let record;
+            try {
+                record = buildSavedReport({
+                    runId: run.runId,
+                    userId: run.userId,
+                    wiki: run.wiki,
+                    pageId: run.pageId,
+                    title: run.title,
+                    revisionId: run.revisionId,
+                    startedAt: run.startedAt,
+                    updatedAt: Date.now(),
+                    status,
+                    counts: this.savedReportCounts(),
+                    uiLang: this.lang,
+                    ...this.savedReportTexts(status === SAVED_REPORT_STATUSES.RUNNING),
+                });
+            } catch (e) {
+                console.warn('[Verifier] Could not build the saved report:', e);
+                return null;
+            }
+            let result = await this.reportStore.put(record);
+            if (!result.ok && result.error && result.error.name === 'QuotaExceededError' && !run.quotaRetried) {
+                run.quotaRetried = true;
+                await this.pruneSavedReports();
+                result = await this.reportStore.put(record);
+            }
+            if (result.ok) return record;
+            run.stopped = true;
+            // No storage at all (a private window) is not worth a notice on
+            // every run; a store that exists but refused the write is.
+            if (!result.cleared && await this.reportStore.available()) {
+                mw.notify(this.t('This report could not be saved in the browser.'), { type: 'warn', autoHide: true });
+            }
+            return null;
+        }
+
+        // The run's last save, then the clear-out: earlier reports of the
+        // same revision, and whatever retention says.
+        async finishSavedReport(status) {
+            const run = this.savedRun;
+            if (!run) return;
+            const record = await this.flushReportSave(status);
+            run.stopped = true;
+            run.finished = true;
+            if (run.releaseLock) run.releaseLock();
+            if (record) {
+                const alive = await this.aliveSavedRunIds();
+                const replace = savedReportsToReplace(await this.reportStore.list(), record, { aliveRunIds: alive });
+                if (replace.length) await this.reportStore.delete(replace);
+                await this.pruneSavedReports();
+            }
+            this.renderSavedReports();
+        }
+
+        // The run ids whose run lock is held, or null without the Locks API.
+        async aliveSavedRunIds() {
+            try {
+                if (typeof navigator === 'undefined' || !navigator.locks || !navigator.locks.query) return null;
+                const { held = [] } = await navigator.locks.query();
+                const prefix = savedRunLockName('');
+                return new Set(held.map(l => l && l.name).filter(n => n && n.startsWith(prefix)).map(n => n.slice(prefix.length)));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async pruneSavedReports() {
+            const ids = selectSavedReportsForEviction(await this.reportStore.list(), { aliveRunIds: await this.aliveSavedRunIds() });
+            if (ids.length) await this.reportStore.delete(ids);
+        }
+
+        formatSavedTime(ms) {
+            try {
+                return new Intl.DateTimeFormat(this.lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+            } catch (e) {
+                return new Date(ms).toLocaleString();
+            }
+        }
+
+        // "Previous reports" in the main view: this article's saved reports,
+        // newest first, each with the report bar's own Copy report menu.
+        async renderSavedReports() {
+            const el = document.getElementById('verifier-saved-reports');
+            if (!el) return;
+            const identity = this.savedReportIdentity();
+            let reports = [];
+            if (identity && identity.pageId) {
+                const rows = await this.reportStore.listForPage(identity.pageId);
+                const alive = await this.aliveSavedRunIds();
+                // This tab's own run, while it goes, is the live report.
+                const own = this.reportRunning && this.savedRun ? this.savedRun.runId : null;
+                reports = savedReportsForPage(rows, identity)
+                    .filter(r => r.runId !== own)
+                    .map(record => ({ record, status: deriveSavedStatus(record, { aliveRunIds: alive }) }));
+            }
+            this.savedReportList = reports;
+            if (!reports.length) {
+                el.innerHTML = '';
+                return;
+            }
+            el.innerHTML = `<div class="sv-saved-title">${this.escapeHtml(this.t('Previous reports'))}</div>`
+                + `<div class="sv-saved-note">${this.escapeHtml(this.t('Saved in this browser only. Nothing is stored on the wiki.'))}</div>`
+                + reports.map(({ record, status }) => this.savedReportItemHtml(record, status)).join('');
+        }
+
+        savedReportItemHtml(record, status) {
+            const time = this.formatSavedTime(record.updatedAt);
+            const when = record.revisionId == null
+                ? time
+                : record.revisionId === this.getArticleRevisionId()
+                    ? this.t('{time} · this revision', { time })
+                    : this.t('{time} · revision {rev}', { time, rev: record.revisionId });
+            const { done, total, flagged } = record.counts || {};
+            let counts;
+            if (status === SAVED_REPORT_STATUSES.RUNNING) {
+                counts = this.t('In progress in another tab');
+            } else if (done < total) {
+                counts = this.t('{done} of {total} citations checked, {flagged} flagged', { done, total, flagged });
+            } else {
+                counts = this.t(done === 1 ? '{count} citation checked, {flagged} flagged' : '{count} citations checked, {flagged} flagged', { count: done, flagged });
+            }
+            if (status === SAVED_REPORT_STATUSES.INTERRUPTED) counts += ` · ${this.t('Interrupted')}`;
+            return `<div class="sv-saved-report" data-run-id="${this.escapeHtml(record.runId)}">`
+                + `<div class="sv-saved-text"><div class="sv-saved-when">${this.escapeHtml(when)}</div>`
+                + `<div class="sv-saved-counts">${this.escapeHtml(counts)}</div></div>`
+                + `<details class="sv-menu sv-saved-copy"><summary class="sv-btn">${this.escapeHtml(this.t('Copy report'))}<span class="sv-chevron"></span></summary>`
+                + `<div class="sv-menu-list"><button type="button" data-format="wikitext">${this.escapeHtml(this.t('Wikitext'))}</button>`
+                + `<button type="button" data-format="plaintext">${this.escapeHtml(this.t('Plain text'))}</button></div></details></div>`;
+        }
+
+        // Copy report on a saved report does what it does on the live one:
+        // the text goes to the clipboard.
+        attachSavedReportHandlers() {
+            const el = document.getElementById('verifier-saved-reports');
+            if (!el) return;
+            const closeMenus = (except) => el.querySelectorAll('.sv-menu[open]').forEach(m => { if (m !== except) m.open = false; });
+            el.addEventListener('click', (e) => {
+                const summary = e.target.closest('.sv-menu > summary');
+                if (summary) closeMenus(summary.parentElement);
+                const item = e.target.closest('[data-format]');
+                if (!item) return;
+                const runId = item.closest('[data-run-id]')?.dataset.runId;
+                const entry = this.savedReportList.find(x => x.record.runId === runId);
+                closeMenus(null);
+                if (!entry) return;
+                this.copyTextToClipboard(item.dataset.format === 'wikitext' ? entry.record.wikitext : entry.record.plainText);
+            });
+            el.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                const open = e.target.closest('.sv-menu[open]');
+                if (!open) return;
+                open.open = false;
+                open.querySelector('summary').focus();
+            });
+            document.addEventListener('click', (e) => {
+                if (!el.contains(e.target)) closeMenus(null);
+            });
+            // Another tab may have saved or finished a report meanwhile.
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && !this.reportMode && !this.settingsOpen) this.renderSavedReports();
+            });
+        }
+
         // Ask before the tab is closed, reloaded or navigated away while a
         // Verify All run is going: nothing of a report survives the page, so
         // leaving mid-run throws away every call made so far. The browser
@@ -13492,6 +14271,7 @@ function useToolforgeSourceFetcher() {
             this.showReportView();
             this.reportStopped = null;
             this.reportDurationMs = 0;
+            this.beginSavedReport({ total: citations.length, noCitations });
             document.getElementById('verifier-report-results').innerHTML = '';
             document.getElementById('verifier-report-summary').innerHTML = '';
             document.getElementById('verifier-report-meta').innerHTML = '';
@@ -13710,6 +14490,7 @@ function useToolforgeSourceFetcher() {
                     this.renderReportCard(result, this.reportResults.length - 1);
                     this.renderReportSummary();
                     this.applyReportFilters();
+                    this.scheduleReportSave();
                 }
 
                 completed++;
@@ -13772,6 +14553,7 @@ function useToolforgeSourceFetcher() {
             this.renderReportBar();
             this.renderReportSummary();
             this.updateButtonVisibility();
+            this.finishSavedReport(this.reportStopped ? SAVED_REPORT_STATUSES.STOPPED : SAVED_REPORT_STATUSES.COMPLETE);
         }
 
         findSectionNumber(refElement) {
