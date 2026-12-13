@@ -699,7 +699,7 @@ Rules the code depends on:
 ## Development Workflow
 
 - **Tests:** `node --test` via `npm test` from the repo root, runs everything in `tests/**/*.test.js`. New helpers should get a sibling `*.test.js` file. Behavioral validation also goes through the benchmark suite against the human-labeled citation dataset.
-- **No test/build CI** is wired up. The GitHub Actions workflows are scheduled jobs (talk-page scraper, edit-log sweep, feedback triage and monitor) plus the comment-triggered opencode agent.
+- **No test/build CI** is wired up. The GitHub Actions workflows are scheduled jobs (talk-page scraper, edit-log sweep, feedback triage and monitor), plus `feedback-commands.yml`, which applies the owner's replies on feedback digest issues.
 - **No linter** configured
 - **Branching:** Feature branches off `main`, merged via pull requests
 - **Deployment:** Deployed as a Wikipedia User Script (`User:Alaexis/AI_Source_Verification`) with USync for auto-updates
