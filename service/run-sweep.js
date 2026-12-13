@@ -69,7 +69,7 @@ import { selectCandidates, CRITERIA, isBlpByCategories } from './article-picker.
 import { runBatch, ARTICLE_OUTCOMES } from './claim-extractor.js';
 import { fetchArticleHtml, hostForWiki, langCodeForWiki } from '../core/wikipedia.js';
 import { fetchSourceContent, STUB_FETCH_ERROR } from '../core/worker.js';
-import { createHostGate, DEFAULT_FETCH_CONCURRENCY, DEFAULT_REFUSAL_COOLDOWN_MS } from './host-pool.js';
+import { createHostGate, DEFAULT_FETCH_CONCURRENCY } from './host-pool.js';
 import { verifyCitation, verifyGroup, verifyLead, verifyUncited, verifyKnowledge, makeModelCaller, ProviderAuthError } from './verifier.js';
 import { isLeadDemotedVerdict } from '../core/lead.js';
 import { isJudgedUnavailable } from '../core/groups.js';
@@ -369,9 +369,9 @@ export async function stubFetchSource() {
 // function so the summary can report the hosts it stopped sending to.
 function makeLiveFetchSource(stderr) {
     const hostGate = createHostGate({
-        onRefusalTrip: (host, refusals) => stderr.write(
-            `sweep: ${host} refused ${refusals} connections in a row; not fetching from it for ` +
-            `${DEFAULT_REFUSAL_COOLDOWN_MS / 60000} min (archived citations go to their live URL meanwhile)\n`
+        onRefusalTrip: (host, refusals, cooldownMs) => stderr.write(
+            `sweep: ${host} refused or rate-limited ${refusals} request(s) in a row; not fetching from it for ` +
+            `${Math.round(cooldownMs / 1000)}s (archived citations go to their live URL meanwhile)\n`
         ),
     });
     const fetchSource = (url, pageNum) =>
@@ -1465,7 +1465,7 @@ export async function runSweep(opts, {
     const refusals = fetchSource.hostGate?.refusalStats?.() ?? new Map();
     if (refusals.size) {
         stderr.write(
-            `sweep: hosts that refused connections until the sweep stopped sending to them: ` +
+            `sweep: hosts that refused connections or answered 429 until the sweep paused sending to them: ` +
             [...refusals].map(([host, s]) => `${host} (${s.trips} time(s); ${s.notAttempted} request(s) not sent)`).join(', ') +
             `. Their archived citations were checked against the live URL where it answered.\n`
         );

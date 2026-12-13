@@ -104,8 +104,9 @@ async function stubFetchSource() {
 // refusing connections.
 function makeLiveFetchSource() {
     const hostGate = createHostGate({
-        onRefusalTrip: (host, refusals) => process.stderr.write(
-            `${host} refused ${refusals} connections in a row; not fetching from it for a while\n`
+        onRefusalTrip: (host, refusals, cooldownMs) => process.stderr.write(
+            `${host} refused or rate-limited ${refusals} request(s) in a row; not fetching from it for ` +
+            `${Math.round(cooldownMs / 1000)}s\n`
         ),
     });
     return (url, pageNum) =>
