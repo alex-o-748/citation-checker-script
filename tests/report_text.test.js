@@ -45,6 +45,7 @@ function makeHarness(reportUnits, { revId = null, state = {} } = {}) {
   const mw = { config: { get: key => (key === 'wgTitle' ? 'Test Article' : null) } };
   const Harness = new Function('mw', 'LEAD_OUTCOMES', `
     const SKIPPED_VERDICT = 'SKIPPED';
+    const SCRIPT_VERSION = '9.9';
     class Harness {
       constructor(reportUnits) {
         this.reportUnits = reportUnits;
@@ -191,6 +192,12 @@ test('the exports name the model the run used, not the one selected now', () => 
   const h = makeHarness([baseUnit({})], { state: { reportProvider: 'openai', currentProvider: 'claude' } });
   assert.match(h.generateWikitextReport(), /using gpt-x/);
   assert.match(h.generatePlainTextReport(), /^Provider: OpenAI$/m);
+});
+
+test('both exports name the script version', () => {
+  const h = makeHarness([baseUnit({})]);
+  assert.match(h.generateWikitextReport(), /\|Source Verifier\]\] 9\.9 using /);
+  assert.match(h.generatePlainTextReport(), /^Source Verifier 9\.9$/m);
 });
 
 test('a stopped run says where it stopped, in both exports', () => {

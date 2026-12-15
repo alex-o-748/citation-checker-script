@@ -51,7 +51,8 @@ Other checks: lead l1, severity s1, uncited text u2.
 Pin: not recorded yet.
 
 The first numbered version. Nothing changed in how citations are checked; the
-script now says which version it is.
+script now says which version it is: in Settings, in copied reports, and
+in comments left on the talk page from a result.
 
 ## Before 1.0
 

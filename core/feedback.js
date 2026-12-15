@@ -210,7 +210,7 @@ export function buildTalkSectionBody(fields = {}) {
     const {
         articleUrl, articleTitle, citationNumber, claimText, sourceUrl,
         verdict, comments, providerName, model, correctedVerdict, checkId,
-        revisionId, revisionUrl,
+        revisionId, revisionUrl, scriptVersion,
     } = fields;
 
     const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();
@@ -238,8 +238,13 @@ export function buildTalkSectionBody(fields = {}) {
         toolLines.push(`* '''Source:''' ${encodeURI(String(sourceUrl))}`);
     }
     if (verdict) {
+        // The script version beside the model: the two together say what
+        // produced the verdict, and an editor who pinned an older version
+        // (CHANGELOG.md) may be reporting something already changed.
         const by = [clean(providerName), clean(model)].filter(Boolean).join(', ');
-        toolLines.push(`* '''Tool's verdict:''' ${clean(verdict)}${by ? ` (${by})` : ''}`);
+        const ver = clean(scriptVersion);
+        const made = [by, ver ? `Source Verifier ${ver}` : ''].filter(Boolean).join('; ');
+        toolLines.push(`* '''Tool's verdict:''' ${clean(verdict)}${made ? ` (${made})` : ''}`);
     }
     const claim = nowikiWrap(claimText);
     if (claim) toolLines.push(`* '''Claim checked:''' ${claim}`);
