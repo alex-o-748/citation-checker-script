@@ -100,6 +100,7 @@ function makeHarness({ postFeedback, config } = {}) {
     'document', 'window', 'localStorage', 'OO', 'mw', 'VERDICT_LIST', 'newCheckId',
     'buildFeedbackPayload', 'postFeedback', 'buildCommentUrl', 'normalizeRevisionId',
     `
+    const SCRIPT_VERSION = '9.9';
     class Harness {
       constructor() {
         this.providers = { claude: { name: 'Claude', model: 'claude-sonnet-4-6' } };
@@ -406,5 +407,13 @@ test('the preloaded text matches what the pure builder produces', () => {
     comments: 'The source never mentions Honolulu.',
     providerName: 'Claude',
     model: 'claude-sonnet-4-6',
+    scriptVersion: '9.9',
   }));
+});
+
+test('the comment names the script version that produced the verdict', () => {
+  const ctx = makeHarness();
+  ctx.harness.buildFeedbackControls(RESULT);
+  const body = new URL(ctx.byLabel('Comment').cfg.href).searchParams.get('preloadparams[]');
+  assert.match(body, /\* '''Tool's verdict:''' NOT SUPPORTED \(Claude, claude-sonnet-4-6; Source Verifier 9\.9\)/);
 });

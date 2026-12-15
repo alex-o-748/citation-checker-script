@@ -328,6 +328,11 @@ test('buildTalkSectionBody records article, source, verdict, claim and reasoning
   assert.match(body, /\* '''Tool's reasoning:''' <nowiki>The source never mentions Honolulu\.<\/nowiki>/);
 });
 
+test('the verdict line names the script version when one is given', () => {
+  const body = buildTalkSectionBody({ ...CONTEXT, scriptVersion: '1.0' });
+  assert.match(body, /\* '''Tool's verdict:''' NOT SUPPORTED \(Claude, claude-sonnet-4-6; Source Verifier 1\.0\)/);
+});
+
 // The revision is what makes a report reproducible: the plain article link
 // points at whatever the page says today, so without it a reader arriving at
 // the section later cannot tell whether they are looking at the text the tool

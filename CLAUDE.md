@@ -16,6 +16,7 @@ package.json                     # Top-level deps + `npm test` / `npm run build`
 core/                            # Shared logic, imported by benchmark/, cli/, service/, the web UI, and main.js (via sync)
   claim.js, feedback.js, parsing.js, prompts.js, providers.js, quote.js, urls.js, worker.js
   models.js                      # Provider/model registry — the one place a model id is named
+  release.js                     # SCRIPT_VERSION and the record of named versions (see "Versions" below)
   pipeline.js                    # verifyCitation(): fetch -> prompt -> model -> parse -> quote, in one call
   lead.js, lead-check.js         # The lead check: lead sentences and body, and every lead sentence against the body (see "The lead check" below)
   saved-reports.js, report-store.js  # Saved Verify All reports: the record, retention, and the IndexedDB adapter (see "Saved reports" below)
@@ -1001,6 +1002,10 @@ the panel and `escapeWikitableCell()` (pipes, braces, newlines) into a
 wikitable — never raw.
 
 Rationale and the outstanding benchmark re-run: `docs/design-plans/2026-08-04-source-quote-extraction.md`.
+
+### Versions: a verdict change is a new major (read before changing a prompt or the default model)
+
+Every merge to `main` reaches every user through USync, so editors can pin a named version (`CHANGELOG.md`, by wiki revision id). `core/release.js` holds `SCRIPT_VERSION` (`MAJOR.MINOR`) and `RELEASES`. **Major** = the same citation can get a different verdict: `PROMPT_VERSION`, `DEFAULT_PROVIDER` or its model changed. **Minor** = anything else users see, including the lead/severity/uncited prompts. `tests/release.test.js` fails if the newest entry doesn't match what the script ships, if a verdict change kept its major, or if a released entry was edited, so a prompt bump needs a release entry in the same PR. Procedure: "Releasing a version" in `CHANGELOG.md`. The version is in Settings, the console, both copied-report formats (so saved reports too) and the talk-page comment's verdict line; it is **not** logged yet (the Worker would need a `script_version` field).
 
 ### UI localization — every user-facing string goes through `this.t()`
 
