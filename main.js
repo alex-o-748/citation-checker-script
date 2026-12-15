@@ -73,6 +73,8 @@ const FR_MESSAGES = {
     '✓ Free to use': '✓ Gratuit',
     'API key configured for {name}': 'Clé API configurée pour {name}',
     'API key required for {name}': 'Clé API requise pour {name}',
+    'Version {version}': 'Version {version}',
+    'Changes and older versions': 'Modifications et anciennes versions',
     'Results are logged for research. Your username is not recorded.':
         'Les résultats sont enregistrés à des fins de recherche. Votre nom d’utilisateur n’est pas enregistré.',
     'Claim scope': 'Portée de l’affirmation',
@@ -519,6 +521,8 @@ const ES_MESSAGES = {
     '✓ Free to use': '✓ Uso gratuito',
     'API key configured for {name}': 'Clave API configurada para {name}',
     'API key required for {name}': 'Se necesita una clave API para {name}',
+    'Version {version}': 'Versión {version}',
+    'Changes and older versions': 'Cambios y versiones anteriores',
     'Results are logged for research. Your username is not recorded.':
         'Los resultados se registran con fines de investigación. El nombre de usuario no se registra.',
     'Claim scope': 'Alcance de la afirmación',
@@ -961,6 +965,8 @@ const RU_MESSAGES = {
     '✓ Free to use': '✓ Бесплатно',
     'API key configured for {name}': 'Ключ API настроен для {name}',
     'API key required for {name}': 'Для {name} требуется ключ API',
+    'Version {version}': 'Версия {version}',
+    'Changes and older versions': 'Изменения и прежние версии',
     'Results are logged for research. Your username is not recorded.':
         'Результаты записываются для улучшения работы приложения. Имя пользователя не сохраняется.',
     'Claim scope': 'Границы проверяемого текста',
@@ -1411,6 +1417,8 @@ const HE_MESSAGES = {
     '✓ Free to use': '✓ שימוש חינם',
     'API key configured for {name}': 'מוגדר מפתח API עבור {name}',
     'API key required for {name}': 'נדרש מפתח API עבור {name}',
+    'Version {version}': 'גרסה {version}',
+    'Changes and older versions': 'שינויים וגרסאות קודמות',
     'Results are logged for research. Your username is not recorded.':
         'התוצאות נשמרות לצורכי מחקר. שם המשתמש אינו נרשם.',
     'Claim scope': 'היקף הטענה',
@@ -1850,6 +1858,8 @@ const NL_MESSAGES = {
     '✓ Free to use': '✓ Gratis te gebruiken',
     'API key configured for {name}': 'API-sleutel ingesteld voor {name}',
     'API key required for {name}': 'API-sleutel vereist voor {name}',
+    'Version {version}': 'Versie {version}',
+    'Changes and older versions': 'Wijzigingen en eerdere versies',
     'Results are logged for research. Your username is not recorded.':
         'Resultaten worden opgeslagen voor onderzoek. Je gebruikersnaam wordt niet vastgelegd.',
     'Claim scope': 'Omvang van de bewering',
@@ -2290,6 +2300,55 @@ function detectDockSide() {
             && String(document.documentElement.dir).toLowerCase() === 'rtl') return 'left';
     } catch (e) { /* no DOM: default side */ }
     return 'right';
+}
+
+// --- core/release.js ---
+// Named versions of the userscript, so an editor can tell which one they run
+// and pin one they got used to (CHANGELOG.md, "Pinning a version").
+//
+// The script deploys from `main` through USync, so every merge reaches every
+// user the same day. Most merges change nothing an editor relies on; a few
+// change the verdict a citation gets. A version number only helps if it says
+// which kind a change is, so the number has two parts:
+//
+//   MAJOR  the same citation can get a different verdict: the verdict prompt
+//          (PROMPT_VERSION) or the default provider or its model changed.
+//          Someone who pinned 1.x keeps the verdicts they calibrated on.
+//   MINOR  anything else that reaches users: features, fixes, wording, and
+//          the prompts of the other checks (lead, severity, uncited), which
+//          add findings beside the verdict without changing it.
+//
+// Changes that reach no user (benchmark, batch pipeline, docs) get no number.
+//
+// RELEASES is the record, newest first. tests/release.test.js holds it to the
+// code: the newest entry must name the prompts and default model the script
+// actually ships, and every entry of one major must share its verdict basis,
+// so changing the prompt without a new major fails the suite. Released
+// entries are history: add a new one, never edit an old one.
+//
+// Literal values only, no imports: inlined into main.js by
+// scripts/sync-main.js, and read by tests.
+
+const SCRIPT_VERSION = '1.0';
+
+const CHANGELOG_URL = 'https://github.com/alex-o-748/citation-checker-script/blob/main/CHANGELOG.md';
+
+const RELEASES = Object.freeze([
+    Object.freeze({
+        version: '1.0',
+        date: '2026-12-15',
+        // The verdict basis: what decides a citation's verdict by default.
+        prompt: 'v4',
+        provider: 'liftwing',
+        model: 'llm-qwen38-27b',
+        // The other checks' prompts. A change here is a minor version.
+        checks: Object.freeze({ lead: 'l1', severity: 's1', uncited: 'u2' }),
+    }),
+]);
+
+// "1.4" -> 1. Exposed for the tests and anything that compares versions.
+function majorOf(version) {
+    return Number(String(version).split('.')[0]);
 }
 
 // --- core/models.js ---
@@ -8481,6 +8540,7 @@ function useToolforgeSourceFetcher() {
                         <div id="verifier-knowledge-check-note">${this.t('Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.')}</div>
                         <div id="verifier-accuracy-note"></div>
                         <div id="verifier-privacy-note">${this.t('Results are logged for research. Your username is not recorded.')}</div>
+                        <div id="verifier-version-note">${this.t('Version {version}', { version: SCRIPT_VERSION })} · <a href="${CHANGELOG_URL}" target="_blank" rel="noopener">${this.t('Changes and older versions')}</a></div>
                         <div id="verifier-settings-done-container"></div>
                     </div>
                     <div id="verifier-main-view">
@@ -9066,9 +9126,12 @@ function useToolforgeSourceFetcher() {
                     margin-bottom: 3px;
                     color: var(--sv-ink);
                 }
-                #verifier-privacy-note {
+                #verifier-privacy-note, #verifier-version-note {
                     font-size: 11px;
                     color: var(--sv-ink-5);
+                }
+                #verifier-version-note a {
+                    color: var(--sv-accent-fg);
                 }
                 #verifier-settings-done-container .oo-ui-buttonElement,
                 #verifier-settings-done-container .oo-ui-buttonElement-button {
@@ -14911,6 +14974,8 @@ function useToolforgeSourceFetcher() {
     if (typeof mw !== 'undefined' && [0, 2, 118].includes(mw.config.get('wgNamespaceNumber'))) {
         mw.loader.using(['mediawiki.util', 'mediawiki.api', 'oojs-ui-core', 'oojs-ui-widgets', 'oojs-ui-windows', 'oojs-ui.styles.icons-interactions']).then(function() {
             $(function() {
+                // Named in the console so a bug report can say which version ran.
+                console.info(`[CitationVerifier] Source Verifier ${SCRIPT_VERSION}`);
                 new WikipediaSourceVerifier();
             });
         });

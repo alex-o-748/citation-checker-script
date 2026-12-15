@@ -64,6 +64,8 @@ export const FR_MESSAGES = {
     '✓ Free to use': '✓ Gratuit',
     'API key configured for {name}': 'Clé API configurée pour {name}',
     'API key required for {name}': 'Clé API requise pour {name}',
+    'Version {version}': 'Version {version}',
+    'Changes and older versions': 'Modifications et anciennes versions',
     'Results are logged for research. Your username is not recorded.':
         'Les résultats sont enregistrés à des fins de recherche. Votre nom d’utilisateur n’est pas enregistré.',
     'Claim scope': 'Portée de l’affirmation',
@@ -510,6 +512,8 @@ export const ES_MESSAGES = {
     '✓ Free to use': '✓ Uso gratuito',
     'API key configured for {name}': 'Clave API configurada para {name}',
     'API key required for {name}': 'Se necesita una clave API para {name}',
+    'Version {version}': 'Versión {version}',
+    'Changes and older versions': 'Cambios y versiones anteriores',
     'Results are logged for research. Your username is not recorded.':
         'Los resultados se registran con fines de investigación. El nombre de usuario no se registra.',
     'Claim scope': 'Alcance de la afirmación',
@@ -952,6 +956,8 @@ export const RU_MESSAGES = {
     '✓ Free to use': '✓ Бесплатно',
     'API key configured for {name}': 'Ключ API настроен для {name}',
     'API key required for {name}': 'Для {name} требуется ключ API',
+    'Version {version}': 'Версия {version}',
+    'Changes and older versions': 'Изменения и прежние версии',
     'Results are logged for research. Your username is not recorded.':
         'Результаты записываются для улучшения работы приложения. Имя пользователя не сохраняется.',
     'Claim scope': 'Границы проверяемого текста',
@@ -1402,6 +1408,8 @@ export const HE_MESSAGES = {
     '✓ Free to use': '✓ שימוש חינם',
     'API key configured for {name}': 'מוגדר מפתח API עבור {name}',
     'API key required for {name}': 'נדרש מפתח API עבור {name}',
+    'Version {version}': 'גרסה {version}',
+    'Changes and older versions': 'שינויים וגרסאות קודמות',
     'Results are logged for research. Your username is not recorded.':
         'התוצאות נשמרות לצורכי מחקר. שם המשתמש אינו נרשם.',
     'Claim scope': 'היקף הטענה',
@@ -1841,6 +1849,8 @@ export const NL_MESSAGES = {
     '✓ Free to use': '✓ Gratis te gebruiken',
     'API key configured for {name}': 'API-sleutel ingesteld voor {name}',
     'API key required for {name}': 'API-sleutel vereist voor {name}',
+    'Version {version}': 'Versie {version}',
+    'Changes and older versions': 'Wijzigingen en eerdere versies',
     'Results are logged for research. Your username is not recorded.':
         'Resultaten worden opgeslagen voor onderzoek. Je gebruikersnaam wordt niet vastgelegd.',
     'Claim scope': 'Omvang van de bewering',

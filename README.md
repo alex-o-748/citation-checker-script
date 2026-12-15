@@ -28,6 +28,8 @@ To install, add the following line to your [`common.js`](https://en.wikipedia.or
 importScript('User:Alaexis/AI_Source_Verification.js');
 ```
 
+The script updates itself. To stay on a version you are used to, pin it instead: [CHANGELOG.md](CHANGELOG.md) lists each version, says which ones change verdicts (the first number of the version) and gives the line to put in `common.js`. Your version is shown at the bottom of the sidebar's Settings.
+
 API keys for paid providers are stored in `localStorage` and configured from the sidebar UI. Lift Wing (the default) works out of the box with no key. Existing saved HuggingFace selections are migrated to Lift Wing once; users can reselect HuggingFace explicitly.
 
 ## Usage
