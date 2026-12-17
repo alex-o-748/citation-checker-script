@@ -160,6 +160,12 @@ test('Hebrew is a registered, right-to-left UI language', () => {
   for (const lang of RTL_LANGS) assert.ok(LANGS.includes(lang), `RTL language ${lang} has no MESSAGES table`);
 });
 
+test('Persian is a registered, right-to-left UI language', () => {
+  assert.ok(LANGS.includes('fa'), 'fa missing from MESSAGES');
+  assert.equal(PROMPT_LANGUAGES.fa, 'Persian (فارسی)');
+  assert.ok(RTL_LANGS.has('fa'), 'fa must be marked right-to-left');
+});
+
 // Hebrew imperatives and second-person forms are gendered (לחץ / לחצי), so
 // he.wikipedia's interface avoids them: verbal nouns for action labels,
 // impersonal "יש ל…" / "אפשר ל…" for prose. Like the Spanish check above,
