@@ -89,6 +89,7 @@ test('Spanish is a registered UI language', () => {
   assert.ok(LANGS.includes('es'), 'es missing from MESSAGES');
   assert.ok(LANGS.includes('fr'), 'fr missing from MESSAGES');
   assert.ok(LANGS.includes('nl'), 'nl missing from MESSAGES');
+  assert.ok(LANGS.includes('pl'), 'pl missing from MESSAGES');
 });
 
 test('every language table covers the same keys', () => {
@@ -179,6 +180,24 @@ test('Hebrew never addresses the reader with a gendered second person', () => {
   assert.deepEqual(offenders, [], `use a verbal noun or "יש ל…" + infinitive instead:\n${offenders.join('\n')}`);
 });
 
+// Polish imperatives ("Zapisz", "Wklej") are not gendered, but the past
+// tense and "pewien/pewna" are: "zapisałeś/zapisałaś", "jesteś pewien".
+// pl.wikipedia's interface avoids them, and so does PL_MESSAGES. Like the
+// checks above, a smoke alarm for the unmistakable forms only.
+const GENDERED_SECOND_PERSON_PL =
+  /(?<!\p{L})(?:\p{L}+(?:łeś|łaś)|jesteś\s+(?:pewien|pewna|pewny))(?!\p{L})/iu;
+
+test('Polish never addresses the reader with a gendered form', () => {
+  const offenders = [];
+  for (const [en, pl] of Object.entries(MESSAGES.pl)) {
+    const hit = pl.match(GENDERED_SECOND_PERSON_PL);
+    if (hit) offenders.push(`${JSON.stringify(en)} → ${JSON.stringify(pl)} (${hit[0]})`);
+  }
+  assert.deepEqual(offenders, [], `use the imperative, the present tense or an impersonal form instead:\n${offenders.join('\n')}`);
+  assert.ok(GENDERED_SECOND_PERSON_PL.test('Czy jesteś pewien?'), 'the check itself must catch a gendered form');
+  assert.ok(GENDERED_SECOND_PERSON_PL.test('Zapisałaś zmiany.'), 'the check itself must catch a gendered form');
+});
+
 test('detectUiLang resolves he.wikipedia to Hebrew', () => {
   assert.equal(loadI18n(wikiWithLang('he', 'en')).detectUiLang(), 'he');
   assert.equal(loadI18n(wikiWithLang(null, 'he')).detectUiLang(), 'he');
@@ -227,6 +246,7 @@ test('detectUiLang picks the wiki content language', () => {
   assert.equal(loadI18n(wikiWithLang('es', 'en')).detectUiLang(), 'es');
   assert.equal(loadI18n(wikiWithLang('fr', 'en')).detectUiLang(), 'fr');
   assert.equal(loadI18n(wikiWithLang('nl', 'en')).detectUiLang(), 'nl');
+  assert.equal(loadI18n(wikiWithLang('pl', 'en')).detectUiLang(), 'pl');
   assert.equal(loadI18n(wikiWithLang('en', 'es')).detectUiLang(), 'en');
   assert.equal(loadI18n(wikiWithLang('de', 'de')).detectUiLang(), 'en');
 });
@@ -247,6 +267,8 @@ test('detectUiLang resolves regional variants but not unrelated codes sharing a 
   assert.equal(loadI18n(wikiWithLang('frr', 'en')).detectUiLang(), 'en');
   assert.equal(loadI18n(wikiWithLang('frp', 'en')).detectUiLang(), 'en');
   assert.equal(loadI18n(wikiWithLang('esu', 'en')).detectUiLang(), 'en');
+  // pli (Pali) and pnt-style codes are not Polish.
+  assert.equal(loadI18n(wikiWithLang('pli', 'en')).detectUiLang(), 'en');
 });
 
 test('t() translates, falls back to English, and interpolates', () => {
@@ -258,6 +280,10 @@ test('t() translates, falls back to English, and interpolates', () => {
   const nl = new Harness('nl');
   assert.equal(nl.t('Verify Claim'), 'Bewering controleren');
   assert.equal(nl.t('Provider: {name}', { name: 'Claude' }), 'Aanbieder: Claude');
+
+  const pl = new Harness('pl');
+  assert.equal(pl.t('Verify All Citations'), 'Sprawdź wszystkie przypisy');
+  assert.equal(pl.t('Provider: {name}', { name: 'Claude' }), 'Dostawca: Claude');
 
   const en = new Harness('en');
   assert.equal(en.t('Verify Claim'), 'Verify Claim');

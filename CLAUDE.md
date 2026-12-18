@@ -1009,11 +1009,11 @@ Every merge to `main` reaches every user through USync, so editors can pin a nam
 
 ### UI localization — every user-facing string goes through `this.t()`
 
-The sidebar UI is localized (currently French, Spanish, Russian and Hebrew); the LLM prompts in `core/prompts.js` stay English, because the few-shot examples are tuned against the benchmark. The message tables and detection functions below live in `core/i18n.js` (inlined into `main.js` by `scripts/sync-main.js` like every other `core/` module):
+The sidebar UI is localized (currently French, Spanish, Russian, Hebrew, Dutch and Polish); the LLM prompts in `core/prompts.js` stay English, because the few-shot examples are tuned against the benchmark. The message tables and detection functions below live in `core/i18n.js` (inlined into `main.js` by `scripts/sync-main.js` like every other `core/` module):
 
 | Piece | Holds |
 |-------|-------|
-| `FR_MESSAGES` / `ES_MESSAGES` / `RU_MESSAGES` / `HE_MESSAGES` | Translations, keyed by the **English source string** |
+| `FR_MESSAGES` / `ES_MESSAGES` / `RU_MESSAGES` / `HE_MESSAGES` / `NL_MESSAGES` / `PL_MESSAGES` | Translations, keyed by the **English source string** |
 | `MESSAGES` / `PROMPT_LANGUAGES` | Registry of language code → table, and → the language's name as given to the LLM |
 | `detectUiLang()` | Maps `wgContentLanguage` (then `wgUserLanguage`) to a registry key, else `'en'` |
 | `detectArticleLangCode()` | The wiki's raw content-language code, unrestricted to `MESSAGES` keys — feeds `localizeSystemPrompt()` only |
@@ -1036,6 +1036,8 @@ A bare infinitive reads as a clipped fragment once it has to carry a whole sente
 
 **Hebrew register:** Hebrew imperatives are gendered (`לחץ` / `לחצי`), so like es.wikipedia the table never addresses the reader: verbal nouns for action labels (`שמירה`, `העלאת PDF`), impersonal `יש ל…` / `אפשר ל…` + infinitive for prose. Its wikitext report uses plain glyphs (✓ ⚠ ✗ ?) instead of `{{tick}}`-style templates, which aren't known to exist on he.wikipedia.
 
+**Polish register and plurals:** pl.wikipedia's terms (przypis, wstęp, treść artykułu, wersja, wikikod, prześlij). Imperatives aren't gendered in Polish, so actions use them as pl.wikipedia does; gendered forms (`-łeś/-łaś`, `jesteś pewien`) are avoided. Polish has three plural forms and the keys only two, so a plural key puts the number in a genitive phrase (`po 3 z 10 przypisów`) or a `label: number` line. Like Hebrew, its wikitext report uses plain glyphs: pl.wikipedia's `{{Tak}}`/`{{Nie}}` style a whole table cell.
+
 **Right-to-left.** Two independent decisions, on purpose:
 
 - *Text direction* follows the UI language: `createUI()` sets the sidebar's `dir` to `rtl` when `this.lang` is in `RTL_LANGS`.
@@ -1043,7 +1045,7 @@ A bare infinitive reads as a clipped fragment once it has to carry a whole sente
 
 Only the panel shell (`#source-verifier-sidebar`, the resize handle, `body`'s margin, `setBodyMargin()`, the resize math) knows the dock side. Everything inside the panel uses logical properties (`border-inline-start`, `margin-inline-start`, …) so it mirrors with `dir`. Source text and quotes get `unicode-bidi: plaintext`, since an English source cited on he.wikipedia must read left to right; the claim deliberately doesn't (it is in the article's language, and a Hebrew claim opening with a Latin name would flip). `tests/styles.test.js` fails if a physical `left`/`right` property appears inside the panel.
 
-`tests/i18n.test.js` enforces this: it fails if the tables disagree on their key set, if a translation drops or renames a `{placeholder}`, if a literal `this.t()` key in `main.js` is untranslated, if a Spanish string slips into the second person or a Hebrew one into the gendered second person, or if language detection stops resolving regional variants (`es-419`) while correctly ignoring codes that merely share a prefix (`frr`, `frp`).
+`tests/i18n.test.js` enforces this: it fails if the tables disagree on their key set, if a translation drops or renames a `{placeholder}`, if a literal `this.t()` key in `main.js` is untranslated, if a Spanish string slips into the second person, a Hebrew one into the gendered second person or a Polish one into a gendered form, or if language detection stops resolving regional variants (`es-419`) while correctly ignoring codes that merely share a prefix (`frr`, `frp`).
 
 ### Styling is token-driven — never write a theme-specific rule (read before touching CSS)
 
