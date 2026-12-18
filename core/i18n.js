@@ -2219,6 +2219,443 @@ export const NL_MESSAGES = {
     'This report could not be saved in the browser.': 'Dit rapport kon niet in de browser worden opgeslagen.',
 };
 
+// Polish. Terms follow pl.wikipedia: citation = przypis (the "Przypisy"
+// section, "brak przypisów"), source = źródło, lead = wstęp, body = treść
+// artykułu, revision = wersja, talk page = strona dyskusji, wikitext =
+// wikikod, upload = prześlij (as in "Prześlij plik"). Claim = stwierdzenie
+// (neuter, so verdicts agree: potwierdzone / niepotwierdzone), verdict =
+// ocena, provider = dostawca.
+// Register follows pl.wikipedia's interface: the imperative for actions
+// ("Zapisz", "Anuluj", "Wklej tekst"), which is not gendered in Polish;
+// gendered forms (past tense "-łeś/-łaś", "jesteś pewien/pewna") are
+// avoided, as MediaWiki's Polish messages do.
+// Polish plurals have three forms (1, 2–4, 5+) and the tool's keys only
+// two, so a plural key either puts the number in a genitive phrase, where
+// one form serves every number ("po 3 z 10 przypisów"), or uses a
+// "label: number" line ("Sprawdzone przypisy: {count}"), as the Russian
+// table does. The wikitext report uses plain glyphs rather than
+// {{tick}}-style templates: pl.wikipedia's {{Tak}} / {{Nie}} style a whole
+// table cell and would break these cells.
+export const PL_MESSAGES = {
+    // Sidebar structure
+    'Selected Claim': 'Wybrane stwierdzenie',
+    'Click on a reference number [1] next to a claim to verify it against its source.':
+        'Kliknij numer przypisu [1] przy stwierdzeniu, aby sprawdzić je ze źródłem.',
+    'Source Content': 'Treść źródła',
+    'No source loaded yet.': 'Nie wczytano jeszcze źródła.',
+    'Verification Result': 'Wynik weryfikacji',
+
+    // Buttons and inputs
+    'Close': 'Zamknij',
+    'Set API Key': 'Ustaw klucz API',
+    'Verify Claim': 'Sprawdź stwierdzenie',
+    'Verifying...': 'Sprawdzanie…',
+    'Change Key': 'Zmień klucz',
+    'Remove API Key': 'Usuń klucz API',
+    'Paste the source text here...': 'Wklej tutaj tekst źródła…',
+    'Load Text': 'Wczytaj tekst',
+    'Cancel': 'Anuluj',
+    'Paste source text manually': 'Wklej tekst źródła ręcznie',
+    'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
+        'Zastąp pobraną treść źródła wklejonym tekstem (np. pełnym artykułem z The Wikipedia Library)',
+    'Verify All Citations': 'Sprawdź wszystkie przypisy',
+    'Stop': 'Zatrzymaj',
+    'Back to Report': 'Wróć do raportu',
+    'Save': 'Zapisz',
+    'Give feedback': 'Prześlij opinię',
+
+    // Feedback controls
+    'Was this right?': 'Czy to trafna ocena?',
+    'Yes': 'Tak',
+    'No': 'Nie',
+    'This verdict looks right': 'Ta ocena wygląda na trafną',
+    'This verdict looks wrong': 'Ta ocena wygląda na błędną',
+    'What should it have been?': 'Jaka powinna być ocena?',
+    'Thanks — recorded.': 'Dziękujemy — zapisano.',
+    'Could not record that, sorry.': 'Niestety nie udało się tego zapisać.',
+    'Comment': 'Komentarz',
+    'Edit Section': 'Edytuj sekcję',
+
+    // Provider info
+    '✓ Using your {name} API key': '✓ Używany jest Twój klucz API {name}',
+    '✓ Free to use. Optional: ': '✓ Bezpłatne. Opcjonalnie: ',
+    'add your {name} API key': 'dodaj swój klucz API {name}',
+    '✓ Free to use': '✓ Bezpłatne',
+    'API key configured for {name}': 'Klucz API dla {name} jest ustawiony',
+    'API key required for {name}': '{name} wymaga klucza API',
+    'Version {version}': 'Wersja {version}',
+    'Changes and older versions': 'Zmiany i starsze wersje',
+    'Results are logged for research. Your username is not recorded.':
+        'Wyniki są zapisywane do celów badawczych. Twoja nazwa użytkownika nie jest zapisywana.',
+    'Claim scope': 'Zakres stwierdzenia',
+    'Full claim': 'Całe stwierdzenie',
+    'Last sentence only': 'Tylko ostatnie zdanie',
+    '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
+        'Opcja „Tylko ostatnie zdanie” zapobiega oznaczaniu stwierdzenia złożonego z kilku zdań jako niepotwierdzonego tylko dlatego, że wcześniejsze zdanie nie ma przypisu.',
+    'Rank problems by severity': 'Szereguj problemy według wagi',
+    'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
+        '„Sprawdź wszystkie przypisy” porównuje też każde zdanie wstępu z resztą artykułu, ponieważ informacja we wstępie może mieć źródło w treści artykułu. Przypis we wstępie, który potwierdza tylko część stwierdzenia, zostaje wtedy odłożony, a nie liczony jako problem. Kilka dodatkowych zapytań do modelu na artykuł.',
+    'Check the lead against the body': 'Porównaj wstęp z treścią artykułu',
+    'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
+        'Ten przypis jest we wstępie, gdzie informację może potwierdzać treść artykułu zamiast własnego przypisu. Ta ocena może oznaczać jedynie, że źródło potwierdza część zdania. „Sprawdź wszystkie przypisy” porównuje też wstęp z treścią artykułu.',
+    'Set aside: lead': 'Odłożone: wstęp',
+    'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
+        'We wstępie informację może potwierdzać treść artykułu zamiast własnego przypisu, dlatego przypis we wstępie, który potwierdza tylko część stwierdzenia albo nic z niego, nie jest liczony jako problem. Porównanie wstępu powyżej pokazuje, co zawiera treść artykułu. Warto do nich zajrzeć, gdy stwierdzenie jest sporne.',
+    '{covered} of {total} lead sentences are covered in the body.':
+        'Zdania wstępu obecne w treści artykułu: {covered} z {total}.',
+    'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
+        'Treść artykułu jest długa, więc wysłano tylko sekcje najbliższe wstępowi. Zdanie oznaczone jako nieobecne w treści może się znajdować w pominiętej sekcji.',
+    'Covered in the body ({count})': 'Obecne w treści artykułu ({count})',
+    'Lead vs body': 'Wstęp a treść artykułu',
+    'Contradicts the body': 'Sprzeczne z treścią artykułu',
+    'Not covered in the body': 'Brak w treści artykułu',
+    'From the body': 'Z treści artykułu',
+    'Section: {section}': 'Sekcja: {section}',
+    'Checking the lead against the body': 'Porównywanie wstępu z treścią artykułu',
+    '! Lead sentence !! Finding !! Quote from the body !! Comments':
+        '! Zdanie wstępu !! Wynik !! Cytat z treści artykułu !! Komentarz',
+    'Lead sentence: {text}': 'Zdanie wstępu: {text}',
+    'This article has no body to check the lead against.':
+        'Ten artykuł nie ma treści poza wstępem, z którą można by porównać wstęp.',
+    '{count} lead citation set aside': '{count} przypis we wstępie odłożony',
+    '{count} lead citations set aside': 'Odłożone przypisy we wstępie: {count}',
+    'Citations': 'Przypisy',
+    'Details': 'Szczegóły',
+    'Edit section': 'Edytuj sekcję',
+    'Back': 'Wstecz',
+    'Copy report': 'Kopiuj raport',
+    'Wikitext': 'Wikikod',
+    'Plain text': 'Zwykły tekst',
+    '{count} hidden by filter': 'Ukryte przez filtr: {count}',
+    'runs after the citations': 'po sprawdzeniu przypisów',
+    'checking, {done} of {total}': 'sprawdzanie, {done} z {total}',
+    '{covered} of {total} sentences covered': 'zdania obecne w treści: {covered} z {total}',
+    'not checked (stopped)': 'nie sprawdzono (zatrzymano)',
+    '{count} lead sentence could not be checked.':
+        'Nie udało się sprawdzić {count} zdania wstępu.',
+    '{count} lead sentences could not be checked.':
+        'Niesprawdzone zdania wstępu: {count}.',
+    '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
+        'Odłożono {count} przypis we wstępie: jego źródło potwierdza tylko część stwierdzenia, a we wstępie resztę może potwierdzać treść artykułu.',
+    '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
+        'Odłożone przypisy we wstępie: {count}. Ich źródła potwierdzają tylko część stwierdzeń, a we wstępie resztę może potwierdzać treść artykułu.',
+    // Uncited-text check (core/uncited-check.js)
+    'Check uncited text against general knowledge':
+        'Sprawdzaj tekst bez przypisów na podstawie wiedzy ogólnej',
+    'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
+        'U bezpłatnego dostawcy to sprawdzenie korzysta z modelu {model}, a u dostawcy z własnym kluczem API – z modelu tego dostawcy.',
+    'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
+        '„Sprawdź wszystkie przypisy” sprawdza też zdania bez przypisów na podstawie ogólnej wiedzy modelu i wskazuje do trzech, które wyglądają na błędne, aby można było znaleźć dla nich źródło. Model może się mylić co do poprawnego zdania, więc to sygnał, by się przyjrzeć, a nie ustalenie. Kilka dodatkowych zapytań do modelu na artykuł.',
+    'Uncited text':
+        'Tekst bez przypisów',
+    '{count} of {total} sentences may be wrong':
+        'możliwe błędy: {count} z {total} zdań',
+    'nothing found in {total} sentences':
+        'nic nie znaleziono (zdania: {total})',
+    'no uncited sentences to check':
+        'brak zdań bez przypisów do sprawdzenia',
+    'could not read the article text':
+        'nie udało się odczytać tekstu artykułu',
+    'nothing found in {checked} of {total} sentences':
+        'nic nie znaleziono (sprawdzone zdania: {checked} z {total})',
+    'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
+        'Sprawdzono modelem {model} na podstawie jego wiedzy ogólnej, a nie źródła. Wskazanie to powód, by poszukać źródła przed wprowadzeniem jakichkolwiek zmian.',
+    'Only the first {count} of {total} sentences with no citation were checked.':
+        'Sprawdzono tylko pierwsze zdania bez przypisów: {count} z {total}.',
+    'Stopped after {done} of {total} sentences.':
+        'Zatrzymano po {done} z {total} zdań.',
+    '{count} sentence with no citation could not be checked.':
+        'Nie udało się sprawdzić {count} zdania bez przypisu.',
+    '{count} sentences with no citation could not be checked.':
+        'Niesprawdzone zdania bez przypisów: {count}.',
+    'Doubted: “{text}”':
+        'Wątpliwe: „{text}”',
+    'No citation, may be wrong':
+        'Bez przypisu, może być błędne',
+    'Run only this check on this article':
+        'Uruchom tylko to sprawdzenie w tym artykule',
+    'A check is already running.':
+        'Sprawdzanie już trwa.',
+    'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
+        'Przeczytane akapity: {paragraphs}; zdania: {sentences} (z przypisem: {cited}, bez przypisu: {uncited}).',
+    'Left out: {short} too short, {leadIns} introducing a list or quotation.':
+        'Pominięte: zbyt krótkie – {short}, wprowadzające listę lub cytat – {leadIns}.',
+    'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
+        'Zapytania do modelu: {calls} (nieudane: {failed}); oznaczone zdania: {flagged}, pokazane: {shown}.',
+    'Sentences checked ({count})':
+        'Sprawdzone zdania ({count})',
+    'Checking uncited text':
+        'Sprawdzanie tekstu bez przypisów',
+    'Check flagged citations against general knowledge':
+        'Sprawdzaj oznaczone przypisy na podstawie wiedzy ogólnej',
+    'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+        '„Sprawdź wszystkie przypisy” pyta też model, bez pokazywania mu źródła, czy ma powód sądzić, że oznaczone stwierdzenie jest błędne. Te, w które wątpi, dostają mały znak „?” z uzasadnieniem w szczegółach i przy sortowaniu „Najpoważniejsze najpierw” trafiają na początek wśród równie poważnych problemów. Pozostałe zostają bez zmian: brak wątpliwości modelu nie oznacza, że stwierdzenie jest prawdziwe. Kilka dodatkowych zapytań do modelu na artykuł.',
+    'Checking flagged claims against general knowledge':
+        'Sprawdzanie oznaczonych stwierdzeń na podstawie wiedzy ogólnej',
+    'Without reading the source, the model believes: {comment}':
+        'Bez czytania źródła model uważa: {comment}',
+    'Without reading the source, the model doubts this claim':
+        'Bez czytania źródła model wątpi w to stwierdzenie',
+    'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
+        'Przeprowadza dodatkowe sprawdzenie każdego oznaczonego przypisu, aby odróżnić sprzeczność w kluczowym fakcie od braku drobnego szczegółu. Kosztuje jedno dodatkowe zapytanie do modelu na każdy oznaczony przypis.',
+    'Checking severity…': 'Ocenianie wagi…',
+    'Checking severity of [{num}]': 'Ocenianie wagi [{num}]',
+    'Severity': 'Waga',
+    'Key fact contradicted': 'Źródło przeczy kluczowemu faktowi',
+    'Detail contradicted': 'Źródło przeczy szczegółowi',
+    'Key fact not in source': 'Brak kluczowego faktu w źródle',
+    'Only a minor detail missing': 'Brakuje tylko drobnego szczegółu',
+    'Unclear: source only partly read': 'Niejasne: źródło przeczytane tylko częściowo',
+    'Unclear: not every cited source was read': 'Niejasne: nie przeczytano wszystkich źródeł',
+    'Second check found it supported': 'Drugie sprawdzenie je potwierdziło',
+    'Not ranked': 'Bez oceny wagi',
+    'Contradicted': 'Sprzeczne',
+    'Not in source': 'Brak w źródle',
+    '(minor)': '(drobne)',
+    'Order': 'Kolejność',
+    'Article order': 'Kolejność w artykule',
+    'Most serious first': 'Najpoważniejsze najpierw',
+
+    // Verifier tab + first-run notification
+    'Verify': 'Weryfikuj',
+    'Verify claims against sources': 'Weryfikuj stwierdzenia na podstawie źródeł',
+    'Source Verifier': 'Source Verifier',
+    'Source Verifier installed — click the ':
+        'Zainstalowano Source Verifier — kliknij zakładkę ',
+    ' tab to get started.': ', aby rozpocząć.',
+
+    // Source display
+    '✓ PDF content extracted{pageInfo}': '✓ Wyodrębniono treść PDF{pageInfo}',
+    ' (page {page} of {total})': ' (strona {page} z {total})',
+    ' ({pages} pages)': ' (strony: {pages})',
+    '✓ Content fetched successfully': '✓ Pobrano treść',
+    'Content will be fetched by AI during verification.':
+        'Treść zostanie pobrana przez AI podczas weryfikacji.',
+    '⚠ The source is long and can only be checked partially.':
+        '⚠ Źródło jest długie i można je sprawdzić tylko częściowo.',
+    'Source URL:': 'Adres URL źródła:',
+    'No URL found. Please paste the source text below:':
+        'Nie znaleziono adresu URL. Wklej tekst źródła poniżej:',
+    'Manual Source Text:': 'Ręcznie wklejony tekst źródła:',
+    'No source loaded.': 'Nie wczytano źródła.',
+    'Click "Verify Claim" to verify the selected claim against the source.':
+        'Kliknij „Sprawdź stwierdzenie”, aby sprawdzić wybrane stwierdzenie ze źródłem.',
+    'Part of a group of {count} citations: {numbers}':
+        'Należy do grupy {count} przypisów: {numbers}',
+
+    // Verdicts (full, shown for a single verification)
+    'SUPPORTED': 'POTWIERDZONE',
+    'PARTIALLY SUPPORTED': 'CZĘŚCIOWO POTWIERDZONE',
+    'NOT SUPPORTED': 'NIEPOTWIERDZONE',
+    'SOURCE UNAVAILABLE': 'ŹRÓDŁO NIEDOSTĘPNE',
+    'ERROR': 'BŁĄD',
+    // Verdicts (short, shown on report cards/chips)
+    'Supported': 'Potwierdzone',
+    'Partial': 'Częściowo',
+    'Not Supported': 'Niepotwierdzone',
+    'Unavailable': 'Niedostępne',
+    // Reason tag on a 'not supported' verdict
+    'Contradiction': 'Sprzeczność',
+    'Omission': 'Brak informacji',
+
+    // Report progress
+    'Checking citation [{num}]': 'Sprawdzanie przypisu [{num}]',
+    'Fetching source for [{num}]': 'Pobieranie źródła dla [{num}]',
+    'Verifying citation [{num}]': 'Weryfikacja przypisu [{num}]',
+    'Rate limited, retrying in {secs}s...':
+        'Przekroczono limit zapytań, ponowna próba za {secs} s…',
+    'Checking combined sources {token}': 'Sprawdzanie połączonych źródeł {token}',
+    'Cancelled after {done} of {total} citations': 'Anulowano po {done} z {total} przypisów',
+    'Cancelled after {done} of {total} citation': 'Anulowano po {done} z {total} przypisu',
+    ' · ~{duration} remaining': ' · pozostało ok. {duration}',
+
+    // Report summary
+    'supported': 'potwierdzone',
+    'partial': 'częściowo',
+    'not supported': 'niepotwierdzone',
+    'unavailable': 'niedostępne',
+    'errors': 'błędy',
+    'skipped': 'pominięte',
+    'Skipped': 'Pominięte',
+    'Show {label} citations': 'Pokaż przypisy: {label}',
+    'Hide {label} citations': 'Ukryj przypisy: {label}',
+    '{count} citations checked': 'Sprawdzone przypisy: {count}',
+    '{count} citation checked': 'Sprawdzono {count} przypis',
+    '{citations} citations across {claims} claims':
+        'Przypisy: {citations}, stwierdzenia: {claims}',
+    '{citations} citations across {claims} claim':
+        'Przypisy: {citations}, stwierdzenie: {claims}',
+    ' · {input} input + {output} output tokens':
+        ' · tokeny: {input} wejściowe + {output} wyjściowe',
+    'Revision: ': 'Wersja: ',
+
+    // Report cards / groups
+    '⚠ Source is long, only partially checked.':
+        '⚠ Źródło jest długie, sprawdzono je tylko częściowo.',
+    '⚠ Combined sources are long, only partially checked.':
+        '⚠ Połączone źródła są długie, sprawdzono je tylko częściowo.',
+    'Checking combined sources…': 'Sprawdzanie połączonych źródeł…',
+    'All citations are hidden by the current filters. Click a filter above to show them.':
+        'Wszystkie przypisy są ukryte przez bieżące filtry. Kliknij filtr powyżej, aby je pokazać.',
+
+    // Notifications / dialogs
+    'Report copied to clipboard!': 'Skopiowano raport do schowka!',
+    'No citations found on this page.': 'Na tej stronie nie znaleziono przypisów.',
+    'Are you sure you want to remove the stored API key?':
+        'Czy na pewno chcesz usunąć zapisany klucz API?',
+    'Enter your {name} API Key...': 'Wpisz swój klucz API {name}…',
+    'Set {name} API Key': 'Ustaw klucz API {name}',
+    'Enter your {name} API Key to enable source verification:':
+        'Wpisz swój klucz API {name}, aby włączyć weryfikację źródeł:',
+    'Estimated time: ~{minutes} minutes.\n\nContinue?':
+        'Szacowany czas: ok. {minutes} min.\n\nKontynuować?',
+    'Estimated time: ~{minutes} minute.\n\nContinue?':
+        'Szacowany czas: ok. {minutes} min.\n\nKontynuować?',
+
+    // Generated result comments
+    'No URL found in reference': 'Nie znaleziono adresu URL w przypisie',
+    'None of the grouped sources could be retrieved.':
+        'Nie udało się pobrać żadnego ze źródeł w grupie.',
+    'Could not fetch source content': 'Nie udało się pobrać treści źródła',
+
+    // Exported reports (wikitext + plain text)
+    'Citation verification report': 'Raport weryfikacji przypisów',
+    'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
+        'To eksperymentalne sprawdzenie źródeł artykułu wykonane przez [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Należy traktować je ostrożnie, pamiętając o jego [[:en:User:Alaexis/AI_Source_Verification#Limitations|ograniczeniach]]. Uwagi można zostawić na [[:en:User_talk:Alaexis/AI_Source_Verification|stronie dyskusji]].',
+    'Revision checked: ': 'Sprawdzona wersja: ',
+    '! # !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Ocena !! Źródło !! Cytat !! Komentarz',
+    '{{tick}} Supported': '✓ Potwierdzone',
+    '{{bang}} Partially supported': '⚠ Częściowo potwierdzone',
+    '{{cross}} Not supported': '✗ Niepotwierdzone',
+    '{{hmmm}} Source unavailable': '? Źródło niedostępne',
+    "''(Combined sources are long, only partially checked.)''":
+        "''(Połączone źródła są długie, sprawdzono je tylko częściowo.)''",
+    "''(Source is long, only partially checked.)''":
+        "''(Źródło jest długie, sprawdzono je tylko częściowo.)''",
+    '(combined)': '(łącznie)',
+    // Link text for the source column of the wikitext table: [url source]
+    'source': 'źródło',
+    // {claims} is one of the phrases below, in the genitive after "spośród",
+    // where one plural form serves every number.
+    "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
+        "'''Podsumowanie:''' potwierdzone: {supported}, częściowo potwierdzone: {partial}, niepotwierdzone: {notSupported}, źródło niedostępne: {unavailable} – spośród {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).': 'Nie sprawdzono: {count} (zbyt krótkie stwierdzenie lub nieudane sprawdzenie).',
+    '{count} citations': '{count} przypisów',
+    '{count} citation': '{count} przypisu',
+    '{claims} claims ({citations} citations)': '{claims} stwierdzeń ({citations} przypisów)',
+    '{claims} claim ({citations} citations)': '{claims} stwierdzenia ({citations} przypisów)',
+    // {model} below follows "przy użyciu", so these are in the genitive.
+    'a PublicAI-hosted open-source LLM': 'otwartoźródłowego modelu językowego udostępnianego przez PublicAI',
+    'a HuggingFace-hosted open-source LLM ({model})':
+        'otwartoźródłowego modelu językowego ({model}) udostępnianego przez HuggingFace',
+    'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
+        'otwartoźródłowego modelu językowego ({model}) udostępnianego przez Wikimedia Lift Wing',
+    'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] {version} using {model} on ~~~~~.':
+        'Wygenerowano narzędziem [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] {version} przy użyciu {model}, ~~~~~.',
+    ' Tokens used: {input} input, {output} output.':
+        ' Użyte tokeny: wejściowe {input}, wyjściowe {output}.',
+    'Citation Verification Report: {title}': 'Raport weryfikacji przypisów: {title}',
+    'Provider: {name}': 'Dostawca: {name}',
+    'Revision: {rev}': 'Wersja: {rev}',
+    'Claim: {text}': 'Stwierdzenie: {text}',
+    'Sources: {urls}': 'Źródła: {urls}',
+    'Source: {url}': 'Źródło: {url}',
+    'Quote: "{text}"': 'Cytat: „{text}”',
+    'Comments: {text}': 'Komentarz: {text}',
+    'From the source': 'Ze źródła',
+    'Note: Combined sources are long, only partially checked.':
+        'Uwaga: połączone źródła są długie, sprawdzono je tylko częściowo.',
+    'Note: Source is long, only partially checked.':
+        'Uwaga: źródło jest długie, sprawdzono je tylko częściowo.',
+    'Tokens used: {input} input, {output} output':
+        'Użyte tokeny: wejściowe {input}, wyjściowe {output}',
+    // Sidebar chrome and the state-driven panel
+    'Settings': 'Ustawienia',
+    'Done': 'Gotowe',
+    'Open settings': 'Otwórz ustawienia',
+    'Upload PDF': 'Prześlij PDF',
+    'or paste the text below': 'lub wklej tekst poniżej',
+    'Click any citation number in the article to check whether its source actually supports the claim.':
+        'Kliknij dowolny numer przypisu w artykule, aby sprawdzić, czy źródło rzeczywiście potwierdza stwierdzenie.',
+    'Ready · free, no setup needed': 'Gotowe · bezpłatnie, bez konfiguracji',
+    'Ready · using your API key': 'Gotowe · używany jest Twój klucz API',
+    'Add an API key in settings to start':
+        'Dodaj klucz API w ustawieniach, aby zacząć',
+    'Checking citations…': 'Sprawdzanie przypisów…',
+    'Model: {model}': 'Model: {model}',
+    // Verdict framing: the assessment is attributed, and each verdict says
+    // what the editor should do next.
+    'AI assessment': 'Ocena AI',
+    'Read the source before changing the article — this is a machine reading, not a fact.':
+        'Przeczytaj źródło przed zmianą artykułu — to odczyt maszynowy, a nie fakt.',
+    'Spot-check the source yourself — this is a machine reading, not a fact.':
+        'Sprawdź źródło samodzielnie — to odczyt maszynowy, a nie fakt.',
+    'The tool could not read this source. Try pasting the text or uploading a PDF.':
+        'Narzędzie nie mogło odczytać tego źródła. Spróbuj wkleić tekst lub przesłać PDF.',
+    'How accurate is this?': 'Jak dokładne są te oceny?',
+    'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
+        'W porównaniu ze 186 przypisami ocenionymi przez ludzi ocena „niepotwierdzone” została potwierdzona przez recenzenta mniej więcej w dwóch trzecich przypadków. Każdą ocenę traktuj jako powód do przeczytania źródła, a nie jako wniosek.',
+
+    // Status strip
+    'Could not extract claim text': 'Nie udało się wyodrębnić tekstu stwierdzenia',
+    'Skipped (claim too short to check)': 'Pominięto (stwierdzenie zbyt krótkie do sprawdzenia)',
+    'Skipped: the text before this citation ("{claim}") is too short to check as a claim.':
+        'Pominięto: tekst przed tym przypisem („{claim}”) jest zbyt krótki, by sprawdzić go jako stwierdzenie.',
+    'The text before this citation is too short to check as a claim.':
+        'Tekst przed tym przypisem jest zbyt krótki, by sprawdzić go jako stwierdzenie.',
+    'No URL found in reference. Please paste the source text below.':
+        'Nie znaleziono adresu URL w przypisie. Wklej tekst źródła poniżej.',
+    'Google Books sources cannot be fetched. Please paste the source text below.':
+        'Nie można pobrać źródeł z Google Books. Wklej tekst źródła poniżej.',
+    'Fetching source content...': 'Pobieranie treści źródła…',
+    'Could not fetch source{status}{reason}. Please paste the source text below.':
+        'Nie udało się pobrać źródła{status}{reason}. Wklej tekst źródła poniżej.',
+    'Source fetched. Ready to verify.': 'Pobrano źródło. Gotowe do weryfikacji.',
+    'Ready to verify claim against source': 'Gotowe do sprawdzenia stwierdzenia ze źródłem',
+    'Error: {message}': 'Błąd: {message}',
+    'Please enter some source text': 'Wpisz tekst źródła',
+    'Source text loaded (trimmed to {count} characters). Ready to verify.':
+        'Wczytano tekst źródła (skrócony do {count} znaków). Gotowe do weryfikacji.',
+    'Source text loaded. Ready to verify.': 'Wczytano tekst źródła. Gotowe do weryfikacji.',
+    'Cancelled': 'Anulowano',
+    'Please choose a PDF file.': 'Wybierz plik PDF.',
+    'Reading {name}…': 'Odczytywanie {name}…',
+    'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
+        'Ten PDF nie zawiera tekstu, który można zaznaczyć (wygląda na skan). Wklej zamiast tego odpowiedni fragment.',
+    'Loaded text from {name}. Ready to verify.': 'Wczytano tekst z {name}. Gotowe do weryfikacji.',
+    'Could not read that PDF: {message}. Try pasting the text instead.':
+        'Nie udało się odczytać tego PDF: {message}. Spróbuj zamiast tego wkleić tekst.',
+    'Switched to {name}': 'Przełączono na {name}',
+    'Paste replacement source text below, then click Load Text.':
+        'Wklej poniżej nowy tekst źródła, a następnie kliknij „Wczytaj tekst”.',
+    'This provider does not require an API key.': 'Ten dostawca nie wymaga klucza API.',
+    'API key set successfully!': 'Ustawiono klucz API!',
+    'This provider does not use a stored API key.': 'Ten dostawca nie korzysta z zapisanego klucza API.',
+    'API key removed successfully!': 'Usunięto klucz API!',
+    'Missing API key (for this provider), claim, or source content':
+        'Brak klucza API (dla tego dostawcy), stwierdzenia lub treści źródła',
+    'Verifying claim against source...': 'Sprawdzanie stwierdzenia ze źródłem…',
+    'Verification complete!': 'Weryfikacja zakończona!',
+
+    // Pre-filled wiki edit summary
+    'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
+        'źródło nie potwierdza stwierdzenia (sprawdzono narzędziem [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'Wcześniejsze raporty',
+    'Saved in this browser only. Nothing is stored on the wiki.': 'Zapisane tylko w tej przeglądarce. Nic nie jest zapisywane na wiki.',
+    '{time} · this revision': '{time} · ta wersja',
+    '{time} · revision {rev}': '{time} · wersja {rev}',
+    '{count} citation checked, {flagged} flagged': 'Sprawdzono {count} przypis, oznaczone: {flagged}',
+    '{count} citations checked, {flagged} flagged': 'Sprawdzone przypisy: {count}, oznaczone: {flagged}',
+    '{done} of {total} citations checked, {flagged} flagged': 'Sprawdzono {done} z {total} przypisów, oznaczone: {flagged}',
+    'Interrupted': 'Przerwane',
+    'In progress in another tab': 'Trwa w innej karcie',
+    'Interrupted after {done} of {total} citation': 'Przerwano po {done} z {total} przypisu',
+    'Interrupted after {done} of {total} citations': 'Przerwano po {done} z {total} przypisów',
+    'This report could not be saved in the browser.': 'Nie udało się zapisać tego raportu w przeglądarce.',
+};
+
 // Registered UI languages, keyed by the MediaWiki language-code prefix that
 // selects them. English is the absence of a table, not an entry here.
 export const MESSAGES = {
@@ -2226,7 +2663,8 @@ export const MESSAGES = {
     es: ES_MESSAGES,
     ru: RU_MESSAGES,
     he: HE_MESSAGES,
-    nl: NL_MESSAGES
+    nl: NL_MESSAGES,
+    pl: PL_MESSAGES
 };
 
 // UI languages written right to left. The sidebar's `dir` follows the UI
@@ -2242,7 +2680,8 @@ export const PROMPT_LANGUAGES = {
     es: 'Spanish (español)',
     ru: 'Russian (русский)',
     he: 'Hebrew (עברית)',
-    nl: 'Dutch (Nederlands)'
+    nl: 'Dutch (Nederlands)',
+    pl: 'Polish (polski)'
 };
 
 // Pick the UI language from the wiki's content language, falling back to the
