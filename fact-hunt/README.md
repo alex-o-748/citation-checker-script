@@ -126,7 +126,8 @@ toolforge envvars create BASE_URL https://fact-hunt.toolforge.org
 toolforge envvars create PROJECT_PAGE User:Alaexis/Fact Hunt
 toolforge envvars create OWNER_KEY "$(openssl rand -hex 16)"          # invite-only from here on
 toolforge envvars create INVITE_KEYS "$(openssl rand -hex 12)"        # one per person or group, comma-separated
-toolforge envvars list                                                # your invite links are BASE_URL/?key=<key>
+toolforge envvars show OWNER_KEY                                      # `list` hides values; `show` prints one
+toolforge envvars show INVITE_KEYS                                    # your links are BASE_URL/?key=<key>
 toolforge webservice node20 shell            # then, inside: cd ~/www/js && npm install && exit
 toolforge webservice node20 start
 ```
