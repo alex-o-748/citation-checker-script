@@ -3,13 +3,13 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-16T14:31:05.863Z",
+    "updated_at": "2026-12-20T19:56:27.651Z",
     "counts": {
       "rows": 454,
-      "scoreable": 199,
+      "scoreable": 200,
       "agreed": 188,
-      "owner_decided": 12,
-      "needs_owner": 254,
+      "owner_decided": 13,
+      "needs_owner": 253,
       "excluded": 39
     }
   },
@@ -24,10 +24,10 @@
       "source_url": "https://web.archive.org/web/20260803181244/https://www.nbcnews.com/world/europe/spains-ceuta-overwhelmed-thousands-remain-migrant-border-rush-rcna590549",
       "source_text": "Spain’s Ceuta overwhelmed as thousands remain after migrant border rush IE 11 is not supported. For an optimal experience visit our site on another browser. Skip to Content Migrants wait to receive water on the beach next to the CETI (Centros de Estancia Temporal de Inmigrantes) on Sunday in Ceuta, Spain. Adri Salido / Getty Images Share Add NBC News to Google Aug. 3, 2026, 8:37 AM EDT / Source : Reuters By Reuters Hundreds of migrants set up camp on a beach in Spain’s North African exclave of Ceuta on Monday as local authorities struggled to cope with the thousands still in the tiny territory after a massive border rush last week. Spain estimates that about 69,500 migrants have returned to Morocco over the past four days, exceeding initial estimates of around 50,000 arrivals in Ceuta on Thursday. The official death toll on the Spanish side of the border stands at 72, with 11 deaths on the Moroccan side. Many said they left as shop closures had left them without food, they encountered hostility from locals and they were unable to travel on to the Spanish mainland. Ceuta and Spain’s other North African exclave, Melilla, sit on Morocco’s Mediterranean coast and periodically face attempted crossings by migrants seeking to reach Europe. Add NBC News to Google Spain ramps up security amid migrant crisis 01:42 Reuters video showed scores of migrants, most of them from sub-Saharan Africa, lying on the sand of El Trampolin beach. Many were wrapped in towels to shield from the wind, while army and police vehicles patrolled the road behind them. Ceuta’s leader Juan Jesus Vivas told broadcaster Telecinco between 3,000 and 5,000 migrants remained in the exclave, adding that its two migrant reception centres — one for adults and another for minors — had “collapsed”. Local official Alberto Gaitan said the city was processing 862 migrant minors, who enjoy special legal protections from deportation. Migrants wait on the beach next to a temporary immigrant detention center in Ceuta on Sunday. Adri Salido / Getty Images The crisis has fueled anti-immigration rhetoric throughout Europe and sparked diplomatic tensions within the European Union over border policy, with Spain accusing some partners of an unhelpful and polarizing response. Foreign Minister Jose Manuel Albares said on Monday that Spain had previously supported other EU countries during migration crises and now expected reciprocal backing. The bloc has called an emergency video conference meeting of interior ministers to discuss the crisis on Tuesday. Albares sharply criticized Italy’s government, accusing it of helping amplify misinformation. A young migrant looks at a Spanish solider near the border post, prior to escorting them back to Morocco, in the Spanish exclave of Ceuta on Sunday. Henry Nicholls / AFP via Getty Images He said Morocco had immediately offered police support and had not attached conditions to its cooperation, allowing for the rapid return of most of those who crossed. But Ceuta’s Vivas was critical of Rabat, saying there was a widespread perception within Ceuta that it had allowed — if not orchestrated — the crisis. “Morocco has shown us that it isn’t reliable. There’s no alternative but to put in place whatever means are necessary to ensure it cannot do this again,” Vivas told newspaper El Pais. Morocco’s Interior Ministry on Sunday blamed the surge on misinformation on social media, human trafficking networks and misinterpretation of a Spanish court ruling banning immediate returns of migrants intercepted at sea. That was in line with Madrid’s official view. According to reports by El Pais and Cadena SER radio, citing officials familiar with the matter, Spanish intelligence services have concluded that Morocco did not plan the mass crossing, but allowed it to happen. Migrants wait in front of the CETI in Ceuta, in order to start their process to get asylum in the country, on Sunday. Adri Salido / Getty Images Moroccan border controls were gradually relaxed during July and were allegedly removed as crowds surged toward the Tarajal crossing during Morocco’s Throne Day holiday, the reports said. Morocco’s Interior Ministry did not immediately respond to a request for comment. In its Sunday statement, it said Morocco is “committed to strengthening international cooperation and coordination in combating irregular migration and human trafficking”. Spain’s Interior Minister Fernando Grande-Marlaska told reporters on Saturday the foreign intelligence agency CNI, controlled by the Defense Ministry, did not warn him of an imminent surge. El Pais said on Monday that had caused tensions between the two ministries. An Interior Ministry spokesperson downplayed the reported tensions. Defense Minister Margarita Robles declined to say whether the CNI had any prior intelligence of the mass crossing, adding its work was secret and praising the “exceptional” work of Spanish security services personnel. Share Add NBC News to Google Reuters Reuters",
       "source_truncated": false,
-      "ground_truth": "Supported",
+      "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -90,14 +90,16 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "owner",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
             "the editor's feedback contradicts itself",
             "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
           ],
-          "held": false
+          "held": false,
+          "decided_at": "2026-12-20T19:56:27.651Z",
+          "decided_by": "alex-o-748"
         },
         "triaged_at": "2026-12-08T14:33:37.078Z"
       }
