@@ -76,7 +76,7 @@ function caseBlock(result) {
         const a = adjudication.attribution;
         lines.push(`- **Cause:** ${causeLabel(a.cause)} — ${md(a.explanation, 300)}`);
     }
-    if (label?.reasons?.length) lines.push(`- **Why it needs you:** ${label.reasons.map(r => md(r)).join('; ')}`);
+    if (label?.reasons?.length) lines.push(`- **Unresolved because:** ${label.reasons.map(r => md(r)).join('; ')}`);
     if (label?.excludedReason) lines.push(`- **Excluded from scoring:** ${md(label.excludedReason)}`);
     if (result.hints?.length) lines.push(`- **Pattern hints:** ${result.hints.map(h => `\`${h}\``).join(', ')}`);
     lines.push(`- **Claim:** ${md(c.check.claimText, 400)} · ${link('source', c.check.sourceUrl)}`);
@@ -137,15 +137,18 @@ function hintTable(results) {
     return ['| Hint | Pattern | Cases |', '|---|---|---|', ...rows].join('\n');
 }
 
-// Accepted as it landed: agreed by the rule, and not held because
-// auto-accepting was paused.
-const isAccepted = r => r.label?.labelStatus === 'agreed' && !r.label?.held;
+// Accepted as it landed: agreed by the rule (or by the tiebreak), and not
+// held because auto-accepting was paused.
+const isAccepted = r => ['agreed', 'majority'].includes(r.label?.labelStatus) && !r.label?.held;
+const isUnusable = r => r.label?.labelStatus === 'unusable_source';
 
 function summaryLine({ results, failures, skipped, deferred, dryRun }) {
     const accepted = results.filter(isAccepted).length;
+    const byTiebreak = results.filter(r => isAccepted(r) && r.label.labelStatus === 'majority').length;
+    const unusable = results.filter(isUnusable).length;
     const parts = [dryRun
         ? `**${results.length}** cases fetched and tagged; a dry run proposes no labels.`
-        : `**${results.length}** cases triaged: **${accepted}** accepted, **${results.length - accepted}** waiting for a decision.`];
+        : `**${results.length}** cases triaged: **${accepted}** accepted${byTiebreak ? ` (${byTiebreak} by the tiebreak)` : ''}, ${unusable} settled as unusable sources, **${results.length - accepted - unusable}** unresolved.`];
     if (failures.length) parts.push(`${failures.length} could not be triaged (retried next run).`);
     if (skipped.length) parts.push(`${skipped.length} skipped.`);
     if (deferred.length) parts.push(`${deferred.length} deferred to the next run.`);
@@ -154,9 +157,20 @@ function summaryLine({ results, failures, skipped, deferred, dryRun }) {
 
 const WHAT_HAPPENS_NEXT = `## What happens next
 
-- **Accepted rows are already in \`benchmark/dataset_field.json\`.** An editor and an independent reading (which saw only the claim and the source) reached the same verdict, and the passage it relies on was found in the source.
-- **Waiting rows** are in the file too, held out of scoring. They go to the weekly feedback digest issue, which also spot-checks a few accepted rows at random. Answer there, one line per check.
+- **Accepted rows are already in \`benchmark/dataset_field.json\`.** An editor and an independent reading (which saw only the claim and the source) reached the same verdict, and the passage it relies on was found in the source. Or they disagreed, and a second independent reading by another model sided with the editor.
+- **Unusable sources** (the retrieved text is not the cited work) are settled: in the file, out of scoring, nothing to decide.
+- **Unresolved rows** are in the file too, out of scoring. The weekly digest offers a few of them, along with spot-checks of accepted rows. Nothing is owed on the rest.
 - Nothing here changes the tool. Fixes come as separate PRs, tested against this set.`;
+
+function tiebreakSection(t) {
+    const b = t.backfill ?? { settled: [], tiebroken: [], accepted: [] };
+    const out = ['## Rows already in the set', '',
+        `- Settled as unusable sources: ${b.settled.length}`,
+        `- Given a tiebreak reading (${md(t.model)}): ${b.tiebroken.length}, of which ${b.accepted.length} accepted`];
+    if (t.failures?.length) out.push(`- Tiebreak failed on ${t.failures.length} case(s), retried next run: ${t.failures.slice(0, 10).map(f => `\`${f.checkId}\` ${md(f.error, 120)}`).join('; ')}`);
+    if (t.disabled) out.push(`- **Tiebreaks stopped for this run:** the model refused (${md(t.disabled, 200)}).`);
+    return out;
+}
 
 /**
  * @param {object} run
@@ -172,12 +186,12 @@ const WHAT_HAPPENS_NEXT = `## What happens next
  */
 export function renderTriageReport(run) {
     const { date, results = [], failures = [], skipped = [], deferred = [], fieldSummary, model, usage, dryRun, autoAccept } = run;
-    const needsOwner = results.filter(r => !isAccepted(r));
+    const needsOwner = results.filter(r => !isAccepted(r) && !isUnusable(r));
     const agreed = results.filter(isAccepted);
     const out = [`# Feedback triage — ${date}${dryRun ? ' (dry run: no model calls)' : ''}`, ''];
     out.push(summaryLine({ results, failures, skipped, deferred, dryRun }));
     if (fieldSummary) {
-        out.push('', `Field set after this run: ${fieldSummary.rows} rows, ${fieldSummary.scoreable} scoreable, ${fieldSummary.needs_owner} awaiting a decision, ${fieldSummary.excluded} excluded.`);
+        out.push('', `Field set after this run: ${fieldSummary.rows} rows, ${fieldSummary.scoreable} scoreable, ${fieldSummary.needs_owner} unresolved, ${fieldSummary.excluded} excluded.`);
     }
     if (autoAccept?.paused) {
         out.push('', `**Auto-accept is paused:** ${autoAccept.wrong} of the last ${autoAccept.checked} spot-checks found a wrong label, so agreed rows were held for a decision too.`);
@@ -186,7 +200,7 @@ export function renderTriageReport(run) {
 
     if (!dryRun) out.push('', '### Pattern hints', '', hintTable(results));
 
-    out.push('', dryRun ? `## Cases (${needsOwner.length})` : `## Waiting for a decision (${needsOwner.length})`, '');
+    out.push('', dryRun ? `## Cases (${needsOwner.length})` : `## Unresolved (${needsOwner.length})`, '');
     out.push(needsOwner.length ? needsOwner.map(caseBlock).join('\n\n') : '_None._');
 
     out.push('', `## Accepted (${agreed.length})`, '');
@@ -214,8 +228,13 @@ export function renderTriageReport(run) {
         if (deferred.length) out.push(`- Deferred to the next run (over the limit): ${deferred.length}`);
     }
 
-    if (usage?.calls) {
-        out.push('', '## Model use', '', `${md(model ?? 'unknown model')}: ${usage.calls} calls, ${usage.input} input and ${usage.output} output tokens.`);
+    if (run.tiebreak) out.push('', ...tiebreakSection(run.tiebreak));
+
+    if (usage?.calls || run.tiebreak?.usage?.calls) {
+        out.push('', '## Model use', '');
+        if (usage?.calls) out.push(`- ${md(model ?? 'unknown model')}: ${usage.calls} calls, ${usage.input} input and ${usage.output} output tokens.`);
+        const t = run.tiebreak?.usage;
+        if (t?.calls) out.push(`- ${md(run.tiebreak.model)} (tiebreak): ${t.calls} calls, ${t.input} input and ${t.output} output tokens.`);
     }
     return `${out.join('\n')}\n`;
 }
