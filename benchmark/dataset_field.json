@@ -3,13 +3,13 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-20T19:57:46.556Z",
+    "updated_at": "2026-12-20T19:58:43.128Z",
     "counts": {
       "rows": 454,
-      "scoreable": 201,
+      "scoreable": 202,
       "agreed": 188,
-      "owner_decided": 14,
-      "needs_owner": 252,
+      "owner_decided": 15,
+      "needs_owner": 251,
       "excluded": 39
     }
   },
@@ -292,7 +292,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -356,13 +356,15 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "owner",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
             "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
           ],
-          "held": false
+          "held": false,
+          "decided_at": "2026-12-20T19:58:43.128Z",
+          "decided_by": "alex-o-748"
         },
         "triaged_at": "2026-12-08T14:33:09.474Z"
       }
