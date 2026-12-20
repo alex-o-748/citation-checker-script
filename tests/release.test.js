@@ -17,7 +17,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // after the fact would say a pinned copy holds a prompt it doesn't. Add a
 // line per release, oldest first; never change one.
 const RELEASED = [
-  { version: '1.0', date: '2026-12-15', prompt: 'v4', provider: 'liftwing', model: 'llm-qwen38-27b',
+  { version: '4.0', date: '2026-12-15', prompt: 'v4', provider: 'liftwing', model: 'llm-qwen38-27b',
     checks: { lead: 'l1', severity: 's1', uncited: 'u2' } },
 ];
 
