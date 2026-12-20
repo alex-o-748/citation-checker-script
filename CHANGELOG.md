@@ -44,7 +44,7 @@ the number in a revision's "permanent link" is its `REVISION`.
 
 ## Versions
 
-### 1.0 (2026-12-15)
+### 4.0 (2026-12-15)
 
 Verdicts: prompt v4, Lift Wing Qwen3.8-27B by default.
 Other checks: lead l1, severity s1, uncited text u2.
@@ -54,7 +54,11 @@ The first numbered version. Nothing changed in how citations are checked; the
 script now says which version it is: in Settings, in copied reports, and
 in comments left on the talk page from a result.
 
-## Before 1.0
+It starts at 4 because it runs the fourth version of the verdict prompt, so
+the first number counts verdict changes from the start. For its first few
+days it was shown as 1.0; that was the same version.
+
+## Before 4.0
 
 Earlier revisions carry no number. These are the changes that altered verdicts,
 to help find a revision in the page history by date:
