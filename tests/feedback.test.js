@@ -15,6 +15,7 @@ import {
   FEEDBACK_PRELOAD_PAGE,
   CHECK_DETAILS_TITLE,
   EDITOR_EXPLANATION_LABEL,
+  SIGNATURE,
 } from '../core/feedback.js';
 import { postFeedback } from '../core/worker.js';
 
@@ -374,25 +375,36 @@ test('buildTalkSectionBody ignores a revision id that is not a plain number', ()
   }
 });
 
-test('buildTalkSectionBody tells the editor where to write and to sign', () => {
+test('buildTalkSectionBody tells the editor where to write', () => {
   const body = buildTalkSectionBody(CONTEXT);
-  assert.match(body, /<!-- Write your explanation here, then sign and publish\. -->/);
+  assert.match(body, /<!-- Write your explanation here, before the signature, then publish\. -->/);
 });
 
-// Four tildes are an instruction to MediaWiki's pre-save transform, which runs
-// over the whole page on every save — a preloaded signature belongs to whoever
-// saves next, not to the editor who opened the form, and if it survives that
-// save unexpanded it gets some later account's name stamped in. The HTML
-// comments are covered too: the transform does not skip them.
-test('buildTalkSectionBody never emits a signature, anywhere', () => {
+// The classic form, which the Comment button opens, signs nothing for the
+// editor, so the body carries the signature: once, after the guidance, on the
+// explanation line. Tildes in an HTML comment are expanded too, so a second
+// set there would sign the section twice, invisibly.
+test('buildTalkSectionBody ends the explanation line with exactly one signature', () => {
   for (const fields of [CONTEXT, { ...CONTEXT, correctedVerdict: 'SUPPORTED' }, { checkId: 'x' }, {}]) {
-    assert.equal(buildTalkSectionBody(fields).includes('~~~'), false);
+    const body = buildTalkSectionBody(fields);
+    assert.equal(body.split('~~~').length - 1, 1);
+    assert.equal(body.includes('~~~~~'), false);
+    const line = body.split('\n').find(l => l.startsWith(`'''${EDITOR_EXPLANATION_LABEL}:'''`));
+    assert.ok(line.endsWith(`--> ${SIGNATURE}`));
+    for (const comment of body.match(/<!--[\s\S]*?-->/g)) {
+      assert.equal(comment.includes('~~~'), false);
+    }
   }
 });
 
-test('buildCommentUrl never carries a signature into the preload', () => {
-  const preloaded = new URL(buildCommentUrl(CONTEXT)).searchParams.get('preloadparams[]');
-  assert.equal(preloaded.includes('~~~'), false);
+// A preloaded signature is safe only where the publishing save expands it.
+// DiscussionTools' new topic tool signs for the editor and can leave preloaded
+// tildes in the page, where the next account to save it gets signed in
+// (check 4d9d0118, signed by a bot). dtenable=0 keeps the classic form.
+test('buildCommentUrl opens the classic form whenever it preloads a signature', () => {
+  const params = new URL(buildCommentUrl(CONTEXT)).searchParams;
+  assert.ok(params.get('preloadparams[]').includes(SIGNATURE));
+  assert.equal(params.get('dtenable'), '0');
 });
 
 test('buildTalkSectionBody collapses the tool output behind a hidden box', () => {

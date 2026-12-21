@@ -6928,20 +6928,28 @@ const EDITOR_EXPLANATION_LABEL = "Editor's explanation";
 // having to parse headings. HTML comments are also how the "write here"
 // guidance is delivered — visible in the edit box, invisible once published.
 //
-// Nothing here emits a signature, and nothing here may. Four tildes are not
-// text: they are an instruction to MediaWiki's pre-save transform, which runs
-// over the *whole page* on every save, so a preloaded signature belongs to
-// whoever saves next rather than to the editor who opened the form. If the
-// tildes survive that first save unexpanded — the new topic tool handles
-// signing itself — they sit in the page as a landmine until some unrelated
-// account saves it and gets its own name and timestamp stamped in. That is
-// exactly what happened to check 4d9d0118, which a passing bot signed.
-// Signing is the editor's, and their editor's, business; we only ask for it.
+// The body ends with exactly one signature (SIGNATURE), after the editor's
+// explanation. Four tildes are not text: they are an instruction to
+// MediaWiki's pre-save transform, and they are safe only where the save that
+// publishes them runs that transform over them. The classic wikitext form
+// does, always. DiscussionTools' new topic tool may not: it signs for the
+// editor itself, and preloaded tildes can reach the saved page intact, where
+// the *next* account to save the page, for any reason, gets its name stamped
+// in. That is what happened to check 4d9d0118, which a passing bot signed.
+// So buildCommentUrl() always opens the classic form (`dtenable=0`), and the
+// signature is preloaded only on that condition.
 //
-// The same trap applies to the guidance below, which is why it spells out
-// "sign" in words. Literal tildes inside an HTML comment are still expanded by
-// the pre-save transform — invisible in the rendered page, and still a
-// landmine in the wikitext.
+// For a while (2026-08 to 2026-12) the body carried no signature at all, on
+// the belief that the new topic tool was what opened. It wasn't: every
+// section opened from the Comment button in that time was saved by the
+// classic editor (edit tag `wikieditor`), which signs nothing for you, and
+// most went unsigned.
+//
+// The guidance comment spells "signature" in words: tildes inside an HTML
+// comment are expanded too, so a second set there would sign the section
+// twice, invisibly.
+const SIGNATURE = '~~~~';
+
 function buildTalkSectionBody(fields = {}) {
     const {
         articleUrl, articleTitle, citationNumber, claimText, sourceUrl,
@@ -7002,11 +7010,13 @@ function buildTalkSectionBody(fields = {}) {
     if (correctedVerdict) {
         blocks.push(`'''Editor says it should be:''' ${clean(correctedVerdict)}`);
     }
-    // Label and guidance share a line so that writing at the obvious spot —
-    // after the invisible comment — renders as "Editor's explanation: <prose>"
-    // rather than leaving a bold heading dangling above the text.
+    // Label, guidance and signature share a line so that writing at the
+    // obvious spot — after the invisible comment — renders as
+    // "Editor's explanation: <prose> <signature>" rather than leaving a bold
+    // heading dangling above the text. See SIGNATURE above for why the
+    // signature is safe to preload here and only here.
     blocks.push(
-        `'''${EDITOR_EXPLANATION_LABEL}:''' <!-- Write your explanation here, then sign and publish. -->`,
+        `'''${EDITOR_EXPLANATION_LABEL}:''' <!-- Write your explanation here, before the signature, then publish. --> ${SIGNATURE}`,
         `<!-- source-verifier check: ${checkId ?? 'unknown'} -->`,
     );
 
@@ -7022,6 +7032,10 @@ function buildTalkSectionBody(fields = {}) {
 // contains nothing but `$1`, so the whole body travels as one parameter and
 // buildTalkSectionBody stays the only place the layout is defined. That page
 // never needs to change.
+//
+// `dtenable=0` keeps DiscussionTools' new topic tool out, so the classic form
+// opens and its save expands the preloaded signature (see SIGNATURE). Don't
+// drop it while the body carries one.
 function buildCommentUrl(fields = {}, {
     wikiBase = 'https://en.wikipedia.org/w/index.php',
     talkPage = FEEDBACK_TALK_PAGE,
@@ -7031,6 +7045,7 @@ function buildCommentUrl(fields = {}, {
     params.set('title', talkPage);
     params.set('action', 'edit');
     params.set('section', 'new');
+    params.set('dtenable', '0');
     params.set('preloadtitle', buildTalkSectionTitle(fields));
     params.set('preload', preloadPage);
     params.set('preloadparams[]', buildTalkSectionBody(fields));
