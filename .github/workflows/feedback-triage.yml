@@ -2,13 +2,16 @@ name: Feedback triage
 
 # Nightly: export rated checks from Neon, re-read new ones with an
 # independent model, and add them to benchmark/dataset_field.json on main.
-# Agreed labels are accepted as they land; the rest wait, out of scoring, for
-# the weekly digest (feedback-digest.yml). See feedback-loop/README.md.
+# Agreed labels are accepted as they land; a disagreement gets a second blind
+# reading (GLM through tf-llm-router, no key), which settles it only on the
+# editor's side. The rest stay unresolved, out of scoring; the weekly digest
+# (feedback-digest.yml) offers a few. See feedback-loop/README.md.
 #
 # Needs (Settings > Secrets and variables > Actions):
 #   NEON_LOOP_DATABASE_URL  secret: a read-only role's connection string
 #   ANTHROPIC_API_KEY       secret: already used by the talk-page scraper
 #   ADJUDICATOR_MODEL       variable, optional: overrides the default model
+#   TIEBREAK_MODEL          variable, optional: overrides the tiebreak model (zai-org/GLM-5.3)
 
 on:
   schedule:
@@ -65,6 +68,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ADJUDICATOR_MODEL: ${{ vars.ADJUDICATOR_MODEL }}
+          TIEBREAK_MODEL: ${{ vars.TIEBREAK_MODEL }}
         run: |
           node feedback-loop/run-triage.js --cases "$RUNNER_TEMP/cases.json" \
             --limit "${{ inputs.limit || '40' }}" \
@@ -93,11 +97,12 @@ jobs:
           ADDED: ${{ steps.triage.outputs.added }}
           ACCEPTED: ${{ steps.triage.outputs.accepted }}
           HELD: ${{ steps.triage.outputs.held }}
+          SETTLED: ${{ steps.triage.outputs.settled }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add benchmark/dataset_field.json
-          git commit -q -m "Feedback triage $(date -u +%F): $ADDED added, $ACCEPTED accepted, $HELD waiting"
+          git commit -q -m "Feedback triage $(date -u +%F): $ADDED added, $ACCEPTED accepted, $HELD unresolved; ${SETTLED:-0} earlier rows settled"
           for delay in 2 4 8 16; do
             git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
             sleep "$delay"

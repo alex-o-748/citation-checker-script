@@ -25,7 +25,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { loadRows, loadMetadata, writeWithMetadata } from '../benchmark/io.js';
-import { LABEL_STATUSES } from './adjudicate.js';
+import { LABEL_STATUSES, isSettled } from './adjudicate.js';
 
 export const FIELD_DATASET_VERSION = 'field';
 
@@ -64,10 +64,11 @@ export function buildFieldRow(c, { sourceText, sourceTruncated, fetchedAt, adjud
         ground_truth: label.groundTruth,
         dataset_version: FIELD_DATASET_VERSION,
         extraction_status: 'complete',
-        // An agreed label is accepted as it lands, unless auto-accepting is
-        // paused (feedback-loop/digest.js autoAcceptState), when it is held
-        // for the owner like any other row.
-        needs_manual_review: label.labelStatus !== LABEL_STATUSES.AGREED || Boolean(label.held),
+        // An agreed or majority label is accepted as it lands, unless
+        // auto-accepting is paused (feedback-loop/digest.js autoAcceptState),
+        // when it is held like any other row. An unusable source is settled
+        // too: excluded_reason keeps it out of scoring.
+        needs_manual_review: !isSettled(label.labelStatus) || Boolean(label.held),
         excluded_reason: label.excludedReason,
         provenance: {
             from: 'editor feedback on a logged check (Neon: feedback + verification_logs)',
@@ -112,6 +113,31 @@ export function buildFieldRow(c, { sourceText, sourceTruncated, fetchedAt, adjud
                 held: Boolean(label.held),
             },
             triaged_at: triagedAt,
+        },
+    };
+}
+
+/**
+ * The parts of a normalizeCase() object proposeLabel() and tiebreakReading()
+ * read, rebuilt from a stored row, so a row can be relabelled without the
+ * Neon export.
+ */
+export function caseFromFieldRow(row) {
+    const f = row.field ?? {};
+    return {
+        checkId: f.check_id,
+        check: {
+            claimText: row.claim_text,
+            articleTitle: row.article_title,
+            articleUrl: row.article_url,
+            wiki: f.wiki,
+            citationNumber: row.citation_number,
+            sourceUrl: row.source_url,
+            verdict: f.tool?.verdict ?? null,
+        },
+        editor: {
+            verdict: f.feedback?.editor_verdict ?? null,
+            inconsistent: Boolean(f.feedback?.inconsistent),
         },
     };
 }
@@ -168,7 +194,9 @@ export function summarizeFieldRows(rows) {
         rows: rows.length,
         scoreable: count(r => r.extraction_status === 'complete' && !r.needs_manual_review && !r.excluded_reason),
         agreed: count(r => r.field?.label?.status === LABEL_STATUSES.AGREED && !r.needs_manual_review),
+        majority: count(r => r.field?.label?.status === LABEL_STATUSES.MAJORITY && !r.needs_manual_review),
         owner_decided: count(r => isOwnerDecided(r)),
+        // Unresolved: out of scoring until decided. Nobody owes a decision.
         needs_owner: count(r => r.needs_manual_review),
         excluded: count(r => r.excluded_reason),
     };
