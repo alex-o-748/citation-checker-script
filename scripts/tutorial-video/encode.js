@@ -3,7 +3,7 @@
 const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
 const { frames, marks } = JSON.parse(fs.readFileSync(path.join(__dirname, 'frames.json')));
 const m = Object.fromEntries(marks.map(x => [x.label, x.t]));
-const out = process.argv[2] || 'source-verifier-whats-new';  // written next to this file
+const out = process.argv[2] || 'source-verifier-tutorial';  // written next to this file
 const SPEED = Number(process.env.RUN_SPEED || 1);   // >1 compresses the Verify All wait
 let list = '';
 for (let i = 0; i < frames.length; i++) {

@@ -1,6 +1,6 @@
 # Tutorial video recorder
 
-Records the "what's new" screencast of the userscript
+Records the tutorial screencast of the userscript
 (Commons: `File:Source_Verifier_tutorial.webm`) from the real `main.js`
 running on a live Wikipedia article in headless Chromium.
 
@@ -8,7 +8,7 @@ running on a live Wikipedia article in headless Chromium.
 cd scripts/tutorial-video
 CAPTURE=1 node record.js       # live take: fills the caches (~15-20 min, mostly the Verify All run)
 node record.js                 # recording take: replays the cached answers, writes frames/ (~5 min)
-RUN_SPEED=8 node encode.js     # frames -> source-verifier-whats-new.webm (VP9) and .mp4
+RUN_SPEED=8 node encode.js     # frames -> source-verifier-tutorial.webm (VP9) and .mp4
 ```
 
 - **Wikipedia is fetched from Node, once, and cached** (`wikicache.js`),
@@ -18,9 +18,11 @@ RUN_SPEED=8 node encode.js     # frames -> source-verifier-whats-new.webm (VP9) 
 - **The source proxy and the model are recorded and replayed**
   (`apicache.js`): the live take stores every answer, later takes replay
   them, so a retake doesn't spend shared Lift Wing capacity and shows the
-  same real verdicts. Delete `apicache/` to record fresh answers (the
-  captions that describe a specific verdict, in `record.js`, then need
-  checking).
+  same real verdicts. The cache key leaves out the date in the verdict
+  prompt, so a later day still replays. Delete `apicache/` to record fresh
+  answers; the captions that describe a specific verdict (citations [14]
+  and [5], the lead's "Grangemouth side" sentence) then need checking:
+  the examples a tutorial shows have to be verdicts that are right.
 - **Nothing is logged**: `/log` and `/feedback` to the Worker and
   Wikimedia's analytics beacons are answered locally.
 - The caption bar, cursor and title cards are an overlay (`overlay.js`);

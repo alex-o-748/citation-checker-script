@@ -11,8 +11,14 @@ async function attach(ctx) {
     if (/workers\.dev\/(log|feedback)/.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     const body = req.postData() || '';
-    const key = crypto.createHash('sha1').update(req.method() + ' ' + req.url() + ' ' + body).digest('hex');
-    const f = path.join(DIR, key);
+    // The verdict prompt carries today's date (core/prompts.js); keyed without
+    // it, a take recorded on a later day still replays the same answers.
+    const hash = b => crypto.createHash('sha1').update(req.method() + ' ' + req.url() + ' ' + b).digest('hex');
+    const f = path.join(DIR, hash(body.replace(/Today's date: \d{4}-\d{2}-\d{2}/g, "Today's date: (any)")));
+    const legacy = path.join(DIR, hash(body));
+    if (!fs.existsSync(f + '.json') && fs.existsSync(legacy + '.json')) {
+      fs.copyFileSync(legacy + '.json', f + '.json'); fs.copyFileSync(legacy + '.bin', f + '.bin');
+    }
     const isLlm = /llm-router|chat|completions|\/hf|\/v1\//.test(req.url()) && req.method() === 'POST';
     if (fs.existsSync(f + '.json')) {
       stats.hit++;

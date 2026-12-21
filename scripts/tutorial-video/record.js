@@ -79,18 +79,20 @@ const sleep = ms => new Promise(r => setTimeout(r, CAPTURE ? Math.min(ms, 300) :
   const scrollSidebarTo = (sel, block = 'start') => page.evaluate(([s, b]) => document.querySelector(s)?.scrollIntoView({ behavior: 'smooth', block: b }), [sel, block]);
 
   // --- pre-roll (trimmed) ---
-  await page.goto('https://en.wikipedia.org/wiki/' + TITLE);
-  await inject(page);
-  await page.evaluate(() => {
+  const SCRIPT_PAGE = 'https://en.wikipedia.org/wiki/User:Alaexis/AI_Source_Verification';
+  const unpinAppearance = () => page.evaluate(() => {
     document.querySelector('#vector-appearance .vector-pinnable-header-unpin-button')?.click();
     try { mw.user.clientPrefs.set('vector-feature-appearance-pinned', '0'); } catch (e) {}
     window.scrollTo(0, 0);
   });
+  await page.goto(SCRIPT_PAGE);
+  await page.waitForFunction(() => window.mw && mw.user && mw.user.clientPrefs);
+  await unpinAppearance();
   await page.evaluate(() => window.__demo.cursor(false));
-  await card(`{logo}<h1>Source Verifier: what's new</h1>
-    <h2>A short tour of what was added since the first tutorial (October 2026)</h2>
-    <div class="demo-list"><span>New report view</span><span>Lead checked against the body</span><span>Severity ranking</span><span>Uncited text check</span><span>Saved reports</span><span>Version numbers</span></div>
-    <div class="demo-foot">December 2026 · version 4.0</div>`);
+  await card(`{logo}<h1>Source Verifier</h1>
+    <h2>Check whether a Wikipedia citation supports the claim it is attached to</h2>
+    <div class="demo-list"><span>Installing</span><span>Checking a citation</span><span>Settings</span><span>Verify All Citations</span><span>Reading the report</span><span>Saved reports</span></div>
+    <div class="demo-foot">Tutorial · version 4.0 · December 2026</div>`);
   await page.waitForTimeout(800);
 
   // --- 1. Title ---
@@ -99,48 +101,95 @@ const sleep = ms => new Promise(r => setTimeout(r, CAPTURE ? Math.min(ms, 300) :
   await card(null); await sleep(900);
   await page.evaluate(() => window.__demo.cursor(true));
 
-  // --- 2. Open the sidebar, check one citation ---
-  await caption('Open any article and click the <b>Verify</b> tab.');
+  // --- 2. Installing ---
+  await caption('Source Verifier is a Wikipedia user script. Its page is <b>User:Alaexis/AI_Source_Verification</b>.', 800);
+  await moveTo('#firstHeading', { steps: 24 });
+  await sleep(3800);
+  await page.evaluate(() => document.getElementById('Installation')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   await sleep(1200);
-  await click('#t-verifier a');
-  await sleep(2200);
-  await caption('Click a citation number. The words it supports are highlighted in the article.');
-  await sleep(1400);
-  await click('#mw-content-text sup.reference >> nth=0', { dx: -2 });
-  await sleep(2600);
-  await page.waitForFunction(() => [...document.querySelectorAll('.oo-ui-buttonElement')].some(b => /Verify Claim/.test(b.textContent) && b.offsetParent && !b.classList.contains('oo-ui-widget-disabled')), null, { timeout: 120000 });
-  await caption('Then <b>Verify Claim</b>.');
-  await sleep(600);
-  await click(page.getByRole('button', { name: 'Verify Claim' }));
-  api.delays.fetch = 700; api.delays.llm = 2200;
-  await page.waitForFunction(() => (document.getElementById('verifier-verdict')?.textContent || '').trim().length > 0, null, { timeout: 600000 });
-  await sleep(900);
-  await caption('The verdict comes with the passage from the source it rests on, so you can judge it yourself.');
-  await sleep(3500);
-  await scrollSidebarTo('#verifier-comments', 'center');
-  await sleep(2500);
-  await caption('Here the model is wrong: 300 tonnes a head and over 600 for the pair agree. The quote makes a false alarm like this quick to spot. Always read the source before editing.', 800);
+  await caption('To install it, use the page\'s Install button (with User:Enterprisey/script-installer), or add this line to your global.js to have it on every language edition.', 800);
+  await moveTo('#mw-content-text code', { steps: 30 });
   await sleep(6500);
 
-  // --- 3. Settings ---
-  await caption('In <b>Settings</b>, the lead check is on by default. Severity ranking and the uncited-text check are opt-in. Let\'s turn them on.', 800);
+  // --- 3. Open the sidebar ---
+  await caption(null);
+  await page.goto('https://en.wikipedia.org/wiki/' + TITLE);
+  await inject(page);
+  await page.mouse.move(pos.x, pos.y);
+  await caption('Open any article and click the <b>Verify</b> tab.', 800);
+  await sleep(1400);
+  await click('#t-verifier a');
+  await sleep(1600);
+  await caption('The sidebar opens. The default model, Qwen on Wikimedia\'s Lift Wing, is free and needs no API key.', 800);
+  await moveTo('#verifier-status-text', { steps: 24 });
+  await sleep(4200);
+
+  // --- 4. A supported citation ---
+  const ref = n => page.locator(`#mw-content-text sup.reference:has-text("[${n}]")`).first().locator('a');
+  const verifyEnabled = () => page.waitForFunction(() => [...document.querySelectorAll('.oo-ui-buttonElement')].some(b => /Verify Claim/.test(b.textContent) && b.offsetParent && !b.classList.contains('oo-ui-widget-disabled')), null, { timeout: 120000 });
+  const verdictShown = () => page.waitForFunction(() => (document.getElementById('verifier-verdict')?.textContent || '').trim().length > 0, null, { timeout: 600000 });
+  await caption('Click a citation number. The claim it is attached to is highlighted, and its source is fetched.', 800);
+  await ref(14).evaluate(el => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  await sleep(1500);
+  await click(ref(14), { dx: -2 });
+  await verifyEnabled();
+  await sleep(2400);
+  await caption('Then click <b>Verify Claim</b>.', 800);
+  await sleep(500);
+  api.delays.fetch = 700; api.delays.llm = 2400;
+  await click(page.getByRole('button', { name: 'Verify Claim' }));
+  await verdictShown();
+  await sleep(900);
+  await caption('<b>Supported</b>: the source says the same thing. The passage the verdict rests on is shown, and it is checked word for word against the source.', 800);
+  await sleep(2500);
+  await scrollSidebarTo('#verifier-quote', 'center');
+  await sleep(5000);
+
+  // --- 5. A citation that doesn't hold up ---
+  await caption('Now a citation that doesn\'t hold up.', 800);
+  await ref(5).evaluate(el => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  await sleep(1500);
+  await click(ref(5), { dx: -2 });
+  await verifyEnabled();
+  await sleep(1500);
+  await click(page.getByRole('button', { name: 'Verify Claim' }));
+  await verdictShown();
+  await sleep(900);
+  await caption('<b>Not Supported</b>: the cited page tells the story of the Helix park, but never says who named the Kelpies, or that it was in 2005.', 800);
+  await sleep(6000);
+  await scrollSidebarTo('#verifier-action-container', 'center');
+  await sleep(800);
+  await caption('Models also flag good citations, so a verdict is a reason to read the source, not a conclusion. <b>Was this right?</b> lets you rate it.', 800);
+  await moveTo(page.locator('#verifier-results').getByText('Was this right?'), { steps: 24 });
+  await sleep(5500);
+
+  // --- 6. Settings ---
+  await caption('In <b>Settings</b> you choose the model. Lift Wing is free; Claude, Gemini and ChatGPT use your own API key.', 800);
   await click('.verifier-settings-button a');
-  await sleep(1800);
+  await sleep(1600);
+  await click(page.locator('#verifier-settings-view .oo-ui-dropdownWidget').first());
+  await sleep(3500);
+  await page.keyboard.press('Escape');
+  await sleep(600);
+  await caption('<b>Claim scope</b> sets what counts as the claim: all the text back to the previous citation, or only the last sentence.', 800);
+  await moveTo(page.locator('#verifier-settings-view .oo-ui-dropdownWidget').nth(1), { steps: 24 });
+  await sleep(4500);
+  await caption('Extra checks for Verify All: the lead against the article body is on by default. Ranking problems by severity and checking uncited text are opt-in.', 800);
   await page.locator('.oo-ui-fieldLayout:has-text("Rank problems by severity")').evaluate(el => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-  await sleep(1200);
+  await sleep(1400);
   await click(page.locator('.oo-ui-fieldLayout:has-text("Rank problems by severity") input[type=checkbox]'));
   await sleep(900);
   await click(page.locator('.oo-ui-fieldLayout:has-text("Check uncited text against general knowledge") input[type=checkbox]'));
-  await sleep(1400);
+  await sleep(1600);
   await scrollSidebarTo('#verifier-version-note', 'center');
   await sleep(700);
   await moveTo('#verifier-version-note');
-  await caption('Settings now shows the script\'s <b>version</b>. The first number changes only when verdicts can change. The changelog says how to stay on a version.', 800);
+  await caption('Your <b>version</b> is at the bottom. The first number changes only when verdicts can change; the changelog explains how to stay on a version.', 800);
   await sleep(5200);
   await click(page.getByRole('button', { name: 'Done' }));
   await sleep(1200);
 
-  // --- 4. Verify All ---
+  // --- 7. Verify All ---
   await caption('<b>Verify All Citations</b> checks every citation, then the lead, the uncited text and, for each problem found, how serious it is.', 800);
   await sleep(1500);
   await click(page.getByRole('button', { name: 'Verify All Citations' }));
@@ -150,7 +199,7 @@ const sleep = ms => new Promise(r => setTimeout(r, CAPTURE ? Math.min(ms, 300) :
   await click(page.locator('.oo-ui-messageDialog-actions .oo-ui-actionWidget').last());
   mark('run-start');
   await sleep(1200);
-  await caption('While a run is going, the browser asks before you leave the page. <small>Sped up: checking the 22 citations of this article took about a quarter of an hour.</small>', 800);
+  await caption('While it runs, the browser asks before you leave the page. <small>Sped up: checking the 22 citations of this article took about a quarter of an hour.</small>', 800);
   await moveTo('#verifier-report-phase', { steps: 20 });
   await page.waitForFunction(() => {
     const s = document.getElementById('verifier-report-stop');
@@ -159,49 +208,51 @@ const sleep = ms => new Promise(r => setTimeout(r, CAPTURE ? Math.min(ms, 300) :
   mark('run-end');
   await sleep(800);
 
-  // --- 5. Report ---
-  await caption('The new report has one section per check. Each finding is one line: verdict, reason and severity, with the claim and the model\'s comment underneath.', 800);
+  // --- 8. The report ---
+  await caption('The report has one section per check. Each finding is one line: verdict, reason and severity, with the claim and the model\'s comment underneath.', 800);
   await moveTo('#verifier-report-citations .sv-section-status', { steps: 20 });
   await sleep(6000);
   await caption('The chips filter by verdict. <b>Most serious first</b> puts contradicted key facts at the top.', 800);
   await click(page.locator('#verifier-report-summary button:has-text("Most serious first")'));
   await sleep(3500);
-  const firstRow = page.locator('#verifier-report-results .sv-finding .sv-finding-head').first();
-  await caption('Open a row for the details: the source quote, the parts that failed, and links to the section and the source. The article scrolls to the claim.', 800);
-  await click(firstRow);
-  await sleep(5500);
-  await scrollSidebar(260); await sleep(3000);
-  await scrollSidebar(0); await sleep(900);
-  await click(firstRow);
+  const row5 = page.locator('#verifier-report-results .sv-finding:has(> .sv-finding-head:has-text("[5]")) > .sv-finding-head').first();
+  await caption('Open a row for the details: the parts of the claim that failed, and links to edit the section or open the source. The article scrolls to the claim.', 800);
+  await click(row5);
+  await sleep(6000);
+  await click(row5);
   await sleep(1200);
 
-  // --- 6. Lead vs body ---
-  await caption('<b>Lead vs body</b>: following WP:LEADCITE, each lead sentence is checked against the article body, not only against its citations.', 800);
+  // --- 9. Lead vs body ---
+  await caption('<b>Lead vs body</b>: under WP:LEADCITE a lead sentence needs no citation if the body covers it, so each one is checked against the body.', 800);
+  await page.evaluate(() => document.getElementById('verifier-sidebar-content').scrollTo({ top: 0, behavior: 'smooth' }));
+  await sleep(600);
   await click('#verifier-report-lead summary');
   await sleep(2500);
-  await click(page.locator('#verifier-report-lead .sv-finding .sv-finding-head').first());
+  const leadRow = page.locator('#verifier-report-lead .sv-finding:has-text("Grangemouth side") .sv-finding-head').first();
+  await caption('Here the body never says the Kelpies stand on the Grangemouth side, so the lead sentence is flagged.', 800);
+  await click(leadRow);
   await sleep(5500);
-  await click(page.locator('#verifier-report-lead .sv-finding .sv-finding-head').first());
+  await click(leadRow);
   await sleep(600);
   await click('#verifier-report-lead summary');
   await sleep(1200);
 
-  // --- 7. Uncited text ---
+  // --- 10. Uncited text ---
   await caption('<b>Uncited text</b> (experimental): sentences without a citation are checked against the model\'s general knowledge. It reports only what it doubts; here it found nothing.', 800);
   await click('#verifier-report-uncited summary');
   await sleep(6000);
   await click('#verifier-report-uncited summary');
   await sleep(1000);
 
-  // --- 8. Copy report ---
+  // --- 11. Copy report ---
   await caption('<b>Copy report</b> as wikitext for a talk page, or as plain text.', 800);
   await click('#verifier-report-copy > summary');
   await sleep(2200);
   await click('#verifier-report-copy [data-format="wikitext"]');
   await sleep(2600);
 
-  // --- 9. Saved reports ---
-  await caption('Every report is now <b>saved in your browser</b>. Close the tab by accident, and it is still there.', 800);
+  // --- 12. Saved reports ---
+  await caption('Reports are <b>saved in your browser</b>, so closing the tab doesn\'t lose one.', 800);
   await click('#verifier-report-back');
   await sleep(2500);
   await page.reload();
@@ -223,10 +274,10 @@ const sleep = ms => new Promise(r => setTimeout(r, CAPTURE ? Math.min(ms, 300) :
   await caption(null);
   await sleep(800);
 
-  // --- 10. End card ---
+  // --- 13. End card ---
   await page.evaluate(() => window.__demo.cursor(false));
-  await card(`{logo}<h1>Try it</h1>
-    <h2>Install from <b>User:Alaexis/AI_Source_Verification</b> on English Wikipedia</h2>
+  await card(`{logo}<h1>Source Verifier</h1>
+    <h2>Install it from <b>User:Alaexis/AI_Source_Verification</b> on English Wikipedia</h2>
     <div class="demo-foot">Questions and feedback: the script's talk page</div>`);
   await sleep(5500);
   mark('end');
