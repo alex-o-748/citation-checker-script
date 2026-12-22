@@ -34,9 +34,9 @@ The builder reuses its previous output: model decisions are cached per card and 
 
 `--confirmed service/cards/confirmed-enwiki.json` deals only the cards on that list. The live app's build uses it. **Without the flag, every rejected card comes back.** A missing or malformed list stops the build and leaves the current cards file as it is. Cards that aren't on the list are counted as `not_confirmed`.
 
-The list holds 445 of the 1,290 cards live on 2026-11-28: those GLM-5.3 called NOT SUPPORTED with the reason `contradiction`, when `service/run-recheck.js` had it re-read each claim against a fresh copy of its source. NOT SUPPORTED alone isn't enough, because it includes omissions, where the source just doesn't mention the claim. How many of the 445 are right hasn't been measured.
+The list began as 445 of the 1,290 cards live on 2026-11-28: those GLM-5.3 called NOT SUPPORTED with the reason `contradiction`, when `service/run-recheck.js` had it re-read each claim against a fresh copy of its source. NOT SUPPORTED alone isn't enough, because it includes omissions, where the source just doesn't mention the claim. How many of the 445 are right hasn't been measured.
 
-The list doesn't grow on its own: a new finding isn't dealt until it has been rechecked and its card id added. Every listed card still has to pass the builder's other checks, so the app can show fewer than 445.
+The list doesn't grow on its own: a new finding isn't dealt until it has been rechecked and its card id added. Every listed card still has to pass the builder's other checks, so the app can show fewer than 445. A card found to be wrong is taken off by deleting its id (the first: `512cfc3084c5`, 2026-12-22, a planned launch date).
 
 ## Invite-only, and the shared deck
 
