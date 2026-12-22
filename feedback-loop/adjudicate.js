@@ -17,8 +17,11 @@
 //
 // The label itself is decided here, in code (proposeLabel), never by a model:
 // a label is "agreed" only when the editor and the blind reading arrive at the
-// same verdict independently and the evidence verifies. Everything else is
-// left for the owner, with the reasons spelled out.
+// same verdict independently and the evidence verifies. When they disagree, a
+// second blind reading by a model of another family (TIEBREAK_MODEL, GLM via
+// tf-llm-router: no key) can settle it, but only on the editor's side (see
+// proposeLabel). Everything else stays unresolved: out of scoring, and offered
+// to the owner a few at a time, never as a queue (digest.js).
 //
 // The rubric is docs/verification-framework.md's, condensed. One addition is
 // marked below (the source's URL counts as evidence of who published it); it
@@ -294,22 +297,88 @@ export async function adjudicateCase(c, { sourceText, sourceTruncated = false, h
     };
 }
 
+// The tiebreak: a second blind reading, same prompt, by a model of another
+// family than the adjudicator, so the two readings don't share one model's
+// habits. Reached through tf-llm-router's /hf route, which needs no key.
+export const TIEBREAK_MODEL = 'zai-org/GLM-5.3';
+export const TIEBREAK_ROUTER = 'https://llm-router.toolforge.org';
+
 export const LABEL_STATUSES = Object.freeze({
     // The editor and the blind reading reached the same verdict independently,
     // and its evidence (where a verdict calls for one) verified.
     AGREED: 'agreed',
-    // Anything else. The reasons say what to decide.
+    // The blind reading disagreed, and the tiebreak reading sided with the
+    // editor (or, with no verdict from the editor, with the blind reading
+    // against the tool), its evidence verified. Accepted and spot-checked
+    // like an agreed label.
+    MAJORITY: 'majority',
+    // The retrieved text is not the cited source, so the row is out of
+    // scoring whatever its label: nothing for anyone to decide.
+    UNUSABLE_SOURCE: 'unusable_source',
+    // Unresolved: out of scoring until the owner decides it, which nobody
+    // owes. The reasons say what is in question. (The stored value predates
+    // the digest's cap and is kept so existing rows read the same.)
     NEEDS_OWNER: 'needs_owner',
     // Set by hand: the owner decided the label. Never overwritten.
     OWNER: 'owner',
 });
 
+/** Statuses accepted without the owner, and so spot-checked. */
+export function isAutoAccepted(status) {
+    return status === LABEL_STATUSES.AGREED || status === LABEL_STATUSES.MAJORITY;
+}
+
+/** Statuses that leave a row out of the owner's way (needs_manual_review: false). */
+export function isSettled(status) {
+    return isAutoAccepted(status) || status === LABEL_STATUSES.UNUSABLE_SOURCE;
+}
+
+const verifiedEvidence = reading => !quoteExpectedFor(reading.verdict, reading.reasonType)
+    || ['exact', 'normalized'].includes(reading.quoteStatus);
+
+/**
+ * The tiebreak reading for one case: the blind prompt again, sent to another
+ * model. Like the first, it sees the claim and the source, nothing else.
+ *
+ * @param {object} c - normalizeCase() output (or caseFromFieldRow())
+ * @param {object} opts
+ * @param {Function} opts.callModel - ({purpose: 'tiebreak', systemPrompt, userContent}) => {text, usage}
+ */
+export async function tiebreakReading(c, { sourceText, sourceTruncated = false, callModel, model = null }) {
+    const response = await callModel({
+        purpose: 'tiebreak',
+        systemPrompt: blindSystemPrompt(),
+        userContent: blindUserContent({
+            claimText: c.check.claimText,
+            articleTitle: c.check.articleTitle,
+            wiki: c.check.wiki,
+            citationNumber: c.check.citationNumber,
+            sourceUrl: c.check.sourceUrl,
+            sourceText,
+            sourceTruncated,
+        }),
+    });
+    const reading = parseBlindResponse(response.text);
+    const quote = verifyQuote(sourceText, reading.evidenceQuote);
+    return {
+        model,
+        ...reading,
+        quoteStatus: quote.status,
+        verifiedQuote: quote.verifiedText,
+        usage: { input: response.usage?.input ?? 0, output: response.usage?.output ?? 0, calls: 1 },
+    };
+}
+
 /**
  * The label a triaged case implies, decided by rule rather than by a model.
  *
- * `groundTruth` is pre-filled even when the owner must decide — with the
+ * `groundTruth` is pre-filled even when nobody has decided — with the
  * editor's verdict where there is one, the adjudicator's otherwise — so that
  * accepting a suggestion is one edit (needs_manual_review: false).
+ *
+ * The tiebreak (adjudication.tiebreak) only ever settles a row on the
+ * editor's side: two models agreeing against an editor is exactly the shared
+ * model habit the field set exists to catch, so that stays unresolved.
  */
 export function proposeLabel(c, adjudication) {
     const reasons = [];
@@ -321,7 +390,7 @@ export function proposeLabel(c, adjudication) {
     if (!editor.verdict) reasons.push('the editor rejected the verdict without giving one');
     else if (blind.verdict !== editor.verdict) reasons.push(`the independent reading says ${blind.verdict}, the editor ${editor.verdict}`);
 
-    if (quoteExpectedFor(blind.verdict, blind.reasonType) && !['exact', 'normalized'].includes(blind.quoteStatus)) {
+    if (!verifiedEvidence(blind)) {
         reasons.push(`the independent reading's evidence was not found in the source (${blind.quoteStatus})`);
     }
 
@@ -335,11 +404,43 @@ export function proposeLabel(c, adjudication) {
     if (adjudication.sourceDrift) reasons.push('the source has changed since the check ran');
 
     const suggested = editor.verdict ?? blind.verdict;
-    return {
+    const label = {
         groundTruth: suggested ? toTitleCase(suggested) : null,
         suggestedBy: editor.verdict ? 'editor' : 'adjudicator',
         labelStatus: reasons.length === 0 ? LABEL_STATUSES.AGREED : LABEL_STATUSES.NEEDS_OWNER,
         reasons,
         excludedReason,
     };
+    if (excludedReason) return { ...label, labelStatus: LABEL_STATUSES.UNUSABLE_SOURCE };
+    if (label.labelStatus === LABEL_STATUSES.AGREED) return label;
+
+    const t = adjudication.tiebreak;
+    if (!t?.verdict || !tiebreakEligible(c, adjudication) || !verifiedEvidence(t)) return label;
+    const who = t.model ? `a second reading (${t.model})` : 'a second reading';
+    if (editor.verdict && t.verdict === editor.verdict) {
+        return { ...label, labelStatus: LABEL_STATUSES.MAJORITY, reasons: [...reasons, `${who} agrees with the editor`] };
+    }
+    if (!editor.verdict && t.verdict === blind.verdict && blind.verdict !== c.check.verdict && verifiedEvidence(blind)) {
+        return { ...label, labelStatus: LABEL_STATUSES.MAJORITY, reasons: [...reasons, `${who} agrees with the independent reading, against the tool`] };
+    }
+    return label;
+}
+
+/**
+ * Whether a second reading could settle this case: the editor and the first
+ * reading disagree (or its evidence didn't verify, or the editor gave no
+ * verdict), and nothing else is in question. A self-contradicting editor or a
+ * source that changed since the check isn't something a reading can fix.
+ */
+export function tiebreakEligible(c, adjudication) {
+    if (c.editor.inconsistent || adjudication.sourceDrift) return false;
+    const blind = adjudication.blind;
+    if (blind.verdict === 'SOURCE UNAVAILABLE' && c.editor.verdict && c.editor.verdict !== 'SOURCE UNAVAILABLE') return false;
+    if (!c.editor.verdict) return blind.verdict !== c.check.verdict;
+    return blind.verdict !== c.editor.verdict || !verifiedEvidence(blind);
+}
+
+/** Whether to spend a tiebreak call on this case now. */
+export function needsTiebreak(c, adjudication) {
+    return !adjudication.tiebreak && tiebreakEligible(c, adjudication);
 }

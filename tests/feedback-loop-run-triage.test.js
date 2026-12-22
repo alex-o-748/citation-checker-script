@@ -140,3 +140,100 @@ test('resilientModel retries overloads, gives up on other errors, halts on billi
     const broke = resilientModel(async () => { throw new Error('API request failed (402): credit balance too low'); }, { sleep: async () => {} });
     await assert.rejects(broke({}), HaltError);
 });
+
+// ---- The tiebreak ----
+
+// The first reading disagrees with the editor on the drought case: Partially.
+function disagreeingModel() {
+    const callModel = async ({ purpose, userContent }) => {
+        if (purpose === 'blind') {
+            const answer = userContent.includes('bridge')
+                ? { verdict: 'SUPPORTED', evidence_quote: 'The bridge opened to traffic in 2002', explanation: 'Stated.' }
+                : { verdict: 'PARTIALLY SUPPORTED', evidence_quote: 'droughts will be more frequent', explanation: 'Half.' };
+            return { text: JSON.stringify(answer), usage: { input: 50, output: 5 } };
+        }
+        return { text: JSON.stringify({ cause: 'too_literal', tool_verdict_correct: false, editor_correct: true, explanation: 'x' }), usage: { input: 20, output: 5 } };
+    };
+    return callModel;
+}
+
+function tiebreakStub(verdict = 'SUPPORTED', { fail } = {}) {
+    const calls = [];
+    return {
+        calls,
+        tiebreak: {
+            model: 'glm-test',
+            call: async req => {
+                calls.push(req);
+                if (fail) throw fail;
+                return { text: JSON.stringify({ verdict, evidence_quote: 'droughts will be more frequent in future decades', explanation: 'Stated.' }), usage: { input: 30, output: 3 } };
+            },
+        },
+    };
+}
+
+test('a disagreement gets a tiebreak reading, and one on the editor\'s side is accepted', async () => {
+    const { calls, tiebreak } = tiebreakStub('SUPPORTED');
+    const out = await runTriage({ caseRows: CASES, fetchSource, callModel: disagreeingModel(), tiebreak, date: '2026-12-20', model: 'stub' });
+    assert.equal(calls.length, 1, 'only the disputed case is read again');
+    assert.equal(calls[0].purpose, 'tiebreak');
+    const drought = out.merged.rows.find(r => r.field.check_id === 'aaaa0001');
+    assert.equal(drought.field.label.status, 'majority');
+    assert.equal(drought.needs_manual_review, false);
+    assert.equal(drought.field.adjudication.tiebreak.model, 'glm-test');
+    assert.equal(out.accepted, 2);
+    assert.match(out.report, /\(1 by the tiebreak\)/);
+    assert.match(out.report, /glm-test \(tiebreak\): 1 calls/);
+});
+
+test('a tiebreak that fails or is refused leaves the row unresolved and the run going', async () => {
+    const { tiebreak } = tiebreakStub('SUPPORTED', { fail: new HaltError('HuggingFace API request failed (403): no') });
+    const out = await runTriage({ caseRows: CASES, fetchSource, callModel: disagreeingModel(), tiebreak, date: '2026-12-20', model: 'stub' });
+    assert.equal(out.halted, null, 'the adjudicator\'s run is not halted by the tiebreak model');
+    const drought = out.merged.rows.find(r => r.field.check_id === 'aaaa0001');
+    assert.equal(drought.needs_manual_review, true);
+    assert.equal(drought.field.adjudication.tiebreak, undefined, 'no tiebreak recorded, so the backfill tries again');
+    assert.match(out.report, /Tiebreaks stopped for this run/);
+});
+
+test('rows already stored are settled and tiebroken from their stored text, owner decisions untouched', async () => {
+    // Triage without a tiebreak first: the drought row is left unresolved.
+    const first = await runTriage({ caseRows: CASES, fetchSource, callModel: disagreeingModel(), date: '2026-12-19', model: 'stub' });
+    const stored = first.merged.rows;
+    assert.equal(stored.find(r => r.field.check_id === 'aaaa0001').needs_manual_review, true);
+    // An owner-decided twin and an unusable-source row triaged under the old rule.
+    const ownerRow = { ...structuredClone(stored.find(r => r.field.check_id === 'aaaa0001')), id: 'field_owner001' };
+    ownerRow.field.check_id = 'owner001';
+    ownerRow.field.label.status = 'owner';
+    const oldUnusable = structuredClone(stored.find(r => r.field.check_id === 'aaaa0001'));
+    oldUnusable.id = 'field_unus0001';
+    oldUnusable.field.check_id = 'unus0001';
+    oldUnusable.field.adjudication.blind = { ...oldUnusable.field.adjudication.blind, verdict: 'SOURCE UNAVAILABLE', quoteStatus: 'empty' };
+    oldUnusable.excluded_reason = 'retrieved text is not the cited source (independent reading)';
+
+    const { calls, tiebreak } = tiebreakStub('SUPPORTED');
+    const fetchNothing = async () => { throw new Error('nothing should be re-fetched'); };
+    const out = await runTriage({
+        caseRows: CASES, fieldRows: [...stored, ownerRow, oldUnusable], fetchSource: fetchNothing,
+        callModel: disagreeingModel(), tiebreak, date: '2026-12-20', model: 'stub',
+    });
+    assert.equal(calls.length, 1, 'one tiebreak: the unresolved row, not the owner\'s or the unusable one');
+    assert.match(calls[0].userContent, /droughts will be more frequent in future decades/, 'from the stored source text');
+    assert.deepEqual(out.backfill.settled, ['unus0001']);
+    assert.deepEqual(out.backfill.accepted, ['aaaa0001']);
+    const byId = id => out.merged.rows.find(r => r.field.check_id === id);
+    assert.equal(byId('aaaa0001').field.label.status, 'majority');
+    assert.equal(byId('aaaa0001').needs_manual_review, false);
+    assert.equal(byId('unus0001').field.label.status, 'unusable_source');
+    assert.equal(byId('unus0001').needs_manual_review, false);
+    assert.deepEqual(byId('owner001'), ownerRow, 'never touched');
+    assert.equal(out.changed, true);
+});
+
+test('the backfill takes at most its limit of tiebreak calls a run', async () => {
+    const first = await runTriage({ caseRows: CASES, fetchSource, callModel: disagreeingModel(), date: '2026-12-19', model: 'stub' });
+    const { calls, tiebreak } = tiebreakStub('SUPPORTED');
+    const out = await runTriage({ caseRows: CASES, fieldRows: first.merged.rows, fetchSource, callModel: disagreeingModel(), tiebreak, tiebreakBackfill: 0, date: '2026-12-20', model: 'stub' });
+    assert.equal(calls.length, 0);
+    assert.equal(out.changed, false);
+});

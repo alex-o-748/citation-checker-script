@@ -19,7 +19,7 @@ The loop turns ratings into confirmed regression rows, and the log into a daily 
 |---|---|---|
 | 1. Export rated checks; re-fetch; tag patterns | machine, nightly | yes (`sql/cases.sql`, `cases.js`, `causes.js`) |
 | 2. Blind reading, then attribution; label by rule | machine, nightly | yes (`adjudicate.js`, `run-triage.js`) |
-| 3. **Audit labels**: spot-check a weekly random sample, decide the exceptions, by one-line reply | **owner** | yes (`digest.js`, `feedback-digest.yml`, `feedback-commands.yml`) |
+| 3. **Audit labels**: spot-check a weekly random sample, decide a few of the exceptions, by one-line reply | **owner** | yes (`digest.js`, `feedback-digest.yml`, `feedback-commands.yml`) |
 | 4. Propose a fix per cause cluster, gated on the benchmark | machine | yes (`proposer.js`, `feedback-fix-proposer.yml`) |
 | 5. **Merge the fix**, then canary it | **owner**, then machine | no |
 | Daily, beside all of it: label-free monitor | machine | yes (`monitor.js`, `feedback-monitor.yml`) |
@@ -33,6 +33,11 @@ The loop turns ratings into confirmed regression rows, and the log into a daily 
 - The cost is reviewing JSON. The per-case report beside it is the readable view, and accepting a suggestion is a one-field edit.
 
 > **Changed 2026-11-17: oversight is an audit of accepted labels, not an approval of each batch.** The owner asked for automation with oversight, and a nightly PR to merge is a chore, not oversight. An agreed label already needs two independent judgements (the editor's and a blind reading) plus evidence found in the source, so a merge click added little. Triage now commits straight to `main`, as the scraper and edit-log jobs do. What the owner checks instead is the rule itself: five accepted labels drawn at random each week. Two wrong in the last ten pause auto-accepting until recent spot-checks pass, so a misfiring rule stops itself rather than relying on the owner noticing. The field set stays versioned in the repo, so every accepted label can still be traced and reversed.
+
+> **Changed 2026-12-20: the owner's share is capped, and a second model breaks ties.** By week 51 the digest listed 237 rows "waiting for a decision", with about 75 more a week, and the owner said a few a week was the most they could do. Most were editor-vs-blind disagreements, which the rule sent to the owner one by one. Three changes:
+> - **Unusable sources settle themselves.** A row the blind reading finds unusable is out of scoring whatever its label, so a decision on it changed nothing.
+> - **A tiebreak.** A disagreement gets the blind prompt again on a model of another family (GLM-5.3, through tf-llm-router: no key to keep funded). It settles a row only on the editor's side: when it agrees with the editor, or, with a bare 👎, when both readings name the same verdict other than the tool's. Two models against an editor stay unresolved: a habit models share (too literal, say) is exactly what the field set has to catch, so it can't be what decides a label. Tiebreak labels are spot-checked like agreed ones and count toward the pause. Each night the backfill gives up to 30 stored rows the tiebreak they were triaged without.
+> - **The digest offers at most three unresolved rows and three spot-checks.** It offers the rows a decision helps most, not the oldest, and never calls the rest a backlog: unresolved means out of scoring, not owed. A four-week expiry was considered and dropped. Once nothing is framed as a queue, expiring rows changes only a label.
 
 **The owner answers in one-line comments, not checkboxes or JSON edits.** `a1b2c3d4 not supported` can be written from a phone, says exactly what was decided, and leaves a public record in the issue. Checkboxes cannot carry "the right label is X" without five boxes per row. Only the repository owner's comments are applied, and the comment body reaches the script through an environment variable, never a shell string.
 
@@ -65,6 +70,8 @@ The loop turns ratings into confirmed regression rows, and the log into a daily 
 
 - **Publishing `client_id`** in the field set, even hashed: a stable token would let anyone link one person's ratings across articles. Only derived counts leave the query.
 - **The adjudicator's verdict as the label.** That would replace the editor's judgement with a second model's, which is the thing being audited.
+- **Two models' agreement against the editor as the label** (2026-12-20, with the tiebreak). Same reason: the models would be overruling the judgement they are being audited against, on the very habits they share.
+- **A second Claude model as the tiebreak.** It shares the adjudicator's training, so the two would agree too often for the same reasons. A Gemini or OpenAI key was the alternative, and the owner ruled it out: one more balance to keep positive.
 - **Triaging only thumbs-down.** Without confirmed correct verdicts, a fix for false alarms could pass by approving everything.
 - **Exporting only rows since the last run.** Every run exports everything and skips by `check_id`. That is simpler, it is idempotent, and a run that died leaves nothing to reconcile.
 
