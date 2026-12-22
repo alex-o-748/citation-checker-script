@@ -3,13 +3,14 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-20T19:58:43.128Z",
+    "updated_at": "2026-12-22T10:27:01.406Z",
     "counts": {
       "rows": 454,
-      "scoreable": 202,
+      "scoreable": 207,
       "agreed": 188,
+      "majority": 5,
       "owner_decided": 15,
-      "needs_owner": 251,
+      "needs_owner": 208,
       "excluded": 39
     }
   },
@@ -178,6 +179,20 @@
             "input": 9395,
             "output": 846,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "2007 ISAF Laser Standard Men's World Championship – Final Results Cascais, Portugal ... 62 Silver Pavlos Kontides CYP 191049 12 17 20 13 27 (35) 25 31 8 188 153",
+            "explanation": "The results table confirms that Pavlos Kontides competed at the 2007 Laser Standard Men's World Championship in Cascais, Portugal, and finished ranked 62nd, matching the placement, location and year in the claim. However, the source is only a results table for this one event and says nothing about it being his first Laser World Championships, so that part of the claim is not verified.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "2007 ISAF Laser Standard Men's World Championship – Final Results Cascais, Portugal … 62 Silver Pavlos Kontides CYP 191049 12 17 20 13 27 (35) 25 31 8 188 153",
+            "usage": {
+              "input": 6380,
+              "output": 1295,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -189,7 +204,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:33:24.581Z"
+        "triaged_at": "2026-12-08T14:33:24.581Z",
+        "relabelled_at": "2026-12-22T10:20:14.178Z"
       }
     },
     {
@@ -442,6 +458,20 @@
             "input": 2442,
             "output": 619,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The CNN article only reports that Villavicencio was assassinated at a campaign event and that President Lasso confirmed his death. It contains no mention of videos of the attack circulating on social media, so the specific claim attached to this citation is not addressed by the source.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 807,
+              "output": 377,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -453,7 +483,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:33:09.818Z"
+        "triaged_at": "2026-12-08T14:33:09.818Z",
+        "relabelled_at": "2026-12-22T10:20:11.963Z"
       }
     },
     {
@@ -530,6 +561,20 @@
             "input": 4991,
             "output": 688,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The source describes only one video, in which masked men claiming to belong to Los Lobos admitted carrying out the assassination and threatened another candidate. It says nothing about a second video, a denial of involvement, or any claim that Los Lobos were being framed.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 2364,
+              "output": 482,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -541,7 +586,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:32:58.190Z"
+        "triaged_at": "2026-12-08T14:32:58.190Z",
+        "relabelled_at": "2026-12-22T10:20:15.185Z"
       }
     },
     {
@@ -615,6 +661,20 @@
             "input": 4108,
             "output": 734,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Electronic Arts has forecast second-quarter net bookings below Wall Street expectations, pressured by uncertain consumer spending on its core sports portfolio amid a challenging economic environment. ... For the first quarter, it reported bookings of $1.30 billion beating estimates of $1.29 billion.",
+            "explanation": "The source confirms that EA's first-quarter results slightly exceeded estimates ($1.30 billion vs $1.29 billion expected) and that the company issued a below-consensus forecast citing uncertain consumer spending and a challenging economic environment. However, the below-expectations projection is for 'net bookings' (a sales measure), not 'net profits' as the claim states, so the specific metric named in the claim is not what the source reports.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Electronic Arts has forecast second-quarter net bookings below Wall Street expectations, pressured by uncertain consumer spending on its core sports portfolio amid a challenging economic environment. … For the first quarter, it reported bookings of $1.30 billion beating estimates of $1.29 billion.",
+            "usage": {
+              "input": 1686,
+              "output": 4855,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -626,7 +686,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:32:56.532Z"
+        "triaged_at": "2026-12-08T14:32:56.532Z",
+        "relabelled_at": "2026-12-22T10:20:40.581Z"
       }
     },
     {
@@ -902,7 +963,7 @@
       "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -963,18 +1024,34 @@
             "input": 5675,
             "output": 514,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Edo State House of Assembly lawmaker, Hon. Eric Okaka representing Owan East Local Government constituency in the house has been commended by the Ivbiaro Community for renovating a block of five classrooms at Ivbiaro Secondary School.",
+            "explanation": "The source confirms that Eric Okaka is a lawmaker in the Edo State House of Assembly representing the Owan East constituency, which backs the core of the claim. However, it never states his full name \"Eric Allison Afeikhe Okaka\" and gives no birth date, so the 14 April 1970 detail is unsupported.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Edo State House of Assembly lawmaker, Hon. Eric Okaka representing Owan East Local Government constituency in the house has been commended by the Ivbiaro Community for renovating a block of five classrooms at Ivbiaro Secondary School.",
+            "usage": {
+              "input": 2789,
+              "output": 679,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:38:43.387Z"
+        "triaged_at": "2026-12-07T13:38:43.387Z",
+        "relabelled_at": "2026-12-22T10:20:45.820Z"
       }
     },
     {
@@ -990,7 +1067,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -1048,18 +1125,34 @@
             "input": 3774,
             "output": 880,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Jehovah’s Witnesses also have low household income (4%). In all three of these groups, nearly half of all members have household incomes of less than $30,000 per year.",
+            "explanation": "The Pew article, published October 11, 2016, ranks groups by share of members in households earning $100,000 or more, and Jehovah's Witnesses' 4% is the lowest figure given, below the 9% for the other lowest-income denominations, implying the lowest household income among the surveyed groups. It also states that nearly half of members in these groups, including Jehovah's Witnesses, have household incomes under $30,000 per year, matching the claim's 'approximately half.'",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Jehovah’s Witnesses also have low household income (4%). In all three of these groups, nearly half of all members have household incomes of less than $30,000 per year.",
+            "usage": {
+              "input": 1504,
+              "output": 2813,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:38:42.574Z"
+        "triaged_at": "2026-12-07T13:38:42.574Z",
+        "relabelled_at": "2026-12-22T10:21:01.470Z"
       }
     },
     {
@@ -1136,6 +1229,20 @@
             "input": 35868,
             "output": 724,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The Convention had used 1990 as the base year for its non-binding aim ... The 1990 base year remains as the reference points for the Kyoto agreement ... countries are allowed to take a 1995 base year for the three industrial trace gases.",
+            "explanation": "The source directly states that the UNFCCC (the Convention) used 1990 as the base year and that 1990 remains the reference point for the Kyoto Protocol, with commitments defined as percentage changes relative to base-year emissions. It also states that countries may use a 1995 base year for the three industrial trace gases, matching the claim's parenthetical. The discussion of the 5-year commitment/averaging period (2008–12) also supports the idea of measuring emissions over shorter time periods.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "The 1990 base year remains as the reference points for the Kyoto agreement",
+            "usage": {
+              "input": 21937,
+              "output": 1585,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -1147,7 +1254,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:32:33.532Z"
+        "triaged_at": "2026-12-08T14:32:33.532Z",
+        "relabelled_at": "2026-12-22T10:21:11.229Z"
       }
     },
     {
@@ -1163,7 +1271,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -1226,7 +1334,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -1234,7 +1342,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:38:07.970Z"
+        "triaged_at": "2026-12-07T13:38:07.970Z",
+        "relabelled_at": "2026-12-22T10:20:08.540Z"
       }
     },
     {
@@ -1310,6 +1419,20 @@
             "input": 4897,
             "output": 707,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "Offset prices range from $11-$215/ton in 2030, up from just $2.50 on average in 2020, before narrowing to $47-$120/ton in 2050.",
+            "explanation": "The source gives 2050 offset prices as $47–$120/ton, contradicting the claim's '$47–$210 per tonne by 2050'; the ~$215–$224 figures are short-term spikes in 2030–2031, not 2050 prices. The source does support the short-term spike and the mechanism that removal-only eligibility limits supply and raises prices, but the claim's 2050 upper bound of $210 is a different number from the source's explicit $120 maximum for 2050, which outranks the partial support.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Offset prices range from $11-$215/ton in 2030, up from just $2.50 on average in 2020, before narrowing to $47-$120/ton in 2050.",
+            "usage": {
+              "input": 2166,
+              "output": 10032,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -1321,7 +1444,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:37:50.068Z"
+        "triaged_at": "2026-12-07T13:37:50.068Z",
+        "relabelled_at": "2026-12-22T10:22:22.392Z"
       }
     },
     {
@@ -1484,6 +1608,20 @@
             "input": 2915,
             "output": 876,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "We aim to plant 100,000 trees each year in the UK. ... Fund the planting of trees to offset your carbon footprint.",
+            "explanation": "The page only describes My Carbon Plan's own UK tree-planting offset scheme, which at most backs the fragment that a reforestation-style offset scheme is available in the UK. It says nothing about firms avoiding deforestation by paying for forest preservation or substituting forest-based products, nothing about REDD or developing countries, nothing about the US, and nothing about schemes becoming increasingly available.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "We aim to plant 100,000 trees each year in the UK. … Fund the planting of trees to offset your carbon footprint.",
+            "usage": {
+              "input": 1081,
+              "output": 6713,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -1495,7 +1633,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:37:38.324Z"
+        "triaged_at": "2026-12-07T13:37:38.324Z",
+        "relabelled_at": "2026-12-22T10:22:22.161Z"
       }
     },
     {
@@ -1569,6 +1708,20 @@
             "input": 34729,
             "output": 907,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved text is the encyclical Laudato si' by Pope Francis, but it is cut off partway through Chapter Two (ending mid-paragraph 98). The passage about carbon credits — which appears later in the encyclical (paragraph 171, in the chapter on dialogue and action) — is not included in the retrieved portion. As retrieved, the source does not address the claim about carbon credits being \"a ploy which permits maintaining [their] excessive consumption\".",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 22903,
+              "output": 1508,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -1580,7 +1733,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:37:33.924Z"
+        "triaged_at": "2026-12-07T13:37:33.924Z",
+        "relabelled_at": "2026-12-22T10:22:28.660Z"
       }
     },
     {
@@ -1742,6 +1896,20 @@
             "input": 4930,
             "output": 839,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "A pair of studies published in 2019 and last year examined California's forest carbon offsets program and found that it was likely to have overstated its total emission reductions by 80 percent or more.",
+            "explanation": "This 2022 news article does criticize the integrity of forestry/nature-based offsets, citing studies showing California's forest offset program overstated reductions and a ProPublica investigation finding forest preservation projects failed to deliver promised offsets, which supports the first sentence and part of the second. However, it never mentions the REDD+ program, and it actually speaks favorably of certification organizations (\"certifications from watchdog groups like The Gold Standard and Green-e can help identify worthwhile projects\"), so it does not back the claim that news stories criticized REDD+ and certifiers. As a single article, it also cannot establish that \"a number of news stories\" did so.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "A pair of studies published in 2019 and last year examined California's forest carbon offsets program and found that it was likely to have overstated its total emission reductions by 80 percent or more.",
+            "usage": {
+              "input": 2317,
+              "output": 1705,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -1753,7 +1921,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:37:20.534Z"
+        "triaged_at": "2026-12-07T13:37:20.534Z",
+        "relabelled_at": "2026-12-22T10:22:32.250Z"
       }
     },
     {
@@ -1856,7 +2025,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -1920,7 +2089,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -1928,7 +2097,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:37:07.563Z"
+        "triaged_at": "2026-12-07T13:37:07.563Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -1944,7 +2114,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -2008,7 +2178,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -2016,7 +2186,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:37:01.876Z"
+        "triaged_at": "2026-12-07T13:37:01.876Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -2032,7 +2203,7 @@
       "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -2095,7 +2266,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "editor",
           "reasons": [
@@ -2103,7 +2274,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:37:00.650Z"
+        "triaged_at": "2026-12-07T13:37:00.650Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -2264,6 +2436,20 @@
             "input": 5221,
             "output": 1025,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "She recorded &#8220;I Still Believe&#8221; for the animated movie Cinderella III: A Twist in Time in 2007, &#8220;Try&#8221; for the Bridge to Terabithia soundtrack in 2007, in addition to &#8220;I Fly&#8221; for the movie Ice Princess in 2005 ... &#8220;My Hero Is You&#8221; for the Disney Channel Original Movie Tiger Cruise in 2004.",
+            "explanation": "The source confirms several of the claimed recordings with matching years: 'My Hero Is You' for Tiger Cruise (2004), 'I Fly' for Ice Princess (2005), 'Try' for the Bridge to Terabithia soundtrack (2007), and 'I Still Believe' for Cinderella III: A Twist in Time (2007). However, it does not mention 'Someone Like You' with Watt White, the Girl Next compilations, 'Go to Girl', the A Capitol Fourth anthem performance, or 'Cruella De Vil' for Disneymania 5, so it backs only part of the claim.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "She recorded &#8220;I Still Believe&#8221; for the animated movie Cinderella III: A Twist in Time in 2007, &#8220;Try&#8221; for the Bridge to Terabithia soundtrack in 2007, in addition to &#8220;I Fly&#8221; for the movie Ice Princess in 2005 … &#8220;My Hero Is You&#8221; for the Disney Channel Original Movie Tiger Cruise in 2004.",
+            "usage": {
+              "input": 2377,
+              "output": 3397,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -2275,7 +2461,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:36:53.456Z"
+        "triaged_at": "2026-12-07T13:36:53.456Z",
+        "relabelled_at": "2026-12-22T10:22:50.755Z"
       }
     },
     {
@@ -2633,7 +2820,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -2696,7 +2883,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -2704,7 +2891,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:36:24.553Z"
+        "triaged_at": "2026-12-07T13:36:24.553Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -2720,7 +2908,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -2781,7 +2969,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -2790,7 +2978,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:36:26.665Z"
+        "triaged_at": "2026-12-07T13:36:26.665Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -2894,7 +3083,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -2952,18 +3141,34 @@
             "input": 4105,
             "output": 972,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "A writ petition has been filed with the High Court seeking its direction to include rape and other sexual violence against men as a crime under Section 375 of Bangladesh Penal Code. ... Supreme Court lawyer and human rights activist Tasmia Nuhaia Ahmed, Jagannath University teacher Dr Masum Billah and social activist Dr Soumen Bhoumik filed the writ",
+            "explanation": "The article, published 14 January 2021, reports that activists filed a writ petition seeking inclusion of male rape as a crime. The writ was filed with the High Court, which is the High Court Division of the Supreme Court of Bangladesh, so the claim's reference to the Supreme Court is a plain paraphrase rather than a contradiction.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "A writ petition has been filed with the High Court seeking its direction to include rape and other sexual violence against men as a crime under Section 375 of Bangladesh Penal Code. … Supreme Court lawyer and human rights activist Tasmia Nuhaia Ahmed, Jagannath University teacher Dr Masum Billah and social activist Dr Soumen Bhoumik filed the writ",
+            "usage": {
+              "input": 1646,
+              "output": 399,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:32:19.884Z"
+        "triaged_at": "2026-12-08T14:32:19.884Z",
+        "relabelled_at": "2026-12-22T10:22:35.539Z"
       }
     },
     {
@@ -2979,7 +3184,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -3043,7 +3248,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -3051,7 +3256,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:36:08.777Z"
+        "triaged_at": "2026-12-07T13:36:08.777Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -3067,7 +3273,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -3130,7 +3336,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -3138,7 +3344,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:02:47.912Z"
+        "triaged_at": "2026-12-06T12:02:47.912Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -3154,7 +3361,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -3217,7 +3424,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -3225,7 +3432,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:02:42.698Z"
+        "triaged_at": "2026-12-06T12:02:42.698Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -3241,7 +3449,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -3302,18 +3510,34 @@
             "input": 4959,
             "output": 940,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Months earlier, Oma&ntilde;a and fellow former adult performer Juan Carlos Flori&aacute;n had already generated national debate after being appointed deputy ministers within Colombia&#39;s Ministry of Equality under the Petro administration",
+            "explanation": "The source states that months before her Senate swearing-in, Omaña was appointed a deputy minister within Colombia's Ministry of Equality under the Petro administration, which plainly implies she served in that role for several months. It also identifies Petro as President ('President Gustavo Petro's political bloc'), matching the claim's framing.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Months earlier, Oma&ntilde;a and fellow former adult performer Juan Carlos Flori&aacute;n had already generated national debate after being appointed deputy ministers within Colombia&#39;s Ministry of Equality under the Petro administration",
+            "usage": {
+              "input": 2202,
+              "output": 1046,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-07T13:36:09.475Z"
+        "triaged_at": "2026-12-07T13:36:09.475Z",
+        "relabelled_at": "2026-12-22T10:22:39.968Z"
       }
     },
     {
@@ -3389,6 +3613,20 @@
             "input": 3281,
             "output": 967,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "She was sworn in as a senator representing the left-wing political coalition “Historic Pact.” Ortiz built her campaign around defending the rights of adult film industry workers.",
+            "explanation": "The source confirms she was elected and sworn in as a senator and that her campaign centered on defending adult-film industry workers' rights, which is consistent with campaigning against whorephobia. However, it gives no swearing-in date (nothing about July 20, 2026), says she represents the Historic Pact coalition without mentioning the Norte de Santander department, and does not reference a 2026–2030 parliamentary term.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "She was sworn in as a senator representing the left-wing political coalition “Historic Pact.” Ortiz built her campaign around defending the rights of adult film industry workers.",
+            "usage": {
+              "input": 1180,
+              "output": 3380,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -3400,7 +3638,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:02:34.503Z"
+        "triaged_at": "2026-12-06T12:02:34.503Z",
+        "relabelled_at": "2026-12-22T10:22:50.904Z"
       }
     },
     {
@@ -3478,6 +3717,20 @@
             "input": 3527,
             "output": 726,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Brightwood is a masterclass in what is achievable with hardly any money whatsoever ... this is intelligent, scrappy film-making that should lead to bigger things for both cast and crew.",
+            "explanation": "The source is Catherine Bray's Guardian review and contains both quoted phrases verbatim, confirming the attribution and the wording of the claim. However, the retrieved text contains no star rating of any kind, so the specific '3 stars out of 5' portion is not addressed by the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Brightwood is a masterclass in what is achievable with hardly any money whatsoever … this is intelligent, scrappy film-making that should lead to bigger things for both cast and crew.",
+            "usage": {
+              "input": 1429,
+              "output": 909,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -3489,7 +3742,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:02:28.953Z"
+        "triaged_at": "2026-12-06T12:02:28.953Z",
+        "relabelled_at": "2026-12-22T10:23:15.325Z"
       }
     },
     {
@@ -3565,6 +3819,20 @@
             "input": 5171,
             "output": 748,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Lisa Mulcahy (&#8220;Years and Years&#8221;) and Kate Dolan (&#8220;Kin&#8221;) direct blocks two and three respectively.",
+            "explanation": "The source confirms Kate Dolan directed block three of The Tourist's second season, and since the series is described as a six-part thriller split into three directing blocks, this plainly implies she directed two episodes. However, the article is dated April 2023 and describes production just beginning; it never mentions 2024, so the year in the claim is not backed by the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Lisa Mulcahy (&#8220;Years and Years&#8221;) and Kate Dolan (&#8220;Kin&#8221;) direct blocks two and three respectively.",
+            "usage": {
+              "input": 2507,
+              "output": 2270,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -3576,7 +3844,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:02:22.846Z"
+        "triaged_at": "2026-12-06T12:02:22.846Z",
+        "relabelled_at": "2026-12-22T10:23:06.804Z"
       }
     },
     {
@@ -3592,7 +3861,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -3655,7 +3924,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -3663,7 +3932,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:02:15.647Z"
+        "triaged_at": "2026-12-06T12:02:15.647Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -3737,6 +4007,20 @@
             "input": 3769,
             "output": 775,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Party for National Unity and Progress –PNUP- President HIGHVIE HAMUDUDU says the opposition party has resolved to support President HICHILEMA&#8217;s candidature in the 2026 general election.",
+            "explanation": "The source directly confirms the core of the claim: Highvie Hamududu, president of the Party for National Unity and Progress, declared his party's support for President Hichilema's candidature in the 2026 election. However, the article contains no publication date or dateline (the meeting is only said to happen 'today'), so the claim's 'November 2024' timing is not verified, and the source never mentions the UPND Alliance.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Party for National Unity and Progress –PNUP- President HIGHVIE HAMUDUDU says the opposition party has resolved to support President HICHILEMA&#8217;s candidature in the 2026 general election.",
+            "usage": {
+              "input": 1561,
+              "output": 5622,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -3748,7 +4032,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:02:13.412Z"
+        "triaged_at": "2026-12-06T12:02:13.412Z",
+        "relabelled_at": "2026-12-22T10:23:35.929Z"
       }
     },
     {
@@ -4080,6 +4365,20 @@
             "input": 6075,
             "output": 733,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The overall technical capacity for storing CO2 worldwide is vast, but detailed site-specific assessment is needed.",
+            "explanation": "The source supports the part of the claim that more site characterization is still needed, stating that detailed site-specific assessment of CO2 storage capacity is required. However, it never mentions saline aquifers, and it frames the overall global capacity as confidently \"vast\" rather than explicitly saying global capacity estimates are uncertain.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "The overall technical capacity for storing CO2 worldwide is vast, but detailed site-specific assessment is needed.",
+            "usage": {
+              "input": 2953,
+              "output": 1341,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -4091,7 +4390,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:01:51.622Z"
+        "triaged_at": "2026-12-06T12:01:51.622Z",
+        "relabelled_at": "2026-12-22T10:23:20.285Z"
       }
     },
     {
@@ -4255,6 +4555,20 @@
             "input": 6170,
             "output": 1193,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "CCUS facilities have been operating for decades in certain industries, but they are still a work in progress in the areas that need them most. ... But in other areas, including cement and steel, CCUS remains at an early stage of development.",
+            "explanation": "The source directly supports the first sentence: it states that CCUS in cement (and steel) 'remains at an early stage of development' and is 'a work in progress in the areas that need them most', which conveys the same disconnect between maturity and need. However, the exact sentence presented in the article as a verbatim IEA quotation ('a disconnect between the level of maturity of individual CO2 capture technologies and the areas in which they are most needed') does not appear in the retrieved text, so the quotation itself cannot be verified from this page.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "CCUS facilities have been operating for decades in certain industries, but they are still a work in progress in the areas that need them most. … But in other areas, including cement and steel, CCUS remains at an early stage of development.",
+            "usage": {
+              "input": 2981,
+              "output": 789,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -4266,7 +4580,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:01:40.165Z"
+        "triaged_at": "2026-12-06T12:01:40.165Z",
+        "relabelled_at": "2026-12-22T10:23:39.080Z"
       }
     },
     {
@@ -4282,7 +4597,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -4343,7 +4658,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -4351,7 +4666,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:01:32.141Z"
+        "triaged_at": "2026-12-06T12:01:32.141Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -4508,6 +4824,20 @@
             "input": 4515,
             "output": 1344,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "No timeframe has been determined, but there is hope it will be done in the coming days",
+            "explanation": "The source supports most of the claim: it is dated Jan 3, 2026, identifies Maryam Ibrahim as spokesperson for the AANES Negotiation Committee, quotes her calling relations \"a bit weak,\" and says both sides prioritize the military file. However, it contradicts the claim's final point: rather than stating there would be a finalized time-frame \"in the coming days,\" Ibrahim explicitly said no timeframe had been determined and only voiced hope that the integration itself would be completed soon. The source's explicit denial of any determined timeframe is incompatible with the claim's assertion, and contradiction outranks partial support.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "No timeframe has been determined, but there is hope it will be done in the coming days",
+            "usage": {
+              "input": 1884,
+              "output": 6568,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -4519,7 +4849,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:01:16.809Z"
+        "triaged_at": "2026-12-06T12:01:16.809Z",
+        "relabelled_at": "2026-12-22T10:24:30.488Z"
       }
     },
     {
@@ -4678,6 +5009,20 @@
             "input": 3965,
             "output": 725,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "Seeds yellowish brown or reddish brown, cylindric-ovoid or cylindric ... sometimes covered with silvery scales",
+            "explanation": "The source supports the seed color (yellowish brown or reddish brown) but affirmatively describes the seeds as cylindric-ovoid or cylindric, not ellipsoid, which is an incompatible shape description. It also states the seeds are only 'sometimes' covered with silvery scales, whereas the claim states this unconditionally. A contradiction on the shape outranks the partial support for the color.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Seeds yellowish brown or reddish brown, cylindric-ovoid or cylindric … sometimes covered with silvery scales",
+            "usage": {
+              "input": 1670,
+              "output": 14495,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -4689,7 +5034,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:00:55.059Z"
+        "triaged_at": "2026-12-06T12:00:55.059Z",
+        "relabelled_at": "2026-12-22T10:25:41.980Z"
       }
     },
     {
@@ -5304,7 +5650,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -5368,7 +5714,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -5376,7 +5722,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:00:19.139Z"
+        "triaged_at": "2026-12-06T12:00:19.139Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -5450,6 +5797,20 @@
             "input": 4533,
             "output": 873,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "a flammable plastic epoxy that generates its own heat ... the tank goes into a thermal runaway and blows up",
+            "explanation": "The source describes the tank's methyl methacrylate as a flammable epoxy that \"generates its own heat\" (self-heating consistent with active polymerization), reports that the tank's temperature rose and triggered its relief valve while officials worked to \"depressurize the affected tank,\" and quotes the fire chief warning that the tank could go into thermal runaway and explode. Together this plainly implies the claim that rising temperature built pressure, making the polymerizing MMA tank an explosion risk.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "a flammable plastic epoxy that generates its own heat",
+            "usage": {
+              "input": 1930,
+              "output": 5038,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -5461,7 +5822,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:00:13.828Z"
+        "triaged_at": "2026-12-06T12:00:13.828Z",
+        "relabelled_at": "2026-12-22T10:26:08.437Z"
       }
     },
     {
@@ -6155,7 +6517,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -6215,18 +6577,34 @@
             "input": 4550,
             "output": 981,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Published July 17, 2026 ... On Thursday, GKN said its environmental response partner, Arcwood Environmental, completed key environmental response activities at the Garden Grove facility, including the safe removal, transportation, treatment and disposal of MMA from two unaffected storage tanks at the facility.",
+            "explanation": "The article was published Friday, July 17, 2026, so \"On Thursday\" refers to July 16, matching the claim's date. It states that on that day GKN said its environmental response partner completed the key environmental response activities at the Garden Grove facility, including the removal, treatment and disposal of the MMA — a plain paraphrase of cleanup operations being complete. Both the date and the substance of GKN's statement are therefore backed by the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Published July 17, 2026 … On Thursday, GKN said its environmental response partner, Arcwood Environmental, completed key environmental response activities at the Garden Grove facility, including the safe removal, transportation, treatment and disposal of MMA from two unaffected storage tanks at the facility.",
+            "usage": {
+              "input": 2005,
+              "output": 5850,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:04:53.418Z"
+        "triaged_at": "2026-12-05T12:04:53.418Z",
+        "relabelled_at": "2026-12-22T10:26:02.848Z"
       }
     },
     {
@@ -6388,6 +6766,20 @@
             "input": 4652,
             "output": 728,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "County Counsel Leon Page sent a letter to GKN Aerospace Transparency Systems Inc. on Friday demanding payment of $4,071,305 for resource deployment and operational expenses incurred from the incident",
+            "explanation": "The source confirms the amount ($4,071,305), the recipient (GKN Aerospace), the Friday date matching the July 17, 2026 publication, and that the demand covers expenses incurred from the incident. However, it states the letter was sent by Orange County Counsel Leon Page, not by city council officials, which is incompatible with the claim's attribution of the sender. Per the rules, this contradiction of who sent the letter outranks the partial support of the other details.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "County Counsel Leon Page sent a letter to GKN Aerospace Transparency Systems Inc. on Friday demanding payment of $4,071,305 for resource deployment and operational expenses incurred from the incident",
+            "usage": {
+              "input": 2024,
+              "output": 2841,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -6399,7 +6791,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:04:42.469Z"
+        "triaged_at": "2026-12-05T12:04:42.469Z",
+        "relabelled_at": "2026-12-22T10:26:12.266Z"
       }
     },
     {
@@ -6415,7 +6808,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -6478,7 +6871,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -6486,7 +6879,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:04:39.895Z"
+        "triaged_at": "2026-12-05T12:04:39.895Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -6562,6 +6956,20 @@
             "input": 30327,
             "output": 879,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "They also play an important role in the amplification of certain messages, the viral dissemination of information and the stimulation of online behaviour. ... the systemic risks the online platform or online search engine poses may have a disproportionate impact in the Union.",
+            "explanation": "The retrieved portion of the DSA (recitals only, cut off before the operative articles) supports that the legislation addresses recommender systems, describing their role in amplification and viral dissemination, and separately states that very large online platforms pose systemic risks. However, it never explicitly identifies recommender systems themselves as a source of systemic risk; that explicit link (e.g. Article 34) lies in the unretrieved part of the text, so the specific claim is only indirectly backed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "They also play an important role in the amplification of certain messages, the viral dissemination of information and the stimulation of online behaviour. … the systemic risks the online platform or online search engine poses may have a disproportionate impact in the Union.",
+            "usage": {
+              "input": 18622,
+              "output": 4159,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -6573,7 +6981,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:04:23.552Z"
+        "triaged_at": "2026-12-05T12:04:23.552Z",
+        "relabelled_at": "2026-12-22T10:26:30.814Z"
       }
     },
     {
@@ -6650,6 +7059,20 @@
             "input": 32500,
             "output": 539,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved portion of the paper (roughly the first half, through Section 5.3.2) contains no discussion of algorithmic amplification, information cascades, the term's appearance in proposed laws, definitions of 'amplified', or measurement baselines. The only related wording, 'online user-generated media may have amplified the threats to sensemaking', concerns misinformation and does not address the claim. While the source confirms it is a 2024 review by Jonathan Stray and colleagues, the substantive amplification claims are not present in the retrieved text.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 20644,
+              "output": 2496,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -6661,7 +7084,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:00:06.482Z"
+        "triaged_at": "2026-12-06T12:00:06.482Z",
+        "relabelled_at": "2026-12-22T10:26:25.416Z"
       }
     },
     {
@@ -7282,7 +7706,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -7346,7 +7770,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -7354,7 +7778,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:03:22.093Z"
+        "triaged_at": "2026-12-05T12:03:22.093Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -7370,7 +7795,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -7433,7 +7858,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -7441,7 +7866,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:03:17.529Z"
+        "triaged_at": "2026-12-05T12:03:17.529Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -7457,7 +7883,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -7521,7 +7947,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -7529,7 +7955,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:03:10.177Z"
+        "triaged_at": "2026-12-05T12:03:10.177Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -8570,7 +8997,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -8631,7 +9058,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -8639,7 +9066,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:26:48.408Z"
+        "triaged_at": "2026-12-04T04:26:48.408Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -9764,7 +10192,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -9825,7 +10253,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -9834,7 +10262,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:26:13.647Z"
+        "triaged_at": "2026-12-04T04:26:13.647Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -10712,7 +11141,7 @@
       "ground_truth": "Not supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -10777,7 +11206,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Not supported",
           "suggested_by": "editor",
           "reasons": [
@@ -10785,7 +11214,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-16T14:29:27.673Z"
+        "triaged_at": "2026-12-16T14:29:27.673Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -14826,7 +15256,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -14887,7 +15317,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -14896,7 +15326,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-14T19:27:35.618Z"
+        "triaged_at": "2026-12-14T19:27:35.618Z",
+        "relabelled_at": "2026-12-22T10:20:08.541Z"
       }
     },
     {
@@ -15675,7 +16106,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -15739,7 +16170,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -15747,7 +16178,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-03T02:27:13.782Z"
+        "triaged_at": "2026-12-03T02:27:13.782Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -15850,7 +16282,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -15914,7 +16346,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -15922,7 +16354,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-03T02:27:09.680Z"
+        "triaged_at": "2026-12-03T02:27:09.680Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -16872,7 +17305,7 @@
       "ground_truth": "Not supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -16935,7 +17368,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Not supported",
           "suggested_by": "editor",
           "reasons": [
@@ -16943,7 +17376,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-14T19:26:25.283Z"
+        "triaged_at": "2026-12-14T19:26:25.283Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -16959,7 +17393,7 @@
       "ground_truth": "Not supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -17022,7 +17456,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Not supported",
           "suggested_by": "editor",
           "reasons": [
@@ -17030,7 +17464,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:54:40.046Z"
+        "triaged_at": "2026-12-13T17:54:40.046Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -17653,7 +18088,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -17714,7 +18149,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -17722,7 +18157,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:15:42.446Z"
+        "triaged_at": "2026-12-01T21:15:42.446Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -18679,7 +19115,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -18743,7 +19179,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -18751,7 +19187,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:15:09.583Z"
+        "triaged_at": "2026-12-01T21:15:09.583Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -18767,7 +19204,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -18830,7 +19267,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -18838,7 +19275,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:15:02.161Z"
+        "triaged_at": "2026-12-01T21:15:02.161Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -19200,7 +19638,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -19263,7 +19701,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -19271,7 +19709,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:14:41.904Z"
+        "triaged_at": "2026-12-01T21:14:41.904Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -19631,7 +20070,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -19695,7 +20134,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -19703,7 +20142,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:14:18.670Z"
+        "triaged_at": "2026-12-01T21:14:18.670Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -19973,7 +20413,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -20036,7 +20476,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -20044,7 +20484,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:14:08.487Z"
+        "triaged_at": "2026-12-01T21:14:08.487Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -20060,7 +20501,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -20123,7 +20564,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -20131,7 +20572,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:14:09.272Z"
+        "triaged_at": "2026-12-01T21:14:09.272Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -29797,7 +30239,7 @@
       "ground_truth": "Not supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -29858,7 +30300,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Not supported",
           "suggested_by": "editor",
           "reasons": [
@@ -29866,7 +30308,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:46:59.217Z"
+        "triaged_at": "2026-11-19T11:46:59.217Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -31487,7 +31930,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -31550,7 +31993,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -31558,7 +32001,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:46:24.606Z"
+        "triaged_at": "2026-11-19T11:46:24.606Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -32709,7 +33153,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -32770,7 +33214,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -32778,7 +33222,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:45:11.256Z"
+        "triaged_at": "2026-11-19T11:45:11.256Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -33920,7 +34365,7 @@
       "ground_truth": "Not supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -33984,7 +34429,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Not supported",
           "suggested_by": "editor",
           "reasons": [
@@ -33992,7 +34437,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-09T16:54:17.698Z"
+        "triaged_at": "2026-12-09T16:54:17.698Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -35029,7 +35475,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -35090,7 +35536,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -35099,7 +35545,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:49:13.361Z"
+        "triaged_at": "2026-11-30T13:49:13.361Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -35881,7 +36328,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -35942,7 +36389,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -35950,7 +36397,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:48:43.639Z"
+        "triaged_at": "2026-11-30T13:48:43.639Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
@@ -36049,7 +36497,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": "retrieved text is not the cited source (independent reading)",
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -36110,7 +36558,7 @@
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "unusable_source",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
@@ -36118,7 +36566,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:48:39.902Z"
+        "triaged_at": "2026-11-30T13:48:39.902Z",
+        "relabelled_at": "2026-12-22T10:20:08.542Z"
       }
     },
     {
