@@ -28,15 +28,15 @@ node service/run-build-cards.js --findings-csv batch1.csv --findings-csv batch2.
 node service/run-build-cards.js --from-toolsdb --wiki enwiki --out cards.json
 ```
 
-The builder reuses its previous output: model decisions are cached per card and prompt version, topics per page, and readers per month. Each run re-reads every candidate article, which is the freshness check. It replaces the file with a rename, and the app notices the new file on its next request. The end of a run prints why each finding was dropped.
+The builder reuses its previous output: model decisions are cached per card and prompt version, topics per page, and readers per month. A new `CONFLICT_PROMPT_VERSION` therefore asks the model about every listed card again on the next build, and a card whose call fails isn't dealt until a later build gets an answer. Each run re-reads every candidate article, which is the freshness check. It replaces the file with a rename, and the app notices the new file on its next request. The end of a run prints why each finding was dropped.
 
 ### Only confirmed cards
 
 `--confirmed service/cards/confirmed-enwiki.json` deals only the cards on that list. The live app's build uses it. **Without the flag, every rejected card comes back.** A missing or malformed list stops the build and leaves the current cards file as it is. Cards that aren't on the list are counted as `not_confirmed`.
 
-The list holds 445 of the 1,290 cards live on 2026-11-28: those GLM-5.3 called NOT SUPPORTED with the reason `contradiction`, when `service/run-recheck.js` had it re-read each claim against a fresh copy of its source. NOT SUPPORTED alone isn't enough, because it includes omissions, where the source just doesn't mention the claim. How many of the 445 are right hasn't been measured.
+The list was made from 445 of the 1,290 cards live on 2026-11-28: those GLM-5.3 called NOT SUPPORTED with the reason `contradiction`, when `service/run-recheck.js` had it re-read each claim against a fresh copy of its source. NOT SUPPORTED alone isn't enough, because it includes omissions, where the source just doesn't mention the claim. How many of the 445 are right hasn't been measured. It now holds 444: `512cfc3084c5` was removed on 2026-12-22, because its source gave a planned launch date and the article gave the actual one.
 
-The list doesn't grow on its own: a new finding isn't dealt until it has been rechecked and its card id added. Every listed card still has to pass the builder's other checks, so the app can show fewer than 445.
+The list doesn't grow on its own: a new finding isn't dealt until it has been rechecked and its card id added. Every listed card still has to pass the builder's other checks, so the app can show fewer than the list holds.
 
 ## Invite-only, and the shared deck
 

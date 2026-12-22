@@ -10,7 +10,7 @@ import {
 // Same contract as the other prompt pins: cards cache decisions per prompt
 // version, so a prompt change that keeps the version would reuse answers to
 // a different question.
-const EXPECTED_HASH = '797fc689d4b8d1fab39b198f0386d9b20ded8c77fadf1fc05d1d437a1a1150b6';
+const EXPECTED_HASH = '991514d5289aea06dc414544ee19849f90a8ccbdfbb2fb4e3bc124b128a47a60';
 
 test('CONFLICT_PROMPT_VERSION is bumped whenever the conflict prompt changes', () => {
     const actual = createHash('sha256').update(generateConflictSystemPrompt(), 'utf8').digest('hex');

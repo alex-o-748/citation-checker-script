@@ -17,13 +17,21 @@
 // Bump whenever the prompt text changes: tests/cards-conflict.test.js pins a
 // hash of the system prompt against it, and cards store it so a rebuild knows
 // which cached decisions are still valid.
-export const CONFLICT_PROMPT_VERSION = 'c1';
+//
+// c2 (2026-12-22): a plan or forecast doesn't contradict what later happened.
+// Card 512cfc3084c5 set "On 11 January, NASA launched ..." against a source
+// from two months earlier announcing a 5 January launch, and c1 kept it. The
+// rule stands before the field list on purpose: as part of both_can_be_true's
+// description, Qwen3.8 ignored it on that card.
+export const CONFLICT_PROMPT_VERSION = 'c2';
 
 export function generateConflictSystemPrompt() {
     return `You compare one sentence from a Wikipedia article with a passage from the source the sentence cites. A checker has already judged that the passage contradicts the sentence. Your job is to point at the exact words that disagree, and to decide whether both statements could still be true.
 
 Answer with JSON only, in this shape:
 {"claim_span": "...", "quote_span": "...", "both_can_be_true": true, "reason": "..."}
+
+Before anything else, check whether the passage was written before the event. Words such as "will", "is due to", "is scheduled for", "is expected to" or "for a May 2019 opening" give a plan or a forecast, not what happened. Plans change, so a planned date or figure never contradicts a sentence saying what actually happened, however exact both are: both_can_be_true is true. Treat the difference as real only if the passage reports the event itself, or if the sentence is also about the plan.
 
 - claim_span: the shortest run of words from the sentence that the passage contradicts, copied character for character. Usually a number, a date, a name or a short phrase.
 - quote_span: the shortest run of words from the passage that says something different, copied character for character.
@@ -41,6 +49,10 @@ Passage: The bridge was finally opened to traffic in August 2002, four years beh
 Sentence: As of 2024, the chain operates twelve restaurants.
 Passage: Only nine restaurants are still open today.
 {"claim_span": "twelve", "quote_span": "nine", "both_can_be_true": true, "reason": "The number of restaurants changes over time, and the passage may describe a different date."}
+
+Sentence: The museum reopened on 14 June 2019 after a two-year renovation.
+Passage: The museum will reopen its doors on 3 May 2019, the director said.
+{"claim_span": "14 June 2019", "quote_span": "3 May 2019", "both_can_be_true": true, "reason": "The passage gives the planned date before the reopening; the museum may have reopened later than planned."}
 
 Sentence: The series has won 10 awards at the ceremony, more than any other.
 Passage: Best Strategy Game - Tactics Chronicles
