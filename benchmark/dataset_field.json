@@ -3,14 +3,14 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-22T10:27:01.406Z",
+    "updated_at": "2026-12-23T10:24:12.304Z",
     "counts": {
       "rows": 454,
-      "scoreable": 207,
+      "scoreable": 213,
       "agreed": 188,
-      "majority": 5,
+      "majority": 11,
       "owner_decided": 15,
-      "needs_owner": 208,
+      "needs_owner": 202,
       "excluded": 39
     }
   },
@@ -936,6 +936,20 @@
             "input": 5538,
             "output": 1171,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "High climate sensitivity in CMIP6 model not supported by paleoclimate ... Ten in twenty-seven of the available climate models participating in the Coupled Model Intercomparison Project phase 6 (CMIP6) have an ECS higher than the upper end of this range",
+            "explanation": "The source, published 30 April 2020, supports the 'around 2020' timing and the core finding that a CMIP6 model with very high climate sensitivity (CESM2, ECS 5.3 °C) simulates warming that paleoclimate evidence does not support. However, it demonstrates this contradiction for a single model (CESM2), while the ten-in-twenty-seven CMIP6 models exceeding the likely ECS range amount to over a third of models, not a 'small fraction', and the evidence is described as 'proxy' evidence rather than specifically fossils. So the essence is backed but the claim's quantification and framing go beyond the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "High climate sensitivity in CMIP6 model not supported by paleoclimate … Ten in twenty-seven of the available climate models participating in the Coupled Model Intercomparison Project phase 6 (CMIP6) have an ECS higher than the upper end of this range",
+            "usage": {
+              "input": 2724,
+              "output": 13926,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -947,7 +961,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:32:38.128Z"
+        "triaged_at": "2026-12-08T14:32:38.128Z",
+        "relabelled_at": "2026-12-23T10:12:25.927Z"
       }
     },
     {
@@ -4467,6 +4482,20 @@
             "input": 34529,
             "output": 1049,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved portion of this WHEJAC recommendations document never mentions carbon capture and storage or CCS-related facilities (capture plants, pipelines, or storage sites). It covers other environmental justice topics such as solar access, transit, lead abatement, coal ash, pesticides, and water infrastructure, and while it notes disproportionate pollution exposure in low-income communities and communities of color, it says nothing about where CCS facilities are sited.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 18883,
+              "output": 8929,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -4478,7 +4507,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:01:45.103Z"
+        "triaged_at": "2026-12-06T12:01:45.103Z",
+        "relabelled_at": "2026-12-23T10:12:16.812Z"
       }
     },
     {
@@ -7101,7 +7131,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -7159,18 +7189,34 @@
             "input": 3754,
             "output": 667,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The top 50 artists featured in this report have been chosen on the basis of their total auction sales of $1m+ artworks between 2018–22 ... 19. Yayoi Kusama",
+            "explanation": "The Sotheby's article, dated Dec 10, 2023, explicitly lists \"19. Yayoi Kusama\" in its top 50 artists ranking, directly supporting the #19 claim. Since the list is compiled on the basis of total auction sales and only Joan Mitchell (#17) ranks higher among the female artists named, it plainly implies Kusama is one of the world's top-selling female artists.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "The top 50 artists featured in this report have been chosen on the basis of their total auction sales of $1m+ artworks between 2018–22 … 19. Yayoi Kusama",
+            "usage": {
+              "input": 1696,
+              "output": 1310,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:04:07.238Z"
+        "triaged_at": "2026-12-05T12:04:07.238Z",
+        "relabelled_at": "2026-12-23T10:12:35.645Z"
       }
     },
     {
@@ -7331,6 +7377,20 @@
             "input": 6516,
             "output": 748,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The 20-story mission, at East 45th Street and First Avenue, will be handsomely framed by the crisp green glass towers of Kevin Roche&#x27;s United Nations Plaza Hotel.",
+            "explanation": "The source explicitly confirms that the United States Mission to the United Nations is a 20-story building at East 45th Street and First Avenue, and states that it is framed by the plural green glass towers of the adjacent United Nations Plaza Hotel. Being 'framed by the towers' is a plain paraphrase of the hotel's buildings wrapping around the mission, so the cited sentence covers the substance of the claim.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "The 20-story mission, at East 45th Street and First Avenue, will be handsomely framed by the crisp green glass towers of Kevin Roche&#x27;s United Nations Plaza Hotel.",
+            "usage": {
+              "input": 3403,
+              "output": 6864,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -7342,7 +7402,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:03:55.406Z"
+        "triaged_at": "2026-12-05T12:03:55.406Z",
+        "relabelled_at": "2026-12-23T10:13:32.400Z"
       }
     },
     {
@@ -7419,6 +7480,20 @@
             "input": 4263,
             "output": 712,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "by Roisin Caird August 15, 2026 ... Unfortunately, 44 Minutes is let down by a messy plot that confuses shock value for depth.",
+            "explanation": "The source is indeed a Theatre Weekly review by Roisin Caird, and it criticizes both the plot (\"thin plot and premise leave much to be desired\"; \"messy plot that confuses shock value for depth\") and the final twist (\"the big twist, which throws the narrative into disarray\"; \"The twist also undermines what 44 Minutes is supposedly about\"). However, the retrieved text contains no star rating of any kind, so the specific claim that she awarded the production two stars is not confirmed by the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "by Roisin Caird August 15, 2026 … Unfortunately, 44 Minutes is let down by a messy plot that confuses shock value for depth.",
+            "usage": {
+              "input": 1780,
+              "output": 792,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -7430,7 +7505,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:03:45.877Z"
+        "triaged_at": "2026-12-05T12:03:45.877Z",
+        "relabelled_at": "2026-12-23T10:13:13.841Z"
       }
     },
     {
@@ -7506,6 +7582,20 @@
             "input": 5638,
             "output": 1126,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Since its independence from France in 1960 the nation faces frequent periods of unrest and has experienced five coups, with numerous other hits and misses.",
+            "explanation": "The source confirms independence from France in 1960, the July 2023 coup that ousted Bazoum after the 2021 first peaceful democratic transition, Tchiani's leadership of the junta, the regional series of coups, and the ECOWAS confrontation with Niger as a founding member. However, it says Niger 'has experienced five coups' rather than six, never names the National Council for the Safeguard of the Homeland (CNSP), and as an August 2023 article cannot support Tiani becoming president in 2025.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Since its independence from France in 1960 the nation faces frequent periods of unrest and has experienced five coups, with numerous other hits and misses.",
+            "usage": {
+              "input": 2557,
+              "output": 14303,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -7518,7 +7608,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:03:45.488Z"
+        "triaged_at": "2026-12-05T12:03:45.488Z",
+        "relabelled_at": "2026-12-23T10:15:38.069Z"
       }
     },
     {
@@ -7594,6 +7685,20 @@
             "input": 5114,
             "output": 966,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "Bazoum was elected president in a 2021 election that was the first democratic transition of power in a state that has witnessed four military coups since independence from France in 1960.",
+            "explanation": "The source, published on 26 July 2023, states Niger has witnessed four military coups since independence from France in 1960, whereas the claim says six — an incompatible number, which outranks any partial support. The article also describes an ongoing 'apparent coup attempt' with Bazoum being held, not a coup that ousted him, and never mentions the CNSP, Abdourahamane Tiani, or his becoming president in 2025.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Bazoum was elected president in a 2021 election that was the first democratic transition of power in a state that has witnessed four military coups since independence from France in 1960.",
+            "usage": {
+              "input": 2362,
+              "output": 2379,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -7605,7 +7710,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:03:33.858Z"
+        "triaged_at": "2026-12-05T12:03:33.858Z",
+        "relabelled_at": "2026-12-23T10:13:44.867Z"
       }
     },
     {
@@ -7621,7 +7727,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -7679,18 +7785,34 @@
             "input": 3979,
             "output": 1211,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "hearing gunfire overnight near a military base at the international airport ... particularly in the administrative area where the presidential palace and the national television station are located",
+            "explanation": "The source places gunfire and explosions at all three locations in the claim: near the military base at Niamey's international airport (i.e., Diori Hamani International Airport), and in the administrative area housing the presidential palace and the national television station (operated by the Office of Radio and Television of Niger). The generic terms used by the source plainly refer to the named entities in the claim, so the reported fighting supports the statement that engagements occurred near these sites.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "hearing gunfire overnight near a military base at the international airport … particularly in the administrative area where the presidential palace and the national television station are located",
+            "usage": {
+              "input": 1648,
+              "output": 3504,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:03:31.354Z"
+        "triaged_at": "2026-12-05T12:03:31.354Z",
+        "relabelled_at": "2026-12-23T10:14:06.819Z"
       }
     },
     {
@@ -8032,6 +8154,20 @@
             "input": 3704,
             "output": 1024,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "This new species has a prominent notch present between preorbital and suborbital; olive to dark brown body colour, dark brown premaxilla, and yellow iris with a narrow bronze eye ring.",
+            "explanation": "The source directly describes the species' eye coloration as a \"yellow iris with a narrow bronze eye ring,\" which plainly matches the claim of a yellow iris and a bronze ring around the pupil. The source describes the species' appearance generally, consistent with the claim that adults typically show these features.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "This new species has a prominent notch present between preorbital and suborbital; olive to dark brown body colour, dark brown premaxilla, and yellow iris with a narrow bronze eye ring.",
+            "usage": {
+              "input": 1538,
+              "output": 1289,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -8043,7 +8179,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:03:15.817Z"
+        "triaged_at": "2026-12-05T12:03:15.817Z",
+        "relabelled_at": "2026-12-23T10:14:13.952Z"
       }
     },
     {
@@ -8202,6 +8339,20 @@
             "input": 8314,
             "output": 1147,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Around then, the Kings moved out of the garage and into a storefront in the working-class neighborhood of Visitation Valley, where they became known as the Yardbird Temple Vanguard Revolutionary Church of the Hour.",
+            "explanation": "The source states that after the garage-based jazz club, the Kings moved into a storefront in Visitation Valley, where the congregation began as the Yardbird Temple Vanguard Revolutionary Church of the Hour — i.e., the church's initial location was a storefront in that neighborhood. \"Visitation Valley\" is a spelling variant of the same San Francisco neighborhood name.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Around then, the Kings moved out of the garage and into a storefront in the working-class neighborhood of Visitation Valley, where they became known as the Yardbird Temple Vanguard Revolutionary Church of the Hour.",
+            "usage": {
+              "input": 4639,
+              "output": 962,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -8213,7 +8364,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-16T14:31:05.859Z"
+        "triaged_at": "2026-12-16T14:31:05.859Z",
+        "relabelled_at": "2026-12-23T10:14:18.968Z"
       }
     },
     {
@@ -8287,6 +8439,20 @@
             "input": 3630,
             "output": 507,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "with fairly hot, dry summers and rainy, mild winters. ... Most rainfall occurs between November and January",
+            "explanation": "The source directly states Malta has mild winters and fairly hot summers, matching the claim. It also says most rainfall occurs between November and January, which spans late autumn and winter, and the precipitation table shows the wettest months are September through December, supporting that rain occurs mainly in autumn and winter.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "with fairly hot, dry summers and rainy, mild winters.",
+            "usage": {
+              "input": 1690,
+              "output": 580,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -8298,7 +8464,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-16T14:30:50.303Z"
+        "triaged_at": "2026-12-16T14:30:50.303Z",
+        "relabelled_at": "2026-12-23T10:14:23.820Z"
       }
     },
     {
@@ -8483,7 +8650,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -8544,18 +8711,34 @@
             "input": 3119,
             "output": 597,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "IUCN Red List Category and Criteria - Global Assessment Critically Endangered D ver 3.1",
+            "explanation": "The IUCN Red List page for Neottia confusa lists the category as Critically Endangered under criteria version 3.1, which directly matches the claim \"Critically Endangered (IUCN 3.1)\". The page also confirms the species name and the 2022 assessment.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "IUCN Red List Category and Criteria - Global Assessment Critically Endangered D ver 3.1",
+            "usage": {
+              "input": 1253,
+              "output": 314,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:27:04.440Z"
+        "triaged_at": "2026-12-04T04:27:04.440Z",
+        "relabelled_at": "2026-12-23T10:14:25.336Z"
       }
     },
     {
@@ -8798,6 +8981,20 @@
             "input": 5048,
             "output": 868,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "To ensure grid safety and prevent hazardous islanding, all devices must meet the UL 3700 product safety standard.",
+            "explanation": "The source states that plug-in solar devices (which include an internal inverter) must meet the UL 3700 safety standard to prevent hazardous islanding, which plainly implies they shut down when the grid goes down. However, it never mentions backfeed endangering electrical workers, so that part of the claim is not backed by this source.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "To ensure grid safety and prevent hazardous islanding, all devices must meet the UL 3700 product safety standard.",
+            "usage": {
+              "input": 2328,
+              "output": 1503,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -8809,7 +9006,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-16T14:30:42.046Z"
+        "triaged_at": "2026-12-16T14:30:42.046Z",
+        "relabelled_at": "2026-12-23T10:14:34.308Z"
       }
     },
     {
@@ -8883,6 +9081,20 @@
             "input": 5610,
             "output": 637,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The Houthi rebels&#x27; foreign ministry then declared an end to the ceasefire with Saudi Arabia in a statement. The statement condemned that &quot;the criminal Saudi regime has put an end to the de-escalation phase and the ceasefire by attacking Sanaa airport.&quot;",
+            "explanation": "The source confirms the Houthis declared the ceasefire over in retaliation for the strike on Sanaa airport, but it only mentions a ceasefire with Saudi Arabia, not with the Yemeni government. The claim's inclusion of 'the Yemeni government' as a party to the declared-over ceasefire is not addressed by the source.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "The Houthi rebels&#x27; foreign ministry then declared an end to the ceasefire with Saudi Arabia in a statement. The statement condemned that &quot;the criminal Saudi regime has put an end to the de-escalation phase and the ceasefire by attacking Sanaa airport.&quot;",
+            "usage": {
+              "input": 2503,
+              "output": 294,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -8894,7 +9106,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:26:57.581Z"
+        "triaged_at": "2026-12-04T04:26:57.581Z",
+        "relabelled_at": "2026-12-23T10:14:35.437Z"
       }
     },
     {
@@ -8970,6 +9183,20 @@
             "input": 4155,
             "output": 546,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The source is an AFP/Arab News report on fighting in southwest Yemen — Taiz governorate, Mokha, Hays and the Bab Al-Mandab strait. It contains no mention of the PLC (Presidential Leadership Council), the Al-Jawf or Al-Bayda regions, Al-Labanat military camp, or the town of Al Hazm. The source therefore does not address the claim at all.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 1835,
+              "output": 345,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -8981,7 +9208,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:26:54.237Z"
+        "triaged_at": "2026-12-04T04:26:54.237Z",
+        "relabelled_at": "2026-12-23T10:14:36.768Z"
       }
     },
     {
@@ -9310,6 +9538,20 @@
             "input": 9200,
             "output": 633,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "PRODUCT NAME: ETHYLENE USE: Refrigerant Gas ... COMMON NAME and SYNONYMS R1150; Ethylene",
+            "explanation": "The safety data sheet directly confirms that ethylene is used as a refrigerant gas and that R-1150 is a common name for ethylene (the document is titled \"R-1150 ETHYLENE\"). However, it never states that this use is for \"low temperature applications\"; that qualifier would have to be inferred from the stated boiling point of -103.68°C, which is a logical leap rather than a plain implication.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "PRODUCT NAME: ETHYLENE USE: Refrigerant Gas … COMMON NAME and SYNONYMS R1150; Ethylene",
+            "usage": {
+              "input": 4524,
+              "output": 1329,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -9321,7 +9563,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:03:04.838Z"
+        "triaged_at": "2026-12-05T12:03:04.838Z",
+        "relabelled_at": "2026-12-23T10:14:47.881Z"
       }
     },
     {
@@ -9422,7 +9665,7 @@
       "ground_truth": "Not supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -9482,18 +9725,34 @@
             "input": 3596,
             "output": 700,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The source discusses residual emissions, saying only that 'some limited emissions may remain unavoidable' and should be handled via carbon compensation, but it never states that guidance recommends limiting them to a small fraction of total emissions. It also makes no mention of sector-specific or geographical factors determining how much residual emissions should be allowed.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 1475,
+              "output": 693,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Not supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor NOT SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor NOT SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-16T14:30:19.638Z"
+        "triaged_at": "2026-12-16T14:30:19.638Z",
+        "relabelled_at": "2026-12-23T10:15:41.184Z"
       }
     },
     {
@@ -9995,6 +10254,20 @@
             "input": 3415,
             "output": 1034,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "Following a raft of net zero target announcements in 2020 and 2021, scrutiny is mounting about the plans to get there. Some countries have detailed outlines of how they will reduce their emissions to net zero, but many still do not.",
+            "explanation": "The source only discusses country-level net zero announcements and a general summary of the IEA's Net Zero by 2050 report. It never mentions companies or corporate-level pledges, governments or international agencies encouraging businesses, or the US$4 trillion annual investment figure, so none of the claim's specific assertions are addressed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Following a raft of net zero target announcements in 2020 and 2021, scrutiny is mounting about the plans to get there. Some countries have detailed outlines of how they will reduce their emissions to net zero, but many still do not.",
+            "usage": {
+              "input": 1307,
+              "output": 1783,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -10006,7 +10279,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:26:33.712Z"
+        "triaged_at": "2026-12-04T04:26:33.712Z",
+        "relabelled_at": "2026-12-23T10:15:53.608Z"
       }
     },
     {
@@ -10770,6 +11044,20 @@
             "input": 18559,
             "output": 898,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The source analyzes the main Greenland Ice Sheet's outlet glaciers and explicitly excludes peripheral glaciers and ice caps from its discharge estimates, so it never addresses a tipping point for them. The step-increase to sustained mass loss that it does describe is dated to widespread retreat between 2000 and 2005 (the early 2000s), not around 1997, and the paper nowhere states that sea level rise from peripheral glacier loss is irreversible or unstoppable.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 10947,
+              "output": 3638,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -10781,7 +11069,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:25:49.237Z"
+        "triaged_at": "2026-12-04T04:25:49.237Z",
+        "relabelled_at": "2026-12-23T10:19:02.153Z"
       }
     },
     {
@@ -10797,7 +11086,7 @@
       "ground_truth": "Not supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -10857,18 +11146,34 @@
             "input": 24580,
             "output": 931,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The source is a survey study of public priorities and preferences for locally-driven sea level rise planning on the U.S. East Coast; it never mentions beach nourishment, beach replenishment, or adding mined sand to beaches. Although it briefly notes building codes as 'pieces of the planning puzzle' and lists some state policies (e.g., Maryland's limits on state involvement), it does not state that coastal cities have responded with beach nourishment, zoning, or restrictions on state funding as adaptation measures.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 15511,
+              "output": 2589,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Not supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor NOT SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor NOT SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-16T14:29:40.288Z"
+        "triaged_at": "2026-12-16T14:29:40.288Z",
+        "relabelled_at": "2026-12-23T10:19:16.613Z"
       }
     },
     {
@@ -11029,6 +11334,20 @@
             "input": 5879,
             "output": 1124,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The source is a Greenpeace news article (5 August 2008) about toxic contamination from e-waste scrap yards in Ghana, with passing references to prior exposures in China and India and Nigeria being a dumping ground. It nowhere mentions a container intercepted in Hong Kong in June 2008, the Port of Oakland, or Sanshui District, and it says nothing about press reports raising concern in India, Ghana, Côte d'Ivoire, and Nigeria. The specific claims attached to this citation are therefore not addressed by the source.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 2349,
+              "output": 890,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -11040,7 +11359,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:25:43.637Z"
+        "triaged_at": "2026-12-04T04:25:43.637Z",
+        "relabelled_at": "2026-12-23T10:19:21.905Z"
       }
     },
     {
@@ -11289,6 +11609,20 @@
             "input": 3384,
             "output": 762,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The International Union for Conservation of Nature changed the panda's status from endangered to vulnerable in its most recent Red List of threatened species ... The giant panda has been endangered since 1990",
+            "explanation": "The PBS article (dated Sep 5, 2016) reports that the IUCN moved the giant panda from 'endangered' to 'vulnerable' on its Red List, and states the panda had been endangered since 1990. This straightforwardly implies that at any earlier time referenced in the Wikipedia article, the species was still on the endangered species list, which is exactly what the claim asserts.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "The International Union for Conservation of Nature changed the panda's status from endangered to vulnerable in its most recent Red List of threatened species … The giant panda has been endangered since 1990",
+            "usage": {
+              "input": 1376,
+              "output": 7773,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -11300,7 +11634,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-16T14:29:19.911Z"
+        "triaged_at": "2026-12-16T14:29:19.911Z",
+        "relabelled_at": "2026-12-23T10:19:53.049Z"
       }
     },
     {
@@ -11316,7 +11651,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -11376,18 +11711,34 @@
             "input": 4148,
             "output": 926,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Several interesting observations of alpha and beta decays, previously unseen due to their large half-lives ($10^{15} - 10^{20}$ yr), have been achieved during the last years ... The isotope $^{209}$Bi has the longest known half-life of $T_{1/2} \\approx 10^{19}$ yr relatively to alpha decay.",
+            "explanation": "The abstract describes alpha and beta decays that were \"previously unseen\" — i.e., isotopes for which no radioactivity had been observed — occurring with half-lives of 10^15–10^20 yr, and gives 209Bi's half-life as about 10^19 yr. This directly backs the claim that isotopes classed as stable can have extremely long half-lives, sometimes 10^18 years or more, and the ongoing searches for further rare decays (48Ca, 50V, 180mTa, etc.) plainly imply such predicted long half-lives for still-stable nuclides.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Several interesting observations of alpha and beta decays, previously unseen due to their large half-lives ($10^{15} - 10^{20}$ yr), have been achieved during the last years … The isotope $^{209}$Bi has the longest known half-life of $T_{1/2} \\approx 10^{19}$ yr relatively to alpha decay.",
+            "usage": {
+              "input": 1801,
+              "output": 9998,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:25:31.429Z"
+        "triaged_at": "2026-12-04T04:25:31.429Z",
+        "relabelled_at": "2026-12-23T10:21:08.957Z"
       }
     },
     {
@@ -11463,6 +11814,20 @@
             "input": 5462,
             "output": 1065,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Lozanas a sus 70 o m&aacute;s a&ntilde;os, bailadoras y felices, se mostraron tambi&eacute;n Marcia Garbey, Grecia Hamilton, Marima Rodr&iacute;guez o Hilda Fabr&eacute;",
+            "explanation": "The source names Grecia Hamilton among the emblematic women of Cuban athletics honored for the 1970 Central American and Caribbean Games, supporting that she is a Cuban athlete. However, it gives no birth date (only that the honorees were around 70 or older in 2015) and never states that she specialised in the shot put; \"la bala\" is mentioned only as one of several events the women's team won in Panama 1970, without being tied to her.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Lozanas a sus 70 o m&aacute;s a&ntilde;os, bailadoras y felices, se mostraron tambi&eacute;n Marcia Garbey, Grecia Hamilton, Marima Rodr&iacute;guez o Hilda Fabr&eacute;",
+            "usage": {
+              "input": 2592,
+              "output": 1516,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -11474,7 +11839,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-15T23:17:00.214Z"
+        "triaged_at": "2026-12-15T23:17:00.214Z",
+        "relabelled_at": "2026-12-23T10:21:24.286Z"
       }
     },
     {
@@ -11550,6 +11916,20 @@
             "input": 7571,
             "output": 851,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "plug-in solar isn&#39;t explicitly illegal in most places—in many states it exists in a regulatory gray area ... utilities often treat even a single plug-in panel the same as a large rooftop array. That can mean interconnection applications, fees, and wait times of weeks or months.",
+            "explanation": "The source supports the general ideas of a fragmented regulatory environment, legal ambiguity, and utility reluctance (state-by-state legalization, regulatory gray area, utilities requiring interconnection applications and fees). However, it never mentions the National Electrical Code (NEC) or its historical lack of a framework for plug-in systems, so that specific part of the claim is not addressed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "plug-in solar isn&#39;t explicitly illegal in most places—in many states it exists in a regulatory gray area … utilities often treat even a single plug-in panel the same as a large rooftop array. That can mean interconnection applications, fees, and wait times of weeks or months.",
+            "usage": {
+              "input": 4089,
+              "output": 305,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -11561,7 +11941,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-15T23:16:52.485Z"
+        "triaged_at": "2026-12-15T23:16:52.485Z",
+        "relabelled_at": "2026-12-23T10:21:25.813Z"
       }
     },
     {
