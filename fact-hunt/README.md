@@ -34,7 +34,7 @@ The app doesn't know which of the two texts is wrong, so the caught screen asks.
 - **Swapping the source counts too.** The tag screen says that beats tagging, so a card whose source's address has gone from the article also becomes `tagged` (`how: "source"` in the event). A source cited elsewhere in the same article isn't noticed.
 - **If the flagged words are gone**, the card is `fixed` whichever path the player was on.
 - **Tags aren't fixes.** They have their own count, aren't followed for reverts, and never move the stop rule. When the stop rule pauses fixing, "Wikipedia is wrong" leads to the talk page and tagging stays on.
-- **The editor link is `veaction=edit`**, the visual editor. From reading its code (December 2026): it turns a pasted `{{…}}` into the template, and on a desktop it takes the edit summary from the link. The phone version doesn't seem to, so the summary always has a Copy button.
+- **The editor link is `veaction=edit`**, the visual editor. It turns a pasted `{{…}}` into the template (tried by hand on 2026-12-24). From reading its code, not tried: on a desktop it takes the edit summary from the link, and the phone version doesn't seem to, so the summary always has a Copy button.
 
 ## Build cards
 
