@@ -3,14 +3,14 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-23T10:24:12.304Z",
+    "updated_at": "2026-12-24T10:36:37.386Z",
     "counts": {
       "rows": 454,
-      "scoreable": 213,
+      "scoreable": 217,
       "agreed": 188,
-      "majority": 11,
+      "majority": 15,
       "owner_decided": 15,
-      "needs_owner": 202,
+      "needs_owner": 198,
       "excluded": 39
     }
   },
@@ -5653,6 +5653,20 @@
             "input": 4472,
             "output": 1157,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The company was penalized by the state Department of Industrial Relations in 2018 after an inspection revealed the company wasn't inspecting or maintaining all machinery and equipment in service ... fabricating and adding a top cover on head cover of Fadel CNC machines and using appropriate cutting coolant",
+            "explanation": "The source confirms that GKN was penalized by the state (California) Department of Industrial Relations in 2018 after an inspection found it wasn't inspecting or maintaining all machinery and equipment in service, matching most of the claim. However, the claim's final detail — 'improperly cooled and covered tanks' — does not match the source, which describes the specific violation as fabricating and adding a top cover on Fadel CNC machines and 'using appropriate cutting coolant', i.e., machines rather than tanks.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "The company was penalized by the state Department of Industrial Relations in 2018 after an inspection revealed the company wasn't inspecting or maintaining all machinery and equipment in service … fabricating and adding a top cover on head cover of Fadel CNC machines and using appropriate cutting coolant",
+            "usage": {
+              "input": 1842,
+              "output": 9393,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -5664,7 +5678,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-06T12:00:26.519Z"
+        "triaged_at": "2026-12-06T12:00:26.519Z",
+        "relabelled_at": "2026-12-24T10:29:00.700Z"
       }
     },
     {
@@ -10783,6 +10798,20 @@
             "input": 42384,
             "output": 1484,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "For all of EA, our mass gains ( Table 7a ) are essentially unchanged at 161 ± 50 Gt a −1 during 1992–2001, 150 ± 28 Gt a −1 during 2003–08, 257 ± 76 Gt a −1 during 2009–11 and 134 ± 58 Gt a −1 during 2012–2016.",
+            "explanation": "The source (published March 2021) reports that East Antarctica was still gaining mass through 2012–2016, extrapolated to about 2019, which backs the substantive part of the claim. However, it is a single study and does not state that 'most studies' show a gain; it says results for EA 'are in agreement with some studies, but differ from others,' and notes the IMBIE Team (2018) values for EA are 'much smaller' (near zero to slightly negative for 2012–17), indicating a divided rather than majority literature.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "For all of EA, our mass gains ( Table 7a ) are essentially unchanged at 161 ± 50 Gt a −1 during 1992–2001, 150 ± 28 Gt a −1 during 2003–08, 257 ± 76 Gt a −1 during 2009–11 and 134 ± 58 Gt a −1 during 2012–2016.",
+            "usage": {
+              "input": 27008,
+              "output": 14576,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -10794,7 +10823,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-16T14:29:46.615Z"
+        "triaged_at": "2026-12-16T14:29:46.615Z",
+        "relabelled_at": "2026-12-24T10:30:08.808Z"
       }
     },
     {
@@ -10957,6 +10987,20 @@
             "input": 24093,
             "output": 1130,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "This warming is primarily driven by an acceleration of the Amundsen Undercurrent transporting warmer CDW onto the continental shelf. ... Rising of the thermocline is driven by intensified circulation over the continental shelf and slope, bringing a larger volume of CDW onshore.",
+            "explanation": "The source documents a regional, smaller-scale change in ocean circulation — the strengthening Amundsen Undercurrent and intensified circulation over the continental shelf and slope — that drives ocean warming and ice-shelf basal melting in the Amundsen Sea, with consequences for sea-level rise from the West Antarctic Ice Sheet. This directly illustrates the claim that smaller-scale changes in ocean circulation can affect sea level.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "This warming is primarily driven by an acceleration of the Amundsen Undercurrent transporting warmer CDW onto the continental shelf.",
+            "usage": {
+              "input": 14264,
+              "output": 1476,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -10968,7 +11012,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:26:05.615Z"
+        "triaged_at": "2026-12-04T04:26:05.615Z",
+        "relabelled_at": "2026-12-24T10:30:18.277Z"
       }
     },
     {
@@ -12099,6 +12144,20 @@
             "input": 5826,
             "output": 776,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Bright Saver, a California-based nonprofit dedicated to spreading balcony solar across the U.S., has announced a new plan to sell plug-in solar kits ... The wholesale model is supported by a new membership program designed to grow help the group continue to deliver progress on legislative and economic priorities.",
+            "explanation": "The source directly identifies Bright Saver as a California-based nonprofit dedicated to spreading plug-in/balcony solar across the US and describes its sales of DIY plug-in solar kits (with instructions for DIY installation). Its state-level legislative advocacy is shown through claims that member pressure is 'how the rules have started to change in 35 states' and momentum generated for state plug-in solar bills, while the membership funding program is described as designed to help the group deliver progress on legislative priorities, backing the funding-of-advocacy element.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "Bright Saver, a California-based nonprofit dedicated to spreading balcony solar across the U.S., has announced a new plan to sell plug-in solar kits",
+            "usage": {
+              "input": 2865,
+              "output": 10511,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -12111,7 +12170,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-15T23:16:39.771Z"
+        "triaged_at": "2026-12-15T23:16:39.771Z",
+        "relabelled_at": "2026-12-24T10:31:54.753Z"
       }
     },
     {
@@ -12187,6 +12247,20 @@
             "input": 4500,
             "output": 700,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "And now, 19-year-old Hridaya Jain from Karnataka is giving fans another reason to believe.",
+            "explanation": "The source repeatedly identifies Jain as a Karnataka boy/teenager from Karnataka, supporting the claim that he is a native of that state. However, it never states a date of birth; it only says he is 19 as of the August 2025 article, which is consistent with but does not establish 19 December 2005, so the specific birth date is not backed by the source.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "And now, 19-year-old Hridaya Jain from Karnataka is giving fans another reason to believe.",
+            "usage": {
+              "input": 1880,
+              "output": 752,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -12198,7 +12272,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-15T23:16:30.635Z"
+        "triaged_at": "2026-12-15T23:16:30.635Z",
+        "relabelled_at": "2026-12-24T10:30:56.829Z"
       }
     },
     {
@@ -12274,6 +12349,20 @@
             "input": 3506,
             "output": 925,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "２年前にニュージーランドで“スパイ容疑”で捕まっていたという仰天秘話を告白した。 ... 「空港で警官に囲まれ、１日密室に入れられて…。ずっと泣いてました」",
+            "explanation": "The article, dateline 2008.11.8, confirms that two years earlier (i.e., 2006) Ayase Haruka was caught in New Zealand on suspicion of being a spy, surrounded by police at the airport and shut in a room for a day, which supports the second sentence about the 2006 detention. However, the source says nothing about variety shows or her imitation (bắt chước) skills, so that first part of the claim is not addressed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "２年前にニュージーランドで“スパイ容疑”で捕まっていたという仰天秘話を告白した。 … 「空港で警官に囲まれ、１日密室に入れられて … 。ずっと泣いてました」",
+            "usage": {
+              "input": 1541,
+              "output": 2130,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -12285,7 +12374,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:25:21.762Z"
+        "triaged_at": "2026-12-04T04:25:21.762Z",
+        "relabelled_at": "2026-12-24T10:31:07.138Z"
       }
     },
     {
@@ -12529,6 +12619,20 @@
             "input": 6579,
             "output": 768,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "About 30 percent of the sun’s incoming energy is reflected back to space by clouds, atmospheric molecules, tiny suspended particles called aerosols, and the Earth’s land, snow and ice surfaces.",
+            "explanation": "The source supports the general statement that sunlight is reflected and absorbed by the Earth and its atmosphere, and its figure of about 30% total reflected is consistent with the claim's 23% + 7%. However, the source never breaks this down into the specific percentages claimed (23% reflected and 23% absorbed by atmosphere/clouds, 7% reflected and 48% absorbed by the surface), so those figures are not backed by the source.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "About 30 percent of the sun’s incoming energy is reflected back to space by clouds, atmospheric molecules, tiny suspended particles called aerosols, and the Earth’s land, snow and ice surfaces.",
+            "usage": {
+              "input": 3012,
+              "output": 486,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -12540,7 +12644,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-15T23:16:21.672Z"
+        "triaged_at": "2026-12-15T23:16:21.672Z",
+        "relabelled_at": "2026-12-24T10:31:09.658Z"
       }
     },
     {
@@ -12782,6 +12887,20 @@
             "input": 21243,
             "output": 865,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "One major simplification involves treating all the infrared radiation (IR) as if it consisted of one wave length, although the real situation is of course much more complicated ... simple models are strictly not correct but may nevertheless be useful",
+            "explanation": "The paper explicitly frames treating all infrared radiation as a single wavelength as a 'major simplification' compared with the real situation of a wave spectrum, selective absorption bands and differing optical depths, which straightforwardly implies the approach is less accurate than accounting for wavelength variation. It likewise states the model's purpose is pedagogic — picturing 'the bare essential aspect of the GHE' and serving as 'a useful resource in climate change communication' — and that simple models, though 'strictly not correct,' 'may nevertheless be useful,' matching the claim's second sentence.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "One major simplification involves treating all the infrared radiation (IR) as if it consisted of one wave length, although the real situation is of course much more complicated … simple models are strictly not correct but may nevertheless be useful",
+            "usage": {
+              "input": 12948,
+              "output": 5344,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -12793,7 +12912,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-15T23:15:55.938Z"
+        "triaged_at": "2026-12-15T23:15:55.938Z",
+        "relabelled_at": "2026-12-24T10:31:35.137Z"
       }
     },
     {
@@ -13152,7 +13272,7 @@
       "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -13212,18 +13332,34 @@
             "input": 38930,
             "output": 1025,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Light industry and manufacturing can be largely decarbonised through switching to low GHG fuels (e.g., biofuels and hydrogen) and electricity (e.g., for electrothermal heating and heat pumps) (high confidence). ... it acts as a highly efficient heat pump with a 5–10 COP (Philibert 2017a).",
+            "explanation": "The retrieved chapter text supports heat pumps' high efficiency (COP of 3.5 and 5–10, called 'highly efficient') and their role in climate change mitigation, describing industrial heat pumps as facilitating electrification and the decarbonisation of light industry. However, it does not state that the share of fossil-free sources in electrical grids is increasing, one of the two reasons given in the claim; it only notes falling renewable electricity costs and lower-carbon electricity supply as mitigation options. Thus the source backs most, but not all, of the claim.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Light industry and manufacturing can be largely decarbonised through switching to low GHG fuels (e.g., biofuels and hydrogen) and electricity (e.g., for electrothermal heating and heat pumps) (high confidence). … it acts as a highly efficient heat pump with a 5–10 COP (Philibert 2017a).",
+            "usage": {
+              "input": 25137,
+              "output": 4320,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:25:10.487Z"
+        "triaged_at": "2026-12-04T04:25:10.487Z",
+        "relabelled_at": "2026-12-24T10:32:26.082Z"
       }
     },
     {
@@ -13556,6 +13692,20 @@
             "input": 57661,
             "output": 1067,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Propane C3H8 0.036 0 0.00175 0.072 0.00178 0.02 0.00178 0.006",
+            "explanation": "The source's Table 7.SM.7 lists propane (formula C3H8) with its atmospheric lifetime and GWP values (e.g., 100-year GWP of 0.02), which backs the substance named in the claim and its climate metrics. However, the document never uses the refrigerant designation \"R-290\" and does not discuss refrigerants or heat pumps, so the designation part of the claim is not addressed by the source.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Propane C3H8 0.036 0 0.00175 0.072 0.00178 0.02 0.00178 0.006",
+            "usage": {
+              "input": 44564,
+              "output": 8570,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -13567,7 +13717,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-14T19:28:40.622Z"
+        "triaged_at": "2026-12-14T19:28:40.622Z",
+        "relabelled_at": "2026-12-24T10:32:33.329Z"
       }
     },
     {
@@ -13898,6 +14049,20 @@
             "input": 8937,
             "output": 635,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "IHS Jane's Defence Weekly 27 March 2018 ... Turkey has successfully test fired its first Gokdogan (Peregrine) and Bozdogan (Merlin) air-to-air missiles at a range close to the Black Sea town of Sinop, the state-owned Anatolia news agency reported on 25 March.",
+            "explanation": "The article, dated 27 March 2018, reports Turkey's first successful test firing of the Gokdogan in March 2018, which supports the claim that the missile was first successfully flight-tested in 2018. However, the retrieved preview text (the full article sits behind a client login) contains no mention of a development contract signed in 2013, so that part of the claim is not backed by the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "IHS Jane's Defence Weekly 27 March 2018 … Turkey has successfully test fired its first Gokdogan (Peregrine) and Bozdogan (Merlin) air-to-air missiles at a range close to the Black Sea town of Sinop, the state-owned Anatolia news agency reported on 25 March.",
+            "usage": {
+              "input": 3853,
+              "output": 3219,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -13909,7 +14074,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-14T19:28:19.167Z"
+        "triaged_at": "2026-12-14T19:28:19.167Z",
+        "relabelled_at": "2026-12-24T10:32:39.708Z"
       }
     },
     {
@@ -13983,6 +14149,20 @@
             "input": 11955,
             "output": 1571,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "leaving as heirs George Booth, son of his daughter Margaret, who had been the wife of Sir William Booth, and his other daughters Elizabeth Ashton, and Alice wife of Richard Hoghton, all of full age.",
+            "explanation": "The source states that Sir Thomas Ashton's heir was George Booth, the son of his daughter Margaret — i.e., his grandson — and that the estate was initially held for the use of three heirs (Booth, Elizabeth Ashton, Alice Hoghton) rather than passing to Booth alone. This is incompatible with the claim that the lordship passed to Sir George Booth, described as Sir Thomas Ashton's great-great-grandson.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "leaving as heirs George Booth, son of his daughter Margaret, who had been the wife of Sir William Booth, and his other daughters Elizabeth Ashton, and Alice wife of Richard Hoghton, all of full age.",
+            "usage": {
+              "input": 7313,
+              "output": 6797,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -13994,7 +14174,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:24:49.514Z"
+        "triaged_at": "2026-12-04T04:24:49.514Z",
+        "relabelled_at": "2026-12-24T10:33:05.039Z"
       }
     },
     {
@@ -14071,6 +14252,20 @@
             "input": 8585,
             "output": 723,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "I come from Paris where many things are quite grey, everybody is looking for the ‘cool’ in their brands. But I am looking for beauty.",
+            "explanation": "The source does not contain the exact quoted wording, but Tajer plainly expresses the same belief: in fashion, where everyone else looks for “cool,” he looks for beauty (reinforced elsewhere by “the brand’s search for beauty” and “It’s not tacky to be in beautiful things”). This is a plain paraphrase of the claim that in fashion one must look for the beauty in things.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "I come from Paris where many things are quite grey, everybody is looking for the ‘cool’ in their brands. But I am looking for beauty.",
+            "usage": {
+              "input": 4755,
+              "output": 1475,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -14082,7 +14277,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-14T19:28:06.477Z"
+        "triaged_at": "2026-12-14T19:28:06.477Z",
+        "relabelled_at": "2026-12-24T10:32:47.541Z"
       }
     },
     {
@@ -14159,6 +14355,20 @@
             "input": 8161,
             "output": 569,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The Casablanca Printemps-Éte 2025 runway collection melds together an array of Los Angeles inspirations ... the collection plays with relaxed fits, graphic tees, and distressed denim, as graffiti prints and skate graphics evoke a retro, laid-back '70s surfer vibe.",
+            "explanation": "The source describes the SS25 (Spring-Summer 2025) collection as drawing on Los Angeles inspirations, and specifically evokes the relaxed, laid-back lifestyle of the city through its Venice Beach skate and surf scene with 'relaxed fits' and a 'laid-back '70s surfer vibe'. This directly supports the claim about the relaxed lifestyle of Los Angeles for SS25.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "The Casablanca Printemps-Éte 2025 runway collection melds together an array of Los Angeles inspirations … the collection plays with relaxed fits, graphic tees, and distressed denim, as graffiti prints and skate graphics evoke a retro, laid-back '70s surfer vibe.",
+            "usage": {
+              "input": 4159,
+              "output": 765,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -14170,7 +14380,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-03T02:29:14.599Z"
+        "triaged_at": "2026-12-03T02:29:14.599Z",
+        "relabelled_at": "2026-12-24T10:32:51.479Z"
       }
     },
     {
@@ -15097,6 +15308,20 @@
             "input": 39432,
             "output": 528,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved portion of the IPCC AR6 WGIII Technical Summary (front matter, table of contents, and sections TS.1 through TS.4) never mentions wetland restoration or blue carbon approaches. The table of contents lists sections TS.5.6 (Agriculture, Forestry, Other Land Uses) and TS.5.7 (Carbon Dioxide Removal) where such content might appear, but their text was not retrieved, so the claim is not addressed by the source as retrieved.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 24961,
+              "output": 1798,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -15108,7 +15333,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:02:44.879Z"
+        "triaged_at": "2026-12-05T12:02:44.879Z",
+        "relabelled_at": "2026-12-24T10:33:00.781Z"
       }
     },
     {
@@ -15185,6 +15411,20 @@
             "input": 11908,
             "output": 1194,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "both the origin of the CO 2 and the lifecycle emissions of specific process chains are key factors ... ambiguities in definitions, monitoring, reporting and verification practices, and use cases must not be exploited to weaken decarbonization efforts",
+            "explanation": "The source discusses how carbon removals must be quantified to be certified, listing the components of quantification (baseline removals, total removals, and indirect emissions increases) and stating that lifecycle emissions of specific process chains are \"key factors\" and that system boundaries are \"critical\" for a given removal activity. It also treats monitoring, reporting and verification as central certification practices that must be unambiguous. Together these straightforwardly imply the claim that detailed analysis, including lifecycle assessment and MRV of the whole process, is needed to determine how much net negative emissions a process achieves.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "both the origin of the CO 2 and the lifecycle emissions of specific process chains are key factors … ambiguities in definitions, monitoring, reporting and verification practices, and use cases must not be exploited to weaken decarbonization efforts",
+            "usage": {
+              "input": 6391,
+              "output": 6044,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -15196,7 +15436,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-03T02:27:59.576Z"
+        "triaged_at": "2026-12-03T02:27:59.576Z",
+        "relabelled_at": "2026-12-24T10:33:25.451Z"
       }
     },
     {
@@ -15610,6 +15851,20 @@
             "input": 5109,
             "output": 899,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The researchers stress that temperatures would have to stay at or above 1.5C for 20 years to be able to say the Paris agreement threshold had been passed ... the Paris Agreement which refers to long-term warming over many years",
+            "explanation": "The source states the 20-year criterion for the Paris threshold and that the agreement refers to long-term warming over many years, while single-year breaches (influenced by El Niño/La Niña variability and hot years like 2016) are described as temporary and not counting as breaking the limit. This plainly implies the claim that the 20-year definition filters out year-to-year and climate-pattern noise to detect the long-term signal.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "The researchers stress that temperatures would have to stay at or above 1.5C for 20 years to be able to say the Paris agreement threshold had been passed … the Paris Agreement which refers to long-term warming over many years",
+            "usage": {
+              "input": 2491,
+              "output": 5374,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -15621,7 +15876,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-14T19:27:43.685Z"
+        "triaged_at": "2026-12-14T19:27:43.685Z",
+        "relabelled_at": "2026-12-24T10:33:33.876Z"
       }
     },
     {
@@ -15867,6 +16123,20 @@
             "input": 24479,
             "output": 869,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "In total, policies already adopted by TTG members are expected to reduce CO 2 emissions by 2 Gt per year in 2040, with fuel savings equivalent to 15 million barrels of oil per day (mb/d), compared to a baseline without these policies.",
+            "explanation": "The source supports the vehicle efficiency standards element of the claim, showing these standards substantially reduce CO2 emissions. However, it does not address renewable fuel standards as a greenhouse gas reduction method (alternative fuels appear only as a surveyed policy category, with biodiesel linked to conventional pollutant reductions), and it covers on-road vehicles rather than air pollution regulations on heavy industry.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "In total, policies already adopted by TTG members are expected to reduce CO 2 emissions by 2 Gt per year in 2040, with fuel savings equivalent to 15 million barrels of oil per day (mb/d), compared to a baseline without these policies.",
+            "usage": {
+              "input": 14065,
+              "output": 4477,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -15878,7 +16148,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-03T02:27:44.394Z"
+        "triaged_at": "2026-12-03T02:27:44.394Z",
+        "relabelled_at": "2026-12-24T10:33:49.348Z"
       }
     },
     {
@@ -15894,7 +16165,7 @@
       "ground_truth": "Not supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -15954,18 +16225,34 @@
             "input": 15356,
             "output": 895,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The source is an NCSL brief on U.S. state-level Renewable Portfolio Standards, documenting mandates in thirty U.S. states, Washington, D.C., and U.S. territories. It never mentions any country-level requirement or any country other than the United States, so the claim that several countries require utilities to increase the share of renewables is not addressed.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 8916,
+              "output": 8850,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Not supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor NOT SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor NOT SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-14T19:27:24.506Z"
+        "triaged_at": "2026-12-14T19:27:24.506Z",
+        "relabelled_at": "2026-12-24T10:34:21.605Z"
       }
     },
     {
@@ -15981,7 +16268,7 @@
       "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -16039,18 +16326,34 @@
             "input": 11540,
             "output": 1072,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "A majority of respondents in every country and territory surveyed say they are \"very\" or \"somewhat\" worried about climate change, ranging from more than nine in ten respondents in Mexico (94%), Costa Rica (92%), and Colombia (91%) to half of respondents in Egypt (50%).",
+            "explanation": "The source, a survey fielded February 17 – March 3, 2021 in 31 countries and territories, supports the worry portion of the claim: majorities in every surveyed country said they are \"very\" or \"somewhat\" worried about climate change. However, it nowhere states that respondents view climate change as a \"global emergency,\" and the respondents were Facebook users rather than citizens in general, so part of the claim is not backed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "A majority of respondents in every country and territory surveyed say they are \"very\" or \"somewhat\" worried about climate change, ranging from more than nine in ten respondents in Mexico (94%), Costa Rica (92%), and Colombia (91%) to half of respondents in Egypt (50%).",
+            "usage": {
+              "input": 6612,
+              "output": 5835,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says SUPPORTED, the editor PARTIALLY SUPPORTED"
+            "the independent reading says SUPPORTED, the editor PARTIALLY SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-14T19:27:37.812Z"
+        "triaged_at": "2026-12-14T19:27:37.812Z",
+        "relabelled_at": "2026-12-24T10:34:18.914Z"
       }
     },
     {
@@ -16460,6 +16763,20 @@
             "input": 4099,
             "output": 1171,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "A writ petition has been filed with the High Court seeking its direction to include rape and other sexual violence against men as a crime under Section 375 of Bangladesh Penal Code.",
+            "explanation": "The source, published 14 Jan 2021, confirms that activists (including a human rights activist and a social activist) filed a writ demanding that male rape be included as a crime under Section 375. However, it states the writ was filed with the High Court, not the Supreme Court as the claim specifies, so that detail is not backed by the source text.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "A writ petition has been filed with the High Court seeking its direction to include rape and other sexual violence against men as a crime under Section 375 of Bangladesh Penal Code.",
+            "usage": {
+              "input": 1646,
+              "output": 2957,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -16471,7 +16788,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-03T02:27:26.065Z"
+        "triaged_at": "2026-12-03T02:27:26.065Z",
+        "relabelled_at": "2026-12-24T10:34:34.161Z"
       }
     },
     {
@@ -16636,6 +16954,20 @@
             "input": 37287,
             "output": 1235,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "First Draft of a Report on the EDVAC by John von Neumann ... The considerations which follow deal with the structure of a very high speed automatic digital computing system",
+            "explanation": "The source is the First Draft itself, authored by John von Neumann, and it lays out the design of a digital computing system (the introduction explicitly calls it 'the von Neumann design'), so it supports the core assertion that the architecture stems from this report. However, the source nowhere mentions the alternative names 'von Neumann model' or 'Princeton architecture', so that portion of the claim is unbacked.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "First Draft of a Report on the EDVAC by John von Neumann … The considerations which follow deal with the structure of a very high speed automatic digital computing system",
+            "usage": {
+              "input": 26420,
+              "output": 3637,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -16647,7 +16979,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-03T02:27:24.312Z"
+        "triaged_at": "2026-12-03T02:27:24.312Z",
+        "relabelled_at": "2026-12-24T10:34:38.377Z"
       }
     },
     {
@@ -16978,6 +17311,20 @@
             "input": 5662,
             "output": 601,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Or they played “Yakuza,” a popular Japanese video game series about Japan’s mafia-like criminal organizations that lets players slip into a mini-game of mahjong.",
+            "explanation": "The source confirms the core of the claim: the Yakuza series lets players play a mahjong mini-game. However, it does not state that the minigame is recurring across the franchise or that it takes place at in-world parlors, so those details of the claim are unverified by this source.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Or they played “Yakuza,” a popular Japanese video game series about Japan’s mafia-like criminal organizations that lets players slip into a mini-game of mahjong.",
+            "usage": {
+              "input": 2775,
+              "output": 766,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -16989,7 +17336,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-03T02:27:00.761Z"
+        "triaged_at": "2026-12-03T02:27:00.761Z",
+        "relabelled_at": "2026-12-24T10:34:38.065Z"
       }
     },
     {
@@ -17321,6 +17669,20 @@
             "input": 4590,
             "output": 919,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Genshin Impact returned to the revenue growth rankings following major mid-January updates and limited-time five-star banners.",
+            "explanation": "The source confirms that Genshin Impact was in Sensor Tower's January 2026 revenue growth rankings, backing that part of the claim. However, it never states Genshin's position in those rankings (the claim says fourth; the source gives positions only for other titles, e.g. Arknights: Endfield at No. 3 by revenue growth), and the top-ten highest-grossing list is only referenced as a chart that is not reproduced in the retrieved text, so Genshin's absence from that list is not established.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Genshin Impact returned to the revenue growth rankings following major mid-January updates and limited-time five-star banners.",
+            "usage": {
+              "input": 1973,
+              "output": 3959,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -17332,7 +17694,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-03T02:26:51.666Z"
+        "triaged_at": "2026-12-03T02:26:51.666Z",
+        "relabelled_at": "2026-12-24T10:34:59.964Z"
       }
     },
     {
@@ -17659,6 +18022,20 @@
             "input": 4908,
             "output": 993,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "the 6-2, 7-6 (4) win that propelled Serbia towards victory in the inaugural ATP Cup here in Sydney on Sunday ... which he and Victor Troicki later won 6-3, 6-4 against Pablo Carreño Busta and Feliciano López in the small hours of the morning to complete a 2-1 victory",
+            "explanation": "The source confirms nearly everything in the claim: Serbia won the inaugural ATP Cup by beating Spain 2-1 in the final, Bautista Agut beat Lajovic in straight sets (7-5, 6-1) to put Spain ahead, Djokovic beat Nadal 6-2, 7-6 (4), and Djokovic/Troicki won the deciding doubles 6-3, 6-4 against Carreño Busta/López. However, it only names Djokovic, Lajovic and Troicki as Serbian players and never mentions Nikola Milojević or Nikola Čačić, so the stated five-man team roster is not backed by the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "the 6-2, 7-6 (4) win that propelled Serbia towards victory in the inaugural ATP Cup here in Sydney on Sunday … which he and Victor Troicki later won 6-3, 6-4 against Pablo Carreño Busta and Feliciano López in the small hours of the morning to complete a 2-1 victory",
+            "usage": {
+              "input": 2129,
+              "output": 3385,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -17670,7 +18047,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-03T02:26:41.580Z"
+        "triaged_at": "2026-12-03T02:26:41.580Z",
+        "relabelled_at": "2026-12-24T10:34:56.837Z"
       }
     },
     {
@@ -17920,6 +18298,20 @@
             "input": 6673,
             "output": 828,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "she and her boyfriend at the time, Tadaryl Shipp, beat, tortured and murdered Colleen Slemmer, a 19-year-old they met at a job training camp for troubled teens ... Pike had accused Colleen of insulting her and trying to steal her boyfriend",
+            "explanation": "The source states Pike and her boyfriend Tadaryl Shipp (described elsewhere as 17 at the time) met Colleen Slemmer at a job training camp, and that Pike accused Colleen of trying to steal her boyfriend, which plainly implies she was convinced of it. References to 'residents at the camp' indicate they were living at the camp, matching the claim's setting.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "she and her boyfriend at the time, Tadaryl Shipp, beat, tortured and murdered Colleen Slemmer, a 19-year-old they met at a job training camp for troubled teens … Pike had accused Colleen of insulting her and trying to steal her boyfriend",
+            "usage": {
+              "input": 3336,
+              "output": 4468,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -17931,7 +18323,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:54:36.713Z"
+        "triaged_at": "2026-12-13T17:54:36.713Z",
+        "relabelled_at": "2026-12-24T10:35:17.627Z"
       }
     },
     {
@@ -17947,7 +18340,7 @@
       "ground_truth": "Source unavailable",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -18008,18 +18401,34 @@
             "input": 4387,
             "output": 270,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SOURCE UNAVAILABLE",
+            "reasonType": null,
+            "evidenceQuote": "",
+            "explanation": "The retrieved page is an Internet Archive item page containing only bibliographic metadata for Maiuri's 1953 book 'Roman painting' (publisher, scan details, file identifiers), with no book text. None of the cited content — the stylus description or the 'almost academically formal' and 'refreshingly schoolgirlish' quotes — appears in the retrieved text, so the claim cannot be checked against this source.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 1839,
+              "output": 476,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Source unavailable",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-03T02:26:31.861Z"
+        "triaged_at": "2026-12-03T02:26:31.861Z",
+        "relabelled_at": "2026-12-24T10:35:02.669Z"
       }
     },
     {
@@ -18182,6 +18591,20 @@
             "input": 4776,
             "output": 820,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Eight new ministerial nominees from President Goodluck Jonathan were, yesterday, formally unveiled in the Senate. ... Mrs Hadiza Ibrahim Mailafia (Kaduna); Dr. Nurudeen Mohammed (Jigawa);",
+            "explanation": "The source confirms that Dr. Nurudeen Mohammed (Jigawa) was among the ministerial nominees presented by President Goodluck Jonathan in July 2011, supporting the year and the president named in the claim. However, it never states his portfolio: it lists him only as a nominee for screening, with no mention of the Ministry of State for Foreign Affairs.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Eight new ministerial nominees from President Goodluck Jonathan were, yesterday, formally unveiled in the Senate. … Mrs Hadiza Ibrahim Mailafia (Kaduna); Dr. Nurudeen Mohammed (Jigawa);",
+            "usage": {
+              "input": 2085,
+              "output": 938,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -18193,7 +18616,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:54:30.123Z"
+        "triaged_at": "2026-12-13T17:54:30.123Z",
+        "relabelled_at": "2026-12-24T10:35:07.789Z"
       }
     },
     {
