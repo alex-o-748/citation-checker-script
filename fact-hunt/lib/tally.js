@@ -59,6 +59,8 @@ export function tally(events, { since = null, until = null, top = 10 } = {}) {
     const shares = { byKind: {}, byPlatform: {} };
     const opened = { article: { before: 0, after: 0 }, source: { before: 0, after: 0 } };
     let openedEditor = 0;
+    let openedTagEditor = 0;
+    const tagged = { tag: 0, source: 0 };
     const cards = new Map();
     let fixed = 0;
     let asked = 0;
@@ -68,7 +70,7 @@ export function tally(events, { since = null, until = null, top = 10 } = {}) {
 
     const card = id => {
         let c = cards.get(id);
-        if (!c) { c = { card: id, answers: 0, caught: 0, openedArticle: 0, openedSource: 0, openedEditor: 0, fixed: 0 }; cards.set(id, c); }
+        if (!c) { c = { card: id, answers: 0, caught: 0, openedArticle: 0, openedSource: 0, openedEditor: 0, fixed: 0, tagged: 0 }; cards.set(id, c); }
         return c;
     };
 
@@ -88,11 +90,16 @@ export function tally(events, { since = null, until = null, top = 10 } = {}) {
             if (c && (e.kind === 'caught' || e.kind === 'confirm_yes')) c.caught += 1;
         } else if (e.t === 'hold') {
             bump(holds, e.action);
-            if (e.session) addTo(sessionsBy, e.action === 'fix' ? 'startedFix' : 'startedAsk', e.session);
+            if (e.session) addTo(sessionsBy, { fix: 'startedFix', tag: 'startedTag' }[e.action] || 'startedAsk', e.session);
         } else if (e.t === 'fixed') {
             fixed += 1;
             if (c) c.fixed += 1;
             if (e.session) addTo(sessionsBy, 'fixed', e.session);
+        } else if (e.t === 'tagged') {
+            // Apart from fixes: the sentence is still as it was.
+            tagged[e.how === 'source' ? 'source' : 'tag'] += 1;
+            if (c) c.tagged += 1;
+            if (e.session) addTo(sessionsBy, 'tagged', e.session);
         } else if (e.t === 'asked') {
             asked += 1;
             if (e.session) addTo(sessionsBy, 'asked', e.session);
@@ -112,6 +119,9 @@ export function tally(events, { since = null, until = null, top = 10 } = {}) {
             openedEditor += 1;
             if (e.session) addTo(sessionsBy, 'openedEditor', e.session);
             if (c) c.openedEditor += 1;
+        } else if (e.t === 'opened' && e.target === 'tag-editor') {
+            openedTagEditor += 1;
+            if (e.session) addTo(sessionsBy, 'openedTagEditor', e.session);
         }
     }
 
@@ -133,6 +143,9 @@ export function tally(events, { since = null, until = null, top = 10 } = {}) {
             startedFix: count('startedFix'),
             openedEditor: count('openedEditor'),
             fixed: count('fixed'),
+            startedTag: count('startedTag'),
+            openedTagEditor: count('openedTagEditor'),
+            tagged: count('tagged'),
             startedAsk: count('startedAsk'),
             asked: count('asked'),
             shared: count('shared'),
@@ -143,11 +156,13 @@ export function tally(events, { since = null, until = null, top = 10 } = {}) {
         cardsPerSession: { median: median(perSession), max: perSession.length ? Math.max(...perSession) : null },
         holds,
         fixed,
+        tagged,
         asked,
         reverted,
         shares,
         opened,
         openedEditor,
+        openedTagEditor,
         topOpenedCards: byOpens,
     };
 }
@@ -169,6 +184,9 @@ export function formatTally(t, { titles = new Map() } = {}) {
     row('started a fix', f.startedFix);
     row('opened the editor', f.openedEditor);
     row('had a fix confirmed', f.fixed);
+    row('started a tag', f.startedTag);
+    row('opened the editor to tag', f.openedTagEditor);
+    row('had a tag confirmed', f.tagged);
     row('started asking editors', f.startedAsk);
     row('said they posted a note', f.asked);
     row('shared', f.shared);
@@ -185,9 +203,10 @@ export function formatTally(t, { titles = new Map() } = {}) {
     lines.push(`  to the article         ${String(t.opened.article.before).padStart(16)}  ${String(t.opened.article.after).padStart(5)}`);
     lines.push(`  to the source          ${String(t.opened.source.before).padStart(16)}  ${String(t.opened.source.after).padStart(5)}`);
     lines.push(`  into the editor        ${'—'.padStart(16)}  ${String(t.openedEditor).padStart(5)}`);
+    lines.push(`  into it, to tag        ${'—'.padStart(16)}  ${String(t.openedTagEditor).padStart(5)}`);
     lines.push('');
 
-    lines.push(`Outcomes: ${t.fixed} fixed, ${t.reverted} reverted, ${t.asked} talk notes`);
+    lines.push(`Outcomes: ${t.fixed} fixed, ${t.reverted} reverted, ${t.tagged.tag} tagged, ${t.tagged.source} swapped source, ${t.asked} talk notes`);
     const platforms = Object.entries(t.shares.byPlatform).map(([k, n]) => `${k} ${n}`).join(', ');
     const kinds = Object.entries(t.shares.byKind).map(([k, n]) => `${k} ${n}`).join(', ');
     lines.push(`Shares: ${platforms || 'none'}${kinds ? ` (${kinds})` : ''}`);

@@ -46,7 +46,7 @@ benchmark/
 Benchmarking_data_Citations.csv  # Source ground truth data (Dataset version + WMF override columns)
 service/                         # Toolforge batch pipeline: select -> extract -> fetch -> verify -> store (see Batch Pipeline below)
 feedback-loop/                   # Editor feedback -> confirmed field-set rows + a daily log monitor (see Feedback loop below)
-fact-hunt/                       # Standalone app for non-editors: spot where an article disagrees with its source, fix it (its README; docs/design-plans/2026-11-23-fact-hunt-app.md)
+fact-hunt/                       # Standalone app for non-editors: spot where an article disagrees with its source, then fix it or tag the source (its README; docs/design-plans/2026-11-23-fact-hunt-app.md)
 .github/workflows/               # Scheduled jobs: talk-page scraper, edit-log sweep, feedback triage + monitor (not test/build CI)
 docs/                            # Reference docs + design plans (see docs/README.md)
 ```

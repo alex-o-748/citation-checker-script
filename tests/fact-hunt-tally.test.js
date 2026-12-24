@@ -34,7 +34,7 @@ test('parseEvents skips blank and torn lines', () => {
 test('the funnel counts each session once, however often it acted', () => {
     const t = tally(parseEvents(LOG));
     assert.equal(t.sessions, 2);
-    assert.deepEqual(t.funnel, { answered: 2, caught: 1, startedFix: 1, openedEditor: 1, fixed: 1, startedAsk: 0, asked: 0, shared: 1, openedArticle: 1, openedSource: 1 });
+    assert.deepEqual(t.funnel, { answered: 2, caught: 1, startedFix: 1, openedEditor: 1, fixed: 1, startedTag: 0, openedTagEditor: 0, tagged: 0, startedAsk: 0, asked: 0, shared: 1, openedArticle: 1, openedSource: 1 });
     assert.deepEqual(t.answers, { caught: 1, miss: 1, confirm_no: 1, skip: 1 });
     assert.deepEqual(t.cardsPerSession, { median: 1.5, max: 2 }, 'skips are not cards answered');
     assert.equal(t.fixed, 1);
@@ -56,6 +56,25 @@ test('editor clicks are counted as a step of the fix, not as a link followed', (
     const text = formatTally(t);
     assert.match(text, /opened the editor\s+1/);
     assert.match(text, /into the editor\s+—\s+2/);
+});
+
+test('tagging is a path of its own: not a fix, and not asking the editors', () => {
+    const t = tally(parseEvents([
+        { at: at(0), t: 'answer', card: C1, session: A, kind: 'caught' },
+        { at: at(1), t: 'hold', card: C1, session: A, action: 'tag' },
+        { at: at(1), t: 'opened', card: C1, session: A, target: 'tag-editor', answered: true },
+        { at: at(2), t: 'tagged', card: C1, session: A, revisionId: 9, how: 'tag' },
+        { at: at(3), t: 'hold', card: C2, session: B, action: 'tag' },
+        { at: at(4), t: 'tagged', card: C2, session: B, revisionId: 10, how: 'source' },
+    ].map(e => JSON.stringify(e)).join('\n')));
+    assert.deepEqual([t.funnel.startedTag, t.funnel.openedTagEditor, t.funnel.tagged], [2, 1, 2]);
+    assert.deepEqual([t.funnel.startedFix, t.funnel.openedEditor, t.funnel.fixed, t.funnel.startedAsk], [0, 0, 0, 0]);
+    assert.deepEqual(t.tagged, { tag: 1, source: 1 });
+    assert.equal(t.fixed, 0);
+    assert.deepEqual(t.holds, { tag: 2 });
+    const text = formatTally(t);
+    assert.match(text, /Outcomes: 0 fixed, 0 reverted, 1 tagged, 1 swapped source, 0 talk notes/);
+    assert.match(text, /had a tag confirmed\s+2/);
 });
 
 test('a window keeps only events inside it', () => {

@@ -21,22 +21,24 @@ const CARD = {
 const OTHER = { ...CARD, id: '74de5a9f24f8', pageTitle: 'Other article', topics: ['places'], monthlyViews: 10 };
 const tokenOf = word => tokenize(claim).findIndex(t => claim.slice(t.start, t.end) === word);
 
-async function start({ wikitext = 'promotion founded in 1999 by [[John Zandig]]', tags = [], access = undefined } = {}) {
-    const wiki = { wikitext, tags, calls: 0 };
+async function start({ wikitext = 'promotion founded in 1999 by [[John Zandig]]', tags = [], access = undefined, wikiChecks = true } = {}) {
+    // `before`: the article as it stood when a player set out to tag it.
+    const wiki = { wikitext, before: wikitext, tags, calls: 0 };
     const fetchImpl = async url => {
         wiki.calls++;
         const params = new URL(url).searchParams;
         if (params.get('revids')) {
             return { ok: true, status: 200, json: async () => ({ query: { pages: [{ revisions: params.get('revids').split('|').map(r => ({ revid: Number(r), tags: wiki.tags })) }] } }) };
         }
-        return { ok: true, status: 200, json: async () => ({ query: { pages: [{ pageid: 1, revisions: [{ revid: 500, timestamp: '2026-11-23T10:00:00Z', slots: { main: { content: wiki.wikitext } } }] }] } }) };
+        const old = params.has('rvstart');
+        return { ok: true, status: 200, json: async () => ({ query: { pages: [{ pageid: 1, revisions: [{ revid: old ? 499 : 500, timestamp: old ? '2026-11-23T09:00:00Z' : '2026-11-23T10:00:01Z', slots: { main: { content: old ? wiki.before : wiki.wikitext } } }] }] } }) };
     };
     let clock = Date.parse('2026-11-23T10:00:00Z');
     const now = () => new Date(clock);
     const store = createStore({ now });
     const app = createApp({
         deck: createDeck({ cards: [CARD, OTHER] }), store, fetchImpl, now, random: () => 0,
-        baseUrl: 'https://fact-hunt.example', projectPage: 'User:Example/Fact Hunt', access,
+        baseUrl: 'https://fact-hunt.example', projectPage: 'User:Example/Fact Hunt', access, wikiChecks,
         readPublic: async name => {
             if (name === 'index.html') return Buffer.from('<head><!--META--></head><body></body>');
             throw new Error('no file');
@@ -111,6 +113,75 @@ test('the whole flow: topics, a card, a tap, a hold, a fix detected, a fix page'
     assert.equal(fixData.body.fixed.to, '1998');
 });
 
+const FOOTNOTE = '<ref>{{cite web |url=https://lastwordonsports.com/czw/}}</ref>';
+const SENTENCE = `promotion founded in 1999 by [[John Zandig]].${FOOTNOTE}`;
+const post = (s, path, body, opts) => s.call(path, { method: 'POST', body, ...opts });
+
+test('the source is wrong: a tag is offered after an answer, found on the wiki, and counted apart from fixes', async t => {
+    const s = await start({ wikitext: SENTENCE });
+    t.after(s.close);
+    const before = await s.call(`/api/card/${CARD.id}`);
+    assert.doesNotMatch(JSON.stringify(before.body), /Better source needed/i, 'nothing about tagging before an answer');
+    const caught = await post(s, '/api/answer', { card: CARD.id, kind: 'tap', token: tokenOf('1999') });
+    assert.match(caught.body.tag.text, /^\{\{Better source needed\|reason=.*\|date=November 2026\}\}$/);
+    assert.match(caught.body.tag.editUrl, /veaction=edit/);
+
+    assert.equal((await post(s, '/api/hold', { card: CARD.id, action: 'tag' })).status, 200);
+    assert.equal((await post(s, '/api/hold', { card: CARD.id, action: 'tag' }, { session: 'session-two' })).status, 409);
+    assert.deepEqual((await post(s, '/api/check', { card: CARD.id })).body, { fixed: false, tagged: false, problem: null });
+
+    s.wiki.wikitext = SENTENCE + caught.body.tag.text;
+    s.advance(5000);
+    const found = { fixed: false, tagged: true, how: 'tag', revisionId: 500 };
+    assert.deepEqual((await post(s, '/api/check', { card: CARD.id })).body, found);
+    assert.deepEqual((await post(s, '/api/check', { card: CARD.id })).body, found, 'asking again says the same, with no new request');
+
+    assert.equal(s.store.card(CARD.id).status, 'tagged');
+    assert.equal(s.store.state.counts.tagged, 1);
+    assert.equal(s.store.state.counts.fixed, 0);
+    const topics = await s.call('/api/topics');
+    assert.equal(topics.body.fixed, 0);
+    assert.equal(topics.body.topics.find(x => x.id === 'film-tv').open, 0, 'it has left play');
+    assert.equal((await s.call('/api/next?topic=film-tv', { session: 'session-two' })).body.card, null);
+    assert.equal((await s.call(`/api/card/${CARD.id}`)).body.status, 'tagged');
+    assert.equal((await post(s, '/api/hold', { card: CARD.id, action: 'fix' })).status, 404);
+    s.store.record({ t: 'hold', card: OTHER.id, session: 'x', action: 'fix' });
+    assert.equal(await s.app.checkReverts(), 0, 'tags aren\'t followed for reverts');
+});
+
+test('setting out to tag: an older tag is not theirs, and a changed sentence is still a fix', async t => {
+    const s = await start({ wikitext: `${SENTENCE}{{bsn}}` });
+    t.after(s.close);
+    await post(s, '/api/hold', { card: CARD.id, action: 'tag' });
+    assert.deepEqual((await post(s, '/api/check', { card: CARD.id })).body, { fixed: false, tagged: false, problem: 'already' });
+    assert.equal(s.store.card(CARD.id).status, 'open');
+    s.wiki.wikitext = SENTENCE.replace('1999', '1998');
+    s.advance(5000);
+    assert.deepEqual((await post(s, '/api/check', { card: CARD.id })).body, { fixed: true, revisionId: 500 });
+    assert.equal(s.store.state.counts.tagged, 0);
+});
+
+test('someone fixing isn\'t credited with a tag, and a swapped source ends the tag path', async t => {
+    const s = await start({ wikitext: SENTENCE });
+    t.after(s.close);
+    await post(s, '/api/hold', { card: CARD.id, action: 'fix' });
+    s.wiki.wikitext = `${SENTENCE}{{bsn}}`;
+    assert.deepEqual((await post(s, '/api/check', { card: CARD.id })).body, { fixed: false });
+    await post(s, '/api/hold', { card: OTHER.id, action: 'tag' });
+    s.wiki.wikitext = 'promotion founded in 1999 by [[John Zandig]].<ref>A better source</ref>';
+    assert.deepEqual((await post(s, '/api/check', { card: OTHER.id })).body, { fixed: false, tagged: true, how: 'source', revisionId: 500 });
+});
+
+test('without wiki checks (local development) each path ends as the player chose', async t => {
+    const s = await start({ wikiChecks: false });
+    t.after(s.close);
+    await post(s, '/api/hold', { card: CARD.id, action: 'tag' });
+    assert.equal((await post(s, '/api/check', { card: CARD.id })).body.tagged, true);
+    await post(s, '/api/hold', { card: OTHER.id, action: 'fix' });
+    assert.equal((await post(s, '/api/check', { card: OTHER.id })).body.fixed, true);
+    assert.equal(s.wiki.calls, 0);
+});
+
 test('a new visitor gets a fixed card as a warm-up, and warm-up answers count for nothing', async t => {
     const s = await start();
     t.after(s.close);
@@ -139,6 +210,8 @@ test('reverted fixes are found, and the stop rule then refuses new fix holds', a
     assert.equal(caught.body.fixEnabled, false);
     assert.equal((await s.call('/api/hold', { method: 'POST', body: { card: CARD.id, action: 'fix' } })).status, 403);
     assert.equal((await s.call('/api/hold', { method: 'POST', body: { card: CARD.id, action: 'ask' } })).status, 200, 'asking the editors stays on');
+    assert.equal((await s.call('/api/hold', { method: 'POST', body: { card: CARD.id, action: 'tag' } })).status, 200, 'so does tagging');
+    assert.equal((await s.call('/api/hold', { method: 'POST', body: { card: CARD.id, action: 'delete' } })).status, 400);
 });
 
 test('requests without a valid session, unknown cards and bad input are refused', async t => {
@@ -177,15 +250,17 @@ test('following a link to the article, the source or the editor is recorded, wit
     await s.call('/api/answer', { method: 'POST', body: { card: CARD.id, kind: 'tap', token: tokenOf('1999') } });
     assert.equal((await opened({ card: CARD.id, target: 'source' })).status, 200);
     assert.equal((await opened({ card: CARD.id, target: 'editor' })).status, 200);
-    assert.deepEqual(events.map(e => [e.target, e.answered, e.session]), [['article', false, 'session-one'], ['source', true, 'session-one'], ['editor', true, 'session-one']]);
-    assert.deepEqual(s.store.card(CARD.id).opened, { article: 1, source: 1, editor: 1 });
+    assert.deepEqual(events.slice(0, 3).map(e => [e.target, e.answered, e.session]), [['article', false, 'session-one'], ['source', true, 'session-one'], ['editor', true, 'session-one']]);
+    assert.equal((await opened({ card: CARD.id, target: 'tag-editor' })).status, 200);
+    assert.deepEqual(s.store.card(CARD.id).opened, { article: 1, source: 1, editor: 1, 'tag-editor': 1 });
+    assert.equal(s.store.state.counts.openedTagEditor, 1);
     assert.equal(s.store.state.counts.openedArticle, 1);
     assert.equal(s.store.state.counts.openedSource, 1);
     assert.equal(s.store.state.counts.openedEditor, 1);
     assert.equal((await opened({ card: CARD.id, target: 'talk' })).status, 400);
     assert.equal((await opened({ card: 'x', target: 'article' })).status, 400);
     assert.equal((await opened({ card: '000000000000', target: 'article' })).status, 404);
-    assert.equal(events.length, 3, 'refused requests record nothing');
+    assert.equal(events.length, 4, 'refused requests record nothing');
 });
 
 // ---------- Invite-only: the shared deck ----------

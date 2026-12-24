@@ -17,7 +17,24 @@ npm install          # optional: only for the PNG link previews (@resvg/resvg-js
 npm run dev          # http://localhost:8000, on dev/sample-cards.json
 ```
 
-`npm run dev` sets `WIKI_CHECKS=off`, so "Did it work?" always says yes and nothing calls Wikipedia. `dev/sample-cards.json` is two benchmark rows written by hand. It isn't the builder's output; don't deploy it.
+`npm run dev` sets `WIKI_CHECKS=off`, so "Did it work?" always says yes, fixed or tagged as the player chose, and nothing calls Wikipedia. `dev/sample-cards.json` is two benchmark rows written by hand. It isn't the builder's output; don't deploy it.
+
+## After a catch: which one is wrong?
+
+The app doesn't know which of the two texts is wrong, so the caught screen asks. The first two answers have equal weight.
+
+| The player says | What happens | The card becomes |
+|---|---|---|
+| **Wikipedia is wrong** | "Fix it": three steps, then Wikipedia's visual editor at the right section | `fixed`, once the flagged words are gone |
+| **The source is wrong or outdated** | "Tag it": three steps to paste `{{Better source needed}}` after the footnote, in the same editor. The sentence stays | `tagged`, once a new tag is there |
+| **Not sure** | A note on the article's talk page | `asked`, when they say they posted it |
+
+- **The tag is named in one place**, `SOURCE_TAG` in `lib/wiki.js`: its name, what readers see, and its other names on Wikipedia, which the check has to recognize. Its reason and the edit summary have to hold for any card, so they say the source *may* be wrong or out of date.
+- **A tag leaves the sentence as it was**, so `checkTag()` looks for a new tag between the sentence and the end of its paragraph. It compares with the article as it stood when this player first chose "Tag it", because an older tag may already be there. If it can tell what went wrong it says so: the tag is inside a footnote, its code was saved as plain text, or the sentence had one before.
+- **Swapping the source counts too.** The tag screen says that beats tagging, so a card whose source's address has gone from the article also becomes `tagged` (`how: "source"` in the event). A source cited elsewhere in the same article isn't noticed.
+- **If the flagged words are gone**, the card is `fixed` whichever path the player was on.
+- **Tags aren't fixes.** They have their own count, aren't followed for reverts, and never move the stop rule. When the stop rule pauses fixing, "Wikipedia is wrong" leads to the talk page and tagging stays on.
+- **The editor link is `veaction=edit`**, the visual editor. From reading its code (December 2026): it turns a pasted `{{…}}` into the template, and on a desktop it takes the edit summary from the link. The phone version doesn't seem to, so the summary always has a Copy button.
 
 ## Build cards
 
@@ -48,7 +65,7 @@ The app can be shared two ways. People you trust get an **invite link**, which o
 | Invited players | `https://fact-hunt.toolforge.org/?key=<one of INVITE_KEYS>` | Everything |
 | Anyone else | Any link | The shared deck. The home page has one Start button and no topics; a link to a card outside the deck says it isn't open to everyone yet |
 
-**Adding cards to the shared deck.** Play a card. Under it, "Add to the shared deck" puts it in, and "Copy link" then copies its address. The **Shared deck** page lists every card in the deck with its status (a card leaves play when it is fixed, sent to the editors, or dropped from the cards file), and takes a pasted card link or id. Adding and removing are events in the event log (`t: 'vet'`), so the deck survives restarts and redeploys.
+**Adding cards to the shared deck.** Play a card. Under it, "Add to the shared deck" puts it in, and "Copy link" then copies its address. The **Shared deck** page lists every card in the deck with its status (a card leaves play when it is fixed, its source is tagged, it is sent to the editors, or dropped from the cards file), and takes a pasted card link or id. Adding and removing are events in the event log (`t: 'vet'`), so the deck survives restarts and redeploys.
 
 - **A key goes in the address once.** The server keeps it in a cookie (400 days, `HttpOnly`) and redirects to the same page without it, so it isn't copied into a link someone shares. `?key=` with nothing after it forgets the cookie, so you can see the app as a visitor does.
 - **The server enforces it, not the page.** A visitor's requests for a card outside the deck get a 403 from every API route, its preview image is a 404, and its `/c/` page carries the home page's preview text.
@@ -66,7 +83,7 @@ The app can be shared two ways. People you trust get an **invite link**, which o
 | `EVENTS_FILE` | The event log (JSON lines). Without it, events are kept in memory only |
 | `BASE_URL` | Public origin, e.g. `https://fact-hunt.toolforge.org`. Link previews need absolute URLs |
 | `PROJECT_PAGE` | On-wiki page linked from every edit summary, e.g. `User:Alaexis/Fact Hunt` |
-| `FIX_OVERRIDE` | `on` or `off`: the owner's switch over the stop rule (more than 10 reverted in a block of 50 fixes turns Fix off) |
+| `FIX_OVERRIDE` | `on` or `off`: the owner's switch over the stop rule (more than 10 reverted in a block of 50 fixes turns Fix off). Tagging and asking stay on |
 | `WIKI_CHECKS` | `off` for local development only |
 | `FONT_DIR` | A folder of `.ttf`/`.otf` files for the preview images, e.g. Inter and Source Serif 4 |
 | `OWNER_KEY` | Your key: the whole app, plus choosing the shared deck. Setting it (or `INVITE_KEYS`) makes the app invite-only |
@@ -79,13 +96,13 @@ The app can be shared two ways. People you trust get an **invite link**, which o
 | `GET /api/topics` | Topics with open counts, fixes so far, the latest fix, whether Fix is on |
 | `GET /api/next?topic=` | The next card for this session. A new session's first card is a fixed one, as a warm-up; `warmup=no` skips it |
 | `GET /api/card/:id` | One card (puzzle links), or its before and after if it's fixed |
-| `POST /api/answer` | `{card, kind: tap, token}`, `{kind: confirm, value}`, `{kind: same}` or `{kind: skip}`. Returns the flagged words, and the fix and ask links, only after an answer |
-| `POST /api/hold` | `{card, action: fix|ask}`: holds the card for 20 minutes |
-| `POST /api/check` | Has the sentence changed? If so, the card is fixed |
+| `POST /api/answer` | `{card, kind: tap, token}`, `{kind: confirm, value}`, `{kind: same}` or `{kind: skip}`. Returns the flagged words, and the fix, tag and ask links and texts, only after an answer |
+| `POST /api/hold` | `{card, action: fix\|tag\|ask}`: holds the card for 20 minutes |
+| `POST /api/check` | Has the sentence changed? If so, the card is fixed. For someone who chose "Tag it": is there a new tag, or a different source? If so, `{tagged: true, how}`; if not, `problem` says why when it can tell |
 | `POST /api/asked`, `POST /api/shared` | Record a talk-page note, a share |
 | `POST /api/vet` | `{card, on: true\|false}`: adds a card to the shared deck or takes it out. Owner only |
 | `GET /api/vetted` | The shared deck, newest first, with each card's status. Owner only |
-| `POST /api/opened` | `{card, target: article\|source\|editor}`: a reader followed the link to the article or the source, or clicked "Open Wikipedia’s editor" on the fix screen. Recorded with whether they had answered the card yet |
+| `POST /api/opened` | `{card, target: article\|source\|editor\|tag-editor}`: a reader followed the link to the article or the source, or clicked "Open Wikipedia’s editor" on the fix screen (`editor`) or the tag screen (`tag-editor`). Recorded with whether they had answered the card yet |
 | `/c/:id`, `/f/:id`, `/t/:topic` | Puzzle, fix and topic pages, with Open Graph tags |
 | `/deck` | The owner's view of the shared deck |
 | `?key=` on any page | Stores an access key in a cookie and redirects without it |
@@ -137,7 +154,7 @@ toolforge webservice node20 start
 
 ## What people did
 
-`tally.js` counts the event log: sessions that answered, caught, started a fix, opened Wikipedia’s editor, finished a fix, asked the editors, shared, and followed the link to the article or the source (split by before and after answering), plus the cards whose links were followed most. Read-only.
+`tally.js` counts the event log: sessions that answered, caught, started a fix, opened Wikipedia’s editor, finished a fix, the same three for a tag, asked the editors, shared, and followed the link to the article or the source (split by before and after answering), plus the cards whose links were followed most. Read-only.
 
 ```bash
 become fact-hunt

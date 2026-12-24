@@ -166,8 +166,8 @@ If enwiki is thin, run batches for the app itself, picking each topic's most-rea
 
 ### Handoff
 
-- The link is `index.php?title=‹T›&action=edit&section=‹N›&summary=‹…›`, opened in a new tab.
-- **`summary=` is documented for the wikitext editor only.** Whether VisualEditor and the mobile editor keep it is unverified. So the Fix screen also shows the summary with a Copy button, and tracking never depends on it.
+- The link is `index.php?title=‹T›&veaction=edit&section=‹N›&summary=‹…›`, opened in a new tab. It was `action=edit`, which opens the wikitext editor on a desktop, until 2026-12-24: the people playing haven't edited before, and they get the visual editor.
+- **`summary=` is documented for the wikitext editor only.** The visual editor's desktop code reads it too; its mobile code doesn't seem to (both read on 2026-12-24, not tried live). So the Fix screen also shows the summary with a Copy button, and tracking never depends on it.
 - **The summary quotes the source:**
   `Corrected to match the cited source (DeRiemer 2022, Last Word on Pro Wrestling): "way back in 1998" #facthunt ([[User:Alaexis/Fact Hunt|what is this?]])`.
   An unexplained change to a number or date from a new or logged-out account looks exactly like sneaky vandalism, and patrollers revert it on sight. With the source's words in the summary, a patroller can check the change without clicking anything. The summary has a 500-character limit.
@@ -183,11 +183,17 @@ A card counts as fixed when the sentence changed after the handoff, whoever chan
 
 **Reverts.** MediaWiki tags a reverted edit `mw-reverted`. The daily job checks each fix's revision for that tag for 7 days. A reverted fix closes its card as *disputed*, and the card is never shown again.
 
+### When the source is the problem (added 2026-12-24)
+
+"Fix it" assumes the article is wrong. For some cards it's the source: a planned date that later moved, a page that was never updated. So the Caught screen asks which one is wrong. "Fix it" and "Tag it" are equal buttons side by side, and *Ask the article's editors* is a quieter link for "not sure".
+
+*Tag it* leads to three steps for pasting `{{Better source needed}}` after the footnote. The sentence stays, the card closes as *tagged*, and tags are counted apart from fixes, so they never touch the stop rule. How the check works, and what else counts, is in `fact-hunt/README.md` ("After a catch").
+
 ### Ask the article's editors: the honest exit
 
 An article disagreeing with its source doesn't say which of the two is wrong. Benchmark row_104 (Rax Roast Beef) shows it. The source lists five restaurants and the article says six, but the article's previous sentence reports a sixth that opened in 2022. "Make the article match its source" would have undone a correct update.
 
-So the Caught screen always offers a second path. It opens a new section on the article's talk page (`action=edit&section=new&preloadtitle=…`, with the body preloaded from a template page through `preloadparams[]`). The note holds both quotes and the source, asks which is right, and is signed by the person. Check that `preloadparams[]` works with `section=new` before relying on it. The fallback is the same as for the summary: the text with a Copy button.
+So the Caught screen always offers this path too. It opens a new section on the article's talk page (`action=edit&section=new&preloadtitle=…`, with the body preloaded from a template page through `preloadparams[]`). The note holds both quotes and the source, asks which is right, and is signed by the person. Check that `preloadparams[]` works with `section=new` before relying on it. The fallback is the same as for the summary: the text with a Copy button.
 
 Once a note is posted, the card closes as *asked*. The freshness job retires it when the sentence changes.
 
@@ -220,7 +226,7 @@ All of these are cheap:
 **cards**:
 - **Identity**: `id` (short and URL-safe), `wiki`, `page_id`, `page_title`, `revision_id`, `section_title`.
 - **What the card shows**: `claim_text`, `claim_span`, `find_text`, `source_quote`, `quote_span`, `source_url`, `source_label`, `topics`, `monthly_views`.
-- **State**: `status` (`open` | `held` | `fixed` | `asked` | `dismissed` | `disputed` | `gone`), the counts `caught`, `same` and `skipped`, `fix_rev_id`, and the two timestamps.
+- **State**: `status` (`open` | `held` | `fixed` | `tagged` | `asked` | `dismissed` | `disputed` | `gone`), the counts `caught`, `same` and `skipped`, `fix_rev_id`, and the two timestamps.
 - **Link back to the finding**: `claim_hash`, `source_url_hash`, `provider`, `prompt_version`.
 
 **answers**: `card_id`, `session` (random), `kind` (`caught` | `miss` | `same` | `skip` | `fix_opened` | `ask_opened` | `shared`), `at`. Nothing else: no IP address and no user agent.
