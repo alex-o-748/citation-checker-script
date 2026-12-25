@@ -109,6 +109,27 @@ test('buildSteps chains each recheck pass onto the previous pass\'s kept file', 
     assert.equal(runPaths('/r/x', { rechecks: [] }).final, runPaths('/r/x', { rechecks: [] }).deliver);
 });
 
+test('--confirm-cards runs on the last pass\'s kept file, and needs a pass', async () => {
+    assert.throws(() => parseOptions(['--wiki', 'enwiki', '--no-recheck', '--confirm-cards', 'l.json']), /needs a recheck/);
+    const dir = await tmp();
+    const o = opts(dir, { confirmCards: '/l.json' });
+    const { fn, calls } = fakeSteps();
+    const withCards = async step => {
+        const code = await fn(step);
+        if (step.name === 'confirm-cards') await writeFile(step.args[step.args.indexOf('--out') + 1], 'id\na\n');
+        return code;
+    };
+    assert.equal(await runPeriodic(o, { ...quiet, spawnStepFn: withCards }), 0);
+    const step = calls.find(c => c.name === 'confirm-cards');
+    assert.equal(step.args[0], join(dir, 'r1', 'recheck-glm-kept.csv'));
+    assert.equal(step.args[step.args.indexOf('--prefix') + 1], 'glm');
+    assert.match(await readFile(join(dir, 'r1', 'summary.md'), 'utf8'), /Cards added for Fact Hunt \| 1 \|/);
+
+    const none = fakeSteps({ keptRows: '' });
+    assert.equal(await runPeriodic({ ...o, runId: 'r2' }, { ...quiet, spawnStepFn: none.fn }), 0);
+    assert.ok(!none.calls.some(c => c.name === 'confirm-cards'));
+});
+
 test('exit codes: a failed check continues and makes the run 5; any other failure stops it', () => {
     const sweep = { name: 'sweep', fatal: true };
     assert.equal(stepOutcome(sweep, 0), 'continue');

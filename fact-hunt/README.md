@@ -36,7 +36,9 @@ The builder reuses its previous output: model decisions are cached per card and 
 
 The list began as 445 of the 1,290 cards live on 2026-11-28: those GLM-5.3 called NOT SUPPORTED with the reason `contradiction`, when `service/run-recheck.js` had it re-read each claim against a fresh copy of its source. NOT SUPPORTED alone isn't enough, because it includes omissions, where the source just doesn't mention the claim. How many of the 445 are right hasn't been measured.
 
-The list doesn't grow on its own: a new finding isn't dealt until it has been rechecked and its card id added. Every listed card still has to pass the builder's other checks, so the app can show fewer than 445. A card found to be wrong is taken off by deleting its id (the first: `512cfc3084c5`, 2026-12-22, a planned launch date).
+**New cards come from the daily sweep.** The `enwiki-sweep` job (`service/jobs.yaml`) checks 5 new articles a day, has GLM-5.3 re-read what it flags, and adds the cards that pass the same rule to a second list on Toolforge, `~/fact-hunt/confirmed-added-enwiki.json` (`service/run-confirm-cards.js`). The build reads it with `--confirmed-added`. A missing second list is fine; a damaged one stops the build. To take a wrong card off it, delete its id from `ids` and leave its entry under `added`, so it isn't put back. Each run's `cards-added.csv` shows what it added.
+
+Every listed card still has to pass the builder's other checks, so the app can show fewer than are listed. A card found to be wrong is taken off by deleting its id (the first: `512cfc3084c5`, 2026-12-22, a planned launch date).
 
 ## Invite-only, and the shared deck
 
@@ -106,11 +108,11 @@ become <batch-tool>
 cd ~/citation-checker-script && git pull     # the checkout the sweeps run from
 mkdir -p ~/fact-hunt && chmod o+rx ~ ~/fact-hunt
 toolforge jobs run build-cards-once --image node20 --wait \
-  --command "cd ~/citation-checker-script && node service/run-build-cards.js --from-toolsdb --wiki enwiki --confirmed service/cards/confirmed-enwiki.json --out ~/fact-hunt/cards.json"
+  --command "cd ~/citation-checker-script && node service/run-build-cards.js --from-toolsdb --wiki enwiki --confirmed service/cards/confirmed-enwiki.json --confirmed-added ~/fact-hunt/confirmed-added-enwiki.json --out ~/fact-hunt/cards.json"
 cat ~/build-cards-once.err                   # the counts, and why each finding was dropped
 chmod o+r ~/fact-hunt/cards.json
 toolforge jobs run build-cards --image node20 --schedule "23 4 * * *" \
-  --command "cd ~/citation-checker-script && node service/run-build-cards.js --from-toolsdb --wiki enwiki --confirmed service/cards/confirmed-enwiki.json --out ~/fact-hunt/cards.json && chmod o+r ~/fact-hunt/cards.json"
+  --command "cd ~/citation-checker-script && node service/run-build-cards.js --from-toolsdb --wiki enwiki --confirmed service/cards/confirmed-enwiki.json --confirmed-added ~/fact-hunt/confirmed-added-enwiki.json --out ~/fact-hunt/cards.json && chmod o+r ~/fact-hunt/cards.json"
 ```
 
 **2. Create the `fact-hunt` tool** at toolsadmin.wikimedia.org (it takes a few minutes to appear), then:

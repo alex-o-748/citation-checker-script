@@ -22,6 +22,9 @@
 //                                         — each pass reads the previous pass's
 //                                         kept file, so the last one holds only
 //                                         flags every model agreed on
+//   confirm-cards service/run-confirm-cards.js  cards-added.csv, and the Fact
+//                                         Hunt list named by --confirm-cards
+//                                         (only with that option)
 //   review    scripts/review-sweep.js     review.md, review-sample.csv
 //
 // plus run.json (each step's status, exit code and time; what --resume reads)
@@ -32,8 +35,8 @@
 //     CSV is complete, and 5 means "read the checks first". The later steps
 //     still run, and the run itself exits 5 at the end, so a job submitted
 //     with emails: onfailure says so.
-//   - any other non-zero exit from pick, sweep, deliver or a recheck stops the
-//     run with that code (3 = model auth/billing, 4 = model service down,
+//   - any other non-zero exit from pick, sweep, deliver, a recheck or
+//     confirm-cards stops the run with that code (3 = model auth/billing, 4 = model service down,
 //     as run-sweep.js defines them).
 //   - a recheck pass that exits 0 but errored on more than
 //     --max-recheck-error-share of its rows (default: half) stops the run
@@ -151,6 +154,9 @@ Options:
   --recheck-worker-base <url>
                           Model route for the rechecks (default: ${DEFAULT_RECHECK_WORKER_BASE})
   --no-recheck            Skip the recheck passes; the delivery file is final.
+  --confirm-cards <path>  After the rechecks, add the cards the last pass
+                          confirmed to this Fact Hunt list
+                          (service/run-confirm-cards.js). Needs a recheck.
   --no-review             Skip scripts/review-sweep.js.
   --pick-arg=<arg>        Extra argument for run-pick-pilot.js. Repeatable.
   --sweep-arg=<arg>       Extra argument for run-sweep.js, e.g.
@@ -225,6 +231,7 @@ export function runPaths(runDir, { deliverTier = DEFAULT_DELIVER_TIER, rechecks 
         deliver,
         rechecks: passes,
         final: passes.length ? passes[passes.length - 1].kept : deliver,
+        cardsAdded: join(runDir, 'cards-added.csv'),
         review: join(runDir, 'review'),
         reviewMd: join(runDir, 'review.md'),
     };
@@ -275,6 +282,17 @@ export function buildSteps(opts, paths) {
             fatal: true,
         });
         input = pass.kept;
+    }
+    if (opts.confirmCards) {
+        const last = paths.rechecks[paths.rechecks.length - 1];
+        steps.push({
+            name: 'confirm-cards',
+            script: 'service/run-confirm-cards.js',
+            args: [last.kept, '--prefix', last.prefix, '--wiki', opts.wiki,
+                '--list', opts.confirmCards, '--out', paths.cardsAdded],
+            input: { path: last.kept, kind: 'csv', emptyNote: 'nothing confirmed' },
+            fatal: true,
+        });
     }
     if (opts.review) {
         steps.push({
@@ -420,6 +438,7 @@ export function renderSummary({ opts, runId, paths, records, counts, exitCode })
     row('Findings', 'findings', paths.findings);
     row(`Delivery tier (${opts.deliverTier})`, 'deliver', paths.deliver);
     for (const pass of paths.rechecks) row(`Kept by ${pass.prefix} (${pass.model})`, `kept-${pass.prefix}`, pass.kept);
+    row('Cards added for Fact Hunt', 'cardsAdded', paths.cardsAdded);
     lines.push('', `Final delivery file: ${rel(paths.runDir, paths.final)}`);
     return lines.join('\n') + '\n';
 }
@@ -545,7 +564,7 @@ export async function runPeriodic(opts, io = {}) {
             if (step.input) {
                 const n = await countRows(step.input.path, step.input.kind);
                 if (n === 0) {
-                    const note = step.input.kind === 'titles' ? 'no articles picked' : 'nothing to recheck';
+                    const note = step.input.kind === 'titles' ? 'no articles picked' : step.input.emptyNote ?? 'nothing to recheck';
                     records.push({ name: step.name, status: 'skipped', note, outcome: 'continue' });
                     stdout.write(`run-periodic: skipping ${step.name}: ${note}\n`);
                     // With nothing picked there is nothing for any later step either.
@@ -580,7 +599,7 @@ export async function runPeriodic(opts, io = {}) {
         }
 
         counts.titles = await countRows(paths.titles, 'titles');
-        for (const [key, path] of [['findings', paths.findings], ['deliver', paths.deliver]]) {
+        for (const [key, path] of [['findings', paths.findings], ['deliver', paths.deliver], ['cardsAdded', paths.cardsAdded]]) {
             if (await exists(path)) counts[key] = await countRows(path);
         }
         for (const pass of paths.rechecks) {
@@ -612,6 +631,7 @@ export function parseOptions(argv, env = process.env) {
             recheck: { type: 'string', multiple: true },
             'recheck-worker-base': { type: 'string', default: DEFAULT_RECHECK_WORKER_BASE },
             'no-recheck': { type: 'boolean', default: false },
+            'confirm-cards': { type: 'string' },
             'no-review': { type: 'boolean', default: false },
             'pick-arg': { type: 'string', multiple: true },
             'sweep-arg': { type: 'string', multiple: true },
@@ -634,6 +654,9 @@ export function parseOptions(argv, env = process.env) {
     }
     if (values['no-recheck'] && values.recheck) throw new Error('--recheck and --no-recheck contradict each other');
     const rechecks = values['no-recheck'] ? [] : values.recheck ? values.recheck.map(parseRecheckSpec) : [...DEFAULT_RECHECK_PASSES];
+    if (values['confirm-cards'] && !rechecks.length) {
+        throw new Error('--confirm-cards needs a recheck pass: a card is dealt only when a second model confirms it');
+    }
     const prefixes = rechecks.map(r => r.prefix);
     if (new Set(prefixes).size !== prefixes.length) throw new Error('each --recheck needs its own prefix');
     const staleLockHours = Number(values['stale-lock-hours']);
@@ -660,6 +683,7 @@ export function parseOptions(argv, env = process.env) {
         deliverTier: values['deliver-tier'],
         rechecks,
         recheckWorkerBase: values['recheck-worker-base'],
+        confirmCards: values['confirm-cards'] ? resolve(values['confirm-cards']) : null,
         review: !values['no-review'],
         pickArgs: values['pick-arg'] ?? [],
         sweepArgs: values['sweep-arg'] ?? [],

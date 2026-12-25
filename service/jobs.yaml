@@ -59,17 +59,24 @@
   filelog: true
 
 - name: enwiki-sweep
-  # Same experiment as ruwiki-sweep: 3 articles a week and no recheck, for
-  # the reasons given there. A day apart from it, so the two never share the
-  # Wiki Replicas and Lift Wing; a run took about 2 hours for 3 articles
-  # at one call at a time (see the top of this file for the current setting).
-  # The pick leaves out every enwiki article already in ToolsDB (all earlier
-  # enwiki batches were imported on 2026-12-05).
+  # Daily, 5 articles: new cards for Fact Hunt. GLM-5.3 re-reads every
+  # verified contradiction (through tf-llm-router's /hf, answering again as of
+  # 2026-12-25), and those it also calls NOT SUPPORTED / contradiction go on
+  # ~/fact-hunt/confirmed-added-enwiki.json, which the build-cards job
+  # (fact-hunt/README.md) reads at 04:23 the same morning. That is the rule
+  # service/cards/confirmed-enwiki.json was made with. If /hf stops answering,
+  # the run exits 7 and adds nothing: resume it.
+  # The pick leaves out every enwiki article already in ToolsDB.
+  # Starts at 00:07 to be done before the build, and before ruwiki-sweep on
+  # Mondays. The lock goes stale after 20 hours, not 72, so a killed run costs
+  # one day.
   command: >-
-    node citation-checker-script/service/run-periodic.js --wiki enwiki --max 3
-    --no-recheck --sweep-arg=--concurrency=16 --sweep-arg=--delay-ms=0
+    node citation-checker-script/service/run-periodic.js --wiki enwiki --max 5
+    --recheck=glm:huggingface:zai-org/GLM-5.3
+    --confirm-cards=fact-hunt/confirmed-added-enwiki.json --stale-lock-hours=20
+    --sweep-arg=--concurrency=16 --sweep-arg=--delay-ms=0
   image: node18
-  schedule: "0 3 * * 2"   # Tuesdays 03:00 UTC
+  schedule: "7 0 * * *"   # every day, 00:07 UTC
   emails: onfailure
   mem: 2Gi
   filelog: true
