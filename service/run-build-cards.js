@@ -361,7 +361,7 @@ export async function buildCards({
 }
 
 export function parseArgs(argv) {
-    const opts = { findingsCsv: [], fromToolsDb: false, wiki: 'enwiki', provider: 'liftwing', model: null, out: 'cards.json', existing: null, limit: null, knowledgeCheck: false, confirmed: null };
+    const opts = { findingsCsv: [], fromToolsDb: false, wiki: 'enwiki', provider: 'liftwing', model: null, out: 'cards.json', existing: null, limit: null, knowledgeCheck: false, confirmed: null, confirmedAdded: null };
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         const next = () => {
@@ -379,12 +379,14 @@ export function parseArgs(argv) {
         else if (arg === '--limit') opts.limit = Number(next());
         else if (arg === '--knowledge-check') opts.knowledgeCheck = true;
         else if (arg === '--confirmed') opts.confirmed = next();
+        else if (arg === '--confirmed-added') opts.confirmedAdded = next();
         else if (arg === '--help' || arg === '-h') opts.help = true;
         else throw new Error(`Unknown argument: ${arg}`);
     }
     if (!opts.help && !opts.fromToolsDb && opts.findingsCsv.length === 0) {
         throw new Error('Pass --findings-csv <path> (repeatable) or --from-toolsdb');
     }
+    if (opts.confirmedAdded && !opts.confirmed) throw new Error('--confirmed-added needs --confirmed');
     if (!(opts.provider in PROVIDER_MODELS)) throw new Error(`Unknown provider: ${opts.provider}`);
     return opts;
 }
@@ -409,6 +411,29 @@ async function readToolsDbFindings(wiki, limit, withKnowledge = false) {
     }
 }
 
+/**
+ * The ids on --confirmed plus those on --confirmed-added. Only a missing added
+ * list is let through (no sweep has confirmed a card yet); a damaged one stops
+ * the build like a damaged --confirmed does, rather than quietly taking its
+ * cards out of the app.
+ */
+export async function readConfirmed({ confirmed, confirmedAdded = null, wiki }, { log = m => console.error(m) } = {}) {
+    const ids = parseConfirmed(await readFile(confirmed, 'utf8'), { wiki });
+    if (!confirmedAdded) return ids;
+    let text;
+    try {
+        text = await readFile(confirmedAdded, 'utf8');
+    } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+        log(`cards: no added list at ${confirmedAdded} yet`);
+        return ids;
+    }
+    // Every added card may have been taken off by hand, so no ids is fine here.
+    if (JSON.parse(text).ids?.length === 0) return ids;
+    for (const id of parseConfirmed(text, { wiki })) ids.add(id);
+    return ids;
+}
+
 const HELP = `Builds Fact Hunt cards from stored findings.
 
   --findings-csv <path>  A batch findings CSV (repeatable)
@@ -421,6 +446,10 @@ const HELP = `Builds Fact Hunt cards from stored findings.
   --limit <n>            Read at most n findings from ToolsDB
   --confirmed <path>     Deal only the cards on this list (service/cards/confirmed.js),
                          e.g. service/cards/confirmed-enwiki.json
+  --confirmed-added <path>
+                         A second list, of cards confirmed since, that
+                         service/run-confirm-cards.js adds to after each
+                         scheduled sweep. Missing is fine: nothing added yet.
   --knowledge-check      Deal only cards whose claim the model, without the
                          source, doubts (core/knowledge-check.js). Uses the
                          finding's stored result when current, else checks the
@@ -445,9 +474,7 @@ async function main() {
 
     // Read before anything else runs: a missing or bad list stops the build
     // and leaves the current cards file in place.
-    const confirmed = opts.confirmed
-        ? parseConfirmed(await readFile(opts.confirmed, 'utf8'), { wiki: opts.wiki })
-        : null;
+    const confirmed = opts.confirmed ? await readConfirmed(opts) : null;
 
     const existingPath = opts.existing || (existsSync(opts.out) ? opts.out : null);
     const existing = existingPath ? JSON.parse(await readFile(existingPath, 'utf8')) : null;
