@@ -3,14 +3,14 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-24T10:36:37.386Z",
+    "updated_at": "2026-12-25T10:46:27.087Z",
     "counts": {
       "rows": 454,
-      "scoreable": 217,
+      "scoreable": 221,
       "agreed": 188,
-      "majority": 15,
+      "majority": 19,
       "owner_decided": 15,
-      "needs_owner": 198,
+      "needs_owner": 194,
       "excluded": 39
     }
   },
@@ -9653,6 +9653,20 @@
             "input": 2630,
             "output": 1831,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The name ethylene is to be used for the bivalent substituent group , and not for the hydrocarbon which is named \"ethene\" as in the 1979 of the IUPAC Nomenclature of Organic Chemistry",
+            "explanation": "This page is the 1993 IUPAC recommendations, and it explicitly states that the name 'ethylene' is to be used (for the bivalent substituent group), restoring the name that the 1979 rules had dropped. This directly supports the claim that the earlier decision was reversed in the 1993 rules.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "The name ethylene is to be used for the bivalent substituent group , and not for the hydrocarbon which is named \"ethene\" as in the 1979 of the IUPAC Nomenclature of Organic Chemistry",
+            "usage": {
+              "input": 900,
+              "output": 595,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -9664,7 +9678,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:26:50.493Z"
+        "triaged_at": "2026-12-04T04:26:50.493Z",
+        "relabelled_at": "2026-12-25T10:40:06.424Z"
       }
     },
     {
@@ -18778,6 +18793,20 @@
             "input": 4678,
             "output": 810,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "He was a bright medical practitioner at Aminu Kano Teaching Hospital in Kano and a youth activist in his local area too.",
+            "explanation": "The source confirms only that Muhammad worked as a medical practitioner at Aminu Kano Teaching Hospital, which loosely backs the second part of the claim about his employment there. However, it says nothing about a National Youth Service Corps in 2004–2005, nor does it give the years 2006–2011, the rank of resident doctor, or the Department of Psychiatry.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "He was a bright medical practitioner at Aminu Kano Teaching Hospital in Kano and a youth activist in his local area too.",
+            "usage": {
+              "input": 2233,
+              "output": 1427,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -18789,7 +18818,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:54:23.572Z"
+        "triaged_at": "2026-12-13T17:54:23.572Z",
+        "relabelled_at": "2026-12-25T10:40:11.450Z"
       }
     },
     {
@@ -18866,6 +18896,20 @@
             "input": 25526,
             "output": 905,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Muhammad, N., Babandi, F., Also, U. et al. Knowledge, attitudes, and practices towards mental health amongst adults in Jigawa State, northwest Nigeria. ... Muhammad N, Babandi F, Ibrahim UM. Correlates of generalized anxiety disorder and depression among adults in Jigawa State, northwest Nigeria. Discov Public Health. 2025;22:866.",
+            "explanation": "The source shows Nuruddeen Muhammad as an author of this mental health study, and its reference list cites a second mental health paper he co-authored (on generalized anxiety disorder and depression). This confirms he has published research on mental health, but the source only evidences two such publications, which falls short of establishing that he has published 'several' researches on the topic.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "Muhammad, N., Babandi, F., Also, U. et al. Knowledge, attitudes, and practices towards mental health amongst adults in Jigawa State, northwest Nigeria.",
+            "usage": {
+              "input": 14980,
+              "output": 3723,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -18877,7 +18921,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:54:15.993Z"
+        "triaged_at": "2026-12-13T17:54:15.993Z",
+        "relabelled_at": "2026-12-25T10:40:31.066Z"
       }
     },
     {
@@ -19039,6 +19084,20 @@
             "input": 4748,
             "output": 699,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Eight new ministerial nominees from President Goodluck Jonathan were, yesterday, formally unveiled in the Senate ... Dr. Nurudeen Mohammed (Jigawa)",
+            "explanation": "The July 2011 article confirms that President Goodluck Jonathan sent Dr. Nurudeen Mohammed of Jigawa to the Senate as a ministerial nominee, supporting the year, the person (a romanization variant of Nuruddeen Muhammad), and the Jonathan connection. However, it never states his portfolio, so it does not support that he was appointed Minister of State for Foreign Affairs, and it describes only a nomination for screening, not a confirmed appointment.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Eight new ministerial nominees from President Goodluck Jonathan were, yesterday, formally unveiled in the Senate … Dr. Nurudeen Mohammed (Jigawa)",
+            "usage": {
+              "input": 2085,
+              "output": 2223,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -19050,7 +19109,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:54:11.592Z"
+        "triaged_at": "2026-12-13T17:54:11.592Z",
+        "relabelled_at": "2026-12-25T10:40:44.578Z"
       }
     },
     {
@@ -19296,6 +19356,20 @@
             "input": 3460,
             "output": 863,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "December 31, 2014 by The Nation ... The Supervising Minister of Information, Dr. Nurudeen Muhammad, explained that the government made some landmark achievements in the year under review but it would have done better if not for the activities of the Boko Haram in the northeast.",
+            "explanation": "The article, dated December 31, 2014, reports Dr. Nurudeen Muhammad (the Supervising Minister of Information) presenting the government's achievements and its measures against the Boko Haram insurgency, which matches the claim's timing, person and subject. However, the source never states that he addressed a 'World Press Conference' nor that it took place in Abuja, so those specific details are unverified.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "December 31, 2014 by The Nation … The Supervising Minister of Information, Dr. Nurudeen Muhammad, explained that the government made some landmark achievements in the year under review but it would have done better if not for the activities of the Boko Haram in the northeast.",
+            "usage": {
+              "input": 1392,
+              "output": 4271,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -19307,7 +19381,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:54:02.696Z"
+        "triaged_at": "2026-12-13T17:54:02.696Z",
+        "relabelled_at": "2026-12-25T10:41:08.276Z"
       }
     },
     {
@@ -19549,6 +19624,20 @@
             "input": 4465,
             "output": 672,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Natsuki Takaya’s Fruits Basket was one of the greatest hits of the First Manga Era, with the English editions from TokyoPop one of the best selling manga of the time.",
+            "explanation": "The source contains the exact quoted phrase describing Fruits Basket as 'one of the greatest hits of the First Manga Era', so the description itself is fully backed. However, the retrieved text never names Heidi MacDonald as the author of this description; attributing it to her relies on outside knowledge about who publishes The Beat, which the source itself does not state.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Natsuki Takaya’s Fruits Basket was one of the greatest hits of the First Manga Era, with the English editions from TokyoPop one of the best selling manga of the time.",
+            "usage": {
+              "input": 2029,
+              "output": 3765,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -19560,7 +19649,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:15:28.765Z"
+        "triaged_at": "2026-12-01T21:15:28.765Z",
+        "relabelled_at": "2026-12-25T10:41:27.852Z"
       }
     },
     {
@@ -19576,7 +19666,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -19636,18 +19726,34 @@
             "input": 4423,
             "output": 311,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Iwata was determined to do more than talk; he wanted to implement Nintendo's vision for the industry at every level, from games to hardware.",
+            "explanation": "The source states directly that Iwata wanted to implement Nintendo's vision for the industry at every level, from games to hardware, which is exactly what the Italian claim says (tradurre la visione di Nintendo per il settore in interventi su più livelli, dai videogiochi all'hardware). This is a direct paraphrase/translation with no hedging or missing elements.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Iwata was determined to do more than talk; he wanted to implement Nintendo's vision for the industry at every level, from games to hardware.",
+            "usage": {
+              "input": 2167,
+              "output": 362,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:15:22.839Z"
+        "triaged_at": "2026-12-01T21:15:22.839Z",
+        "relabelled_at": "2026-12-25T10:41:30.882Z"
       }
     },
     {
@@ -19723,6 +19829,20 @@
             "input": 4219,
             "output": 916,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved page contains only the abstract and bibliographic metadata of Friend (1987), not the full text. The abstract mentions that Arcitalitrus was raised to generic status and names Arcitalitrus bassianus as a new species, but it never mentions Arcitalitrus dorrieni, and it says nothing about body size or about the gnathopods being identically formed in both sexes. The claim is therefore not addressed by the retrieved text.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 1930,
+              "output": 1834,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -19734,7 +19854,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:15:20.758Z"
+        "triaged_at": "2026-12-01T21:15:20.758Z",
+        "relabelled_at": "2026-12-25T10:41:37.070Z"
       }
     },
     {
@@ -20157,6 +20278,20 @@
             "input": 4197,
             "output": 964,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The amphipod genus Arcitalitrus (Crustacea: Amphipoda: Talitridae) of New South Wales forests, with descriptions of six new species ... Until now, the genus Arcitalitrus has been restricted to three species, Ar. bassianus Friend, 1987, Ar. dorrieni (Hunt, 1925) and Ar. sylvaticus (Haswell, 1879).",
+            "explanation": "The title and abstract place the genus Arcitalitrus, of which Ar. dorrieni is a known species, in New South Wales forests, which supports the general statement that A. dorrieni occurs in NSW forests. However, the retrieved page (abstract plus bibliographic metadata) never mentions Blackheath, the Blue Mountains, Cambewarra Mountain or Nowra, and it says nothing about Arcitalitrus species generally living in tropical and subtropical forests. Only part of the claim is therefore backed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "The amphipod genus Arcitalitrus (Crustacea: Amphipoda: Talitridae) of New South Wales forests, with descriptions of six new species … Until now, the genus Arcitalitrus has been restricted to three species, Ar. bassianus Friend, 1987, Ar. dorrieni (Hunt, 1925) and Ar. sylvaticus (Haswell, 1879).",
+            "usage": {
+              "input": 1760,
+              "output": 4412,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -20168,7 +20303,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:14:59.841Z"
+        "triaged_at": "2026-12-01T21:14:59.841Z",
+        "relabelled_at": "2026-12-25T10:42:05.217Z"
       }
     },
     {
@@ -20329,6 +20465,20 @@
             "input": 2972,
             "output": 780,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SOURCE UNAVAILABLE",
+            "reasonType": null,
+            "evidenceQuote": "",
+            "explanation": "The retrieved page is an NBN Atlas database record for the genus Arcitalitrus, consisting only of navigation elements, taxonomic classification, name listings and empty record counts (0 records). It contains none of the cited content: no mention of the Australian Faunal Directory, no distribution regions in New South Wales or Queensland, and no habitat information about moist wooded gorges.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 1087,
+              "output": 3340,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -20340,7 +20490,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:14:50.613Z"
+        "triaged_at": "2026-12-01T21:14:50.613Z",
+        "relabelled_at": "2026-12-25T10:42:03.812Z"
       }
     },
     {
@@ -20416,6 +20567,20 @@
             "input": 10459,
             "output": 897,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "During the winter of 1924–25 some living specimens of a terrestrial sand-hopper were sent by Major A. A. Dorrien-Smith, D.S.O., Governor of the Isles of Scilly ... have proved on examination to belong to a new species, which is described below and given the name Talitrus dorrieni",
+            "explanation": "The source, Hunt's original 1925 description, confirms that living specimens of this terrestrial amphipod from the Isles of Scilly were sent in the winter of 1924–25 and proved to be a new species named Talitrus dorrieni, which supports the claims about the first records from the Scilly Isles in 1924 and the first description of the species. However, the retrieved text says nothing about the species having been introduced to the British Isles with imported ornamental plants from Australia at the beginning of the 20th century, so that part of the claim is not addressed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "During the winter of 1924–25 some living specimens of a terrestrial sand-hopper were sent by Major A. A. Dorrien-Smith, D.S.O., Governor of the Isles of Scilly … have proved on examination to belong to a new species, which is described below and given the name Talitrus dorrieni",
+            "usage": {
+              "input": 5374,
+              "output": 6235,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -20427,7 +20592,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:14:47.336Z"
+        "triaged_at": "2026-12-01T21:14:47.336Z",
+        "relabelled_at": "2026-12-25T10:42:38.342Z"
       }
     },
     {
@@ -20589,6 +20755,20 @@
             "input": 3950,
             "output": 826,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "A. dorrieni is the U.K.'s only truly terrestrial amphipod (shrimp-like crustacean) and is typically found in damp leaf-litter.",
+            "explanation": "The source supports the claim that A. dorrieni lives fully on land unlike other amphipods ('the U.K.'s only truly terrestrial amphipod') and that it inhabits damp leaf-litter. However, it does not state that the animals mainly colonize the upper soil layers of forests; woodlands appear only as a specific Glasgow locality, and the source instead emphasizes synanthropic habitats such as gardens, cemeteries and parks.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "A. dorrieni is the U.K.'s only truly terrestrial amphipod (shrimp-like crustacean) and is typically found in damp leaf-litter.",
+            "usage": {
+              "input": 1732,
+              "output": 1836,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -20600,7 +20780,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:14:37.636Z"
+        "triaged_at": "2026-12-01T21:14:37.636Z",
+        "relabelled_at": "2026-12-25T10:42:17.661Z"
       }
     },
     {
@@ -20761,6 +20942,20 @@
             "input": 10785,
             "output": 796,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "On the Amphipod Genus Talitrus, with a description of a new species from the Scilly Isles, T. dorrieni n. sp ... O. D. Hunt Affiliation: Assistant Naturalist at the Plymouth Laboratory ... it is found living among the moist humus and under dead leaves in the gardens of Tresco Abbey.",
+            "explanation": "The retrieved page (title, author details and extract) confirms the 1925 description by O. D. Hunt, Assistant Naturalist at the Plymouth Laboratory, the name Talitrus dorrieni, its placement in the genus Talitrus, and the type locality in the gardens of Tresco Abbey on the Isles of Scilly. However, the extract does not state the number of specimens (seven, comprising two males, four females and one juvenile) on which the description was based, so that part of the claim is not backed by the retrieved text.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "On the Amphipod Genus Talitrus, with a description of a new species from the Scilly Isles, T. dorrieni n. sp … O. D. Hunt Affiliation: Assistant Naturalist at the Plymouth Laboratory … it is found living among the moist humus and under dead leaves in the gardens of Tresco Abbey.",
+            "usage": {
+              "input": 5417,
+              "output": 461,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -20772,7 +20967,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:14:29.055Z"
+        "triaged_at": "2026-12-01T21:14:29.055Z",
+        "relabelled_at": "2026-12-25T10:42:19.416Z"
       }
     },
     {
@@ -20848,6 +21044,20 @@
             "input": 4322,
             "output": 787,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Three new genera, Neorchestia, Orchestiella and Tasmanorchestia , are described, and Mysticotalitrus, Arcitalitrus and Keratroides are raised to generic status.",
+            "explanation": "The abstract and bibliographic data confirm that J. A. Friend's 1987 revision of Tasmanian terrestrial Talitridae raised Arcitalitrus to generic status. However, the source never states that the genus comprised three species, and A. dorrieni is not mentioned at all; only Arcitalitrus bassianus is named as a new species in the genus.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Three new genera, Neorchestia, Orchestiella and Tasmanorchestia , are described, and Mysticotalitrus, Arcitalitrus and Keratroides are raised to generic status.",
+            "usage": {
+              "input": 1935,
+              "output": 1701,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -20859,7 +21069,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:14:27.638Z"
+        "triaged_at": "2026-12-01T21:14:27.638Z",
+        "relabelled_at": "2026-12-25T10:42:27.380Z"
       }
     },
     {
@@ -21108,6 +21319,20 @@
             "input": 4162,
             "output": 1012,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "For the global mean, the most trusted models produce a value of roughly 14&#176;C, i.e. 57.2&#176;F, but it may easily be anywhere between 56 and 58&#176;F and regionally, let alone locally, the situation is even worse.",
+            "explanation": "The source does address the global mean absolute surface air temperature, but it gives the value as roughly 14°C (57.2°F), possibly anywhere between 56 and 58°F — a different figure from the claim's 'about 15 °C (59 °F)', which falls outside the source's stated range. A differing number for the same quantity is a contradiction, which outranks the source's partial backing of the general concept of near-surface air temperature.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "For the global mean, the most trusted models produce a value of roughly 14&#176;C, i.e. 57.2&#176;F, but it may easily be anywhere between 56 and 58&#176;F and regionally, let alone locally, the situation is even worse.",
+            "usage": {
+              "input": 1885,
+              "output": 4506,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -21119,7 +21344,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:54:03.159Z"
+        "triaged_at": "2026-12-13T17:54:03.159Z",
+        "relabelled_at": "2026-12-25T10:42:53.573Z"
       }
     },
     {
@@ -21456,6 +21682,20 @@
             "input": 4263,
             "output": 924,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved page is the IUCN Red List homepage, which only explains the general categories (e.g., defining Least Concern) and gives global statistics. It never mentions Macrobrachium dayanum or its conservation status, so it does not support the claim that this species is classified as Least Concern (IUCN 3.1).",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 1997,
+              "output": 395,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -21467,7 +21707,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:14:05.320Z"
+        "triaged_at": "2026-12-01T21:14:05.320Z",
+        "relabelled_at": "2026-12-25T10:42:41.528Z"
       }
     },
     {
@@ -21655,7 +21896,7 @@
       "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -21716,18 +21957,34 @@
             "input": 5291,
             "output": 918,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Se cuestiona desde una perspectiva crítica el planteamiento de sus obras centrales, en su mayoría poseedoras de una fuerte carga de subjetividad. ... que visibilizan las violencias e injusticias dentro de una comunidad considerando la geografía de los Andes.",
+            "explanation": "The retrieved page is the article's landing page with abstract, which confirms Silvia Beatriz Fernández's affiliation with the Universidad Autónoma de Querétaro and her framing of Ojeda's Andean gothic as a proposal surpassing the boom, with Ojeda's texts making violences and injustices within a community visible. However, the abstract never characterizes the Boom's focus as 'cultured white male protagonists facing existential dilemmas' and does not explicitly mention marginalized subjects, so the specific characterization in the claim is only partially backed by the retrieved text.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Se cuestiona desde una perspectiva crítica el planteamiento de sus obras centrales, en su mayoría poseedoras de una fuerte carga de subjetividad. … que visibilizan las violencias e injusticias dentro de una comunidad considerando la geografía de los Andes.",
+            "usage": {
+              "input": 2529,
+              "output": 5030,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:13:52.090Z"
+        "triaged_at": "2026-12-01T21:13:52.090Z",
+        "relabelled_at": "2026-12-25T10:43:02.589Z"
       }
     },
     {
@@ -21743,7 +22000,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -21804,18 +22061,34 @@
             "input": 5641,
             "output": 1058,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "19 de Marzo de 2015 Esta es la primera novela de la guayaquileña mónica ojeda, recientemente publicada en la habana ... que ha sido recientemente publicada en la capital de Cuba",
+            "explanation": "The article, datelined 19 March 2015, states that Mónica Ojeda's novel was \"recently published in Havana\" and \"recently published in the capital of Cuba.\" The dateline anchors \"recently\" to 2015, so the source directly supports publication in Havana, Cuba in 2015.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "19 de Marzo de 2015 Esta es la primera novela de la guayaquileña mónica ojeda, recientemente publicada en la habana … que ha sido recientemente publicada en la capital de Cuba",
+            "usage": {
+              "input": 2769,
+              "output": 1365,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:13:47.908Z"
+        "triaged_at": "2026-12-01T21:13:47.908Z",
+        "relabelled_at": "2026-12-25T10:43:02.690Z"
       }
     },
     {
@@ -21892,6 +22165,20 @@
             "input": 3780,
             "output": 1100,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "La escritora guayaquileña Mónica Ojeda con su obra Mandíbula es parte de los 10 autores finalistas para el III Premio Bienal de Novela Mario Vargas Llosa. ... La III Bienal de Novela Mario Vargas Llosa se desarrollará entre los días 27 y 30 de mayo",
+            "explanation": "The source directly confirms the core of the claim: Ojeda's Mandíbula was one of the ten finalists for the Premio Bienal de Novela Mario Vargas Llosa. However, it identifies this only as the prize's third edition and, being dated 16 February 2019, places the award ceremony on 30 May and the Biennial itself on 27–30 May, i.e. in 2019. It never states that this was the prize's 2018 edition, so that detail is not backed by the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "La escritora guayaquileña Mónica Ojeda con su obra Mandíbula es parte de los 10 autores finalistas para el III Premio Bienal de Novela Mario Vargas Llosa. … La III Bienal de Novela Mario Vargas Llosa se desarrollará entre los días 27 y 30 de mayo",
+            "usage": {
+              "input": 1556,
+              "output": 12261,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -21903,7 +22190,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:13:41.642Z"
+        "triaged_at": "2026-12-01T21:13:41.642Z",
+        "relabelled_at": "2026-12-25T10:43:46.333Z"
       }
     },
     {
@@ -22233,6 +22521,20 @@
             "input": 7586,
             "output": 915,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "tells the story of a group of young women and men seeking enlightenment, escape, and empowerment high in the Andes ... For the Inca and other groups, time is nonlinear, a point Ojeda alludes to in a brief recitation of sources at the end of the novel.",
+            "explanation": "The review supports most of the claim: a group of young people in the Andes attending the experimental Solar Noise festival ('eight days and seven nights of experimental shamanic noise'), an explicitly nonlinear time structure, heavy reliance on 'the mythology, traditions, and culture of the Inca, Kichwa, and other Indigenous Andean groups,' and family trauma spanning generations (the abandoning father Ernesto, his sins 'toward his family,' and Noa's shaman grandmother whose legacy she claims). However, the source never characterizes the setting as futuristic — 'post-apocalyptic' and 'cli-fi' describe a character's poetry and the festival's music styles, not the landscape — so that element is not established by the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "tells the story of a group of young women and men seeking enlightenment, escape, and empowerment high in the Andes … For the Inca and other groups, time is nonlinear, a point Ojeda alludes to in a brief recitation of sources at the end of the novel.",
+            "usage": {
+              "input": 4068,
+              "output": 5595,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -22244,7 +22546,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:13:26.073Z"
+        "triaged_at": "2026-12-01T21:13:26.073Z",
+        "relabelled_at": "2026-12-25T10:43:23.570Z"
       }
     },
     {
@@ -22494,6 +22797,20 @@
             "input": 3454,
             "output": 660,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved page is a landing page from the Bavarian State Office for Statistics explaining how mayoral elections work and offering download links for lists of officeholders and results. It contains no mention of Neu-Ulm, the CSU, or Katrin Albsteiger; the actual data is in downloadable files whose contents were not retrieved.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 1300,
+              "output": 1871,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -22505,7 +22822,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:51:05.441Z"
+        "triaged_at": "2026-11-30T13:51:05.441Z",
+        "relabelled_at": "2026-12-25T10:43:35.442Z"
       }
     },
     {
@@ -22521,7 +22839,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -22581,18 +22899,34 @@
             "input": 7203,
             "output": 593,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Martin Ansbacher im Amt als Oberbürgermeister ... Er ist nun Oberbürgermeister der Stadt Ulm mit ihren rund 130.000 Einwohnerinnen und Einwohnern",
+            "explanation": "The source is the official city of Ulm website announcing Martin Ansbacher's inauguration as Oberbürgermeister on 29 February 2024. It directly names Martin Ansbacher and describes him taking office as mayor of Ulm, which supports the claim text the citation is attached to.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Martin Ansbacher im Amt als Oberbürgermeister … Er ist nun Oberbürgermeister der Stadt Ulm mit ihren rund 130.000 Einwohnerinnen und Einwohnern",
+            "usage": {
+              "input": 3405,
+              "output": 747,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:51:02.791Z"
+        "triaged_at": "2026-11-30T13:51:02.791Z",
+        "relabelled_at": "2026-12-25T10:43:40.010Z"
       }
     },
     {
@@ -23016,6 +23350,20 @@
             "input": 4445,
             "output": 717,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Finn M Radtke Professor , Anesthesiology",
+            "explanation": "The UMN Experts profile confirms that Finn M. Radtke is a Professor of Anesthesiology at the University of Minnesota, which also supports his being a Hochschullehrer. However, the source says nothing about his being German, so that part of the claim is not addressed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Finn M Radtke Professor , Anesthesiology",
+            "usage": {
+              "input": 2099,
+              "output": 216,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -23027,7 +23375,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:50:40.380Z"
+        "triaged_at": "2026-11-30T13:50:40.380Z",
+        "relabelled_at": "2026-12-25T10:43:41.005Z"
       }
     },
     {
@@ -23188,6 +23537,20 @@
             "input": 4459,
             "output": 789,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Finn M Radtke Professor , Anesthesiology",
+            "explanation": "The Experts@Minnesota profile (on umn.edu) confirms that Finn M. Radtke is a Professor of Anesthesiology at the University of Minnesota, which backs the core of the claim. However, nothing in the source states when this professorship began, so the specific 'Seit 2026' (since 2026) start date is not supported; the years shown (2008–2026) refer to research output, not the start of his appointment.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Finn M Radtke Professor , Anesthesiology",
+            "usage": {
+              "input": 2076,
+              "output": 1507,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -23199,7 +23562,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:50:37.391Z"
+        "triaged_at": "2026-11-30T13:50:37.391Z",
+        "relabelled_at": "2026-12-25T10:43:51.570Z"
       }
     },
     {
@@ -23696,6 +24060,20 @@
             "input": 2880,
             "output": 1186,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "Marilyn Webb, a writer, was married yesterday to John Sheedy Jr., a marketing consultant, both in New York. ... He is also the father of Ally Sheedy, an actress.",
+            "explanation": "The source confirms that John Sheedy Jr. is Ally Sheedy's father, but it describes his occupation as \"a marketing consultant,\" not an advertising executive. Since the claim asserts a different occupation than the one the source states, the citation contradicts the claim rather than supporting it.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Marilyn Webb, a writer, was married yesterday to John Sheedy Jr., a marketing consultant, both in New York. … He is also the father of Ally Sheedy, an actress.",
+            "usage": {
+              "input": 1071,
+              "output": 2157,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -23707,7 +24085,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:50:20.810Z"
+        "triaged_at": "2026-11-30T13:50:20.810Z",
+        "relabelled_at": "2026-12-25T10:44:03.217Z"
       }
     },
     {
@@ -23864,6 +24243,20 @@
             "input": 5112,
             "output": 1059,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "It’s been a rough time for us with the enrollment dropped from about 1,000 to 500,” the principal, Jennifer Wang said.",
+            "explanation": "The source does support part of the claim — the school opened in 1909 and 'served just 20 students' — but it never says NYCS was the first overseas Chinese school. More importantly, it contradicts the 'over 3,000 students' figure, reporting that enrollment dropped from about 1,000 to 500 during the pandemic. A contradictory number in the source outranks the partial support.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "It’s been a rough time for us with the enrollment dropped from about 1,000 to 500,” the principal, Jennifer Wang said.",
+            "usage": {
+              "input": 2343,
+              "output": 787,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -23875,7 +24268,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:53:35.236Z"
+        "triaged_at": "2026-12-13T17:53:35.236Z",
+        "relabelled_at": "2026-12-25T10:44:08.946Z"
       }
     },
     {
@@ -23951,6 +24345,20 @@
             "input": 8332,
             "output": 837,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "These include establishing partnerships with universities in NYC to recruit graduate volunteer teachers, launching online marketing targeting the tri-state area, and continuing online programs.",
+            "explanation": "The source confirms the general claim that NYCS recently established partnerships with New York City universities to bring in graduate students as volunteer teachers. However, it does not name Columbia University's Teachers College or Hunter College specifically, nor does it mention recruits having teaching experience or serving as \"Teaching Assistants,\" so the specific details of the claim are not backed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "These include establishing partnerships with universities in NYC to recruit graduate volunteer teachers, launching online marketing targeting the tri-state area, and continuing online programs.",
+            "usage": {
+              "input": 4295,
+              "output": 784,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -23962,7 +24370,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:53:29.496Z"
+        "triaged_at": "2026-12-13T17:53:29.496Z",
+        "relabelled_at": "2026-12-25T10:44:13.555Z"
       }
     },
     {
@@ -24370,6 +24779,20 @@
             "input": 4514,
             "output": 936,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Justin Bieber's Mom, Pattie Mallette: 7 Things to Know ... She never married Bieber's father, on-and-off boyfriend Jeremy Jack Bieber",
+            "explanation": "The source supports only the parents' identities, identifying Pattie Mallette as Bieber's mom and Jeremy Jack Bieber as his father. It never mentions Stratford or where Bieber was raised, gives Mallette's age as 17 when she got pregnant rather than 18 at his birth, says nothing about Jeremy's age, and does not state that they separated soon after his birth (only that they never married and have remained friends).",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Justin Bieber's Mom, Pattie Mallette: 7 Things to Know … She never married Bieber's father, on-and-off boyfriend Jeremy Jack Bieber",
+            "usage": {
+              "input": 1719,
+              "output": 4293,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -24381,7 +24804,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:53:08.335Z"
+        "triaged_at": "2026-12-13T17:53:08.335Z",
+        "relabelled_at": "2026-12-25T10:44:43.800Z"
       }
     },
     {
