@@ -61,6 +61,7 @@ test('HELP_TEXT documents every flag and the Toolforge-job memory caveat', () =>
         '--max-idle-days', '--allow-event-titles', '--base-pool',
         '--shortlist-size', '--max', '--offline-ratio-max', '--table-ratio-max',
         '--flagged-share', '--blp-share', '--scan-all', '--no-exclude-checked', '--skip-protected',
+        '--max-citations',
         '--out', '--json-out']) {
         assert.ok(HELP_TEXT.includes(flag), `HELP_TEXT missing ${flag}`);
     }
@@ -691,4 +692,35 @@ test('a failed protection lookup stops the pick rather than picking protected ar
         }),
     }));
     assert.equal(code, 1);
+});
+
+test('--max-citations drops a huge article, and another takes its slot', async () => {
+    const ids = [1, 2, 3, 4, 5, 6];
+    const hugeHtml = article(
+        `<p>${ids.map(i => `Statement number ${i} is about the subject.@@${i}@@`).join(' ')}</p>`,
+        Object.fromEntries(ids.map(i => [i, link(`https://a.example/${i}`)]))
+    );
+    const pick = async (maxCitations) => {
+        const log = [];
+        let written;
+        const code = await runPickPilot(baseOpts({ max: 1, flaggedShare: 0, blpShare: 0, maxCitations }), baseIo({
+            fetchArticle: async ({ title }) => ({ html: title === 'Perennial Page' ? hugeHtml : htmlForTitle(title) }),
+            stderr: { write(line) { log.push(line); } },
+            writeFile: async (path, content) => { written = content; },
+        }));
+        assert.equal(code, 0);
+        return { log: log.join(''), titles: written.split('\n').filter(l => l && !l.startsWith('#')) };
+    };
+    assert.deepEqual((await pick(Infinity)).titles, ['Perennial Page']);
+    const capped = await pick(5);
+    assert.equal(capped.titles.length, 1);
+    assert.notEqual(capped.titles[0], 'Perennial Page');
+    assert.match(capped.log, /too-many-citations: 1/);
+});
+
+test('--max-citations: no limit unless given, and a bad value is refused', async () => {
+    assert.equal(parseCliArgs(['node', 'x']).maxCitations, Infinity);
+    assert.equal(parseCliArgs(['node', 'x', '--max-citations=500']).maxCitations, 500);
+    assert.notEqual(await runPickPilot(baseOpts({ maxCitations: NaN }), baseIo()), 0);
+    assert.notEqual(await runPickPilot(baseOpts({ maxCitations: 0 }), baseIo()), 0);
 });

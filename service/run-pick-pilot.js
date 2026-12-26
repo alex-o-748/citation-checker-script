@@ -104,6 +104,7 @@ export function parseCliArgs(argv) {
             max:                 { type: 'string', default: '100' },
             'offline-ratio-max': { type: 'string', default: String(DEFAULT_OFFLINE_RATIO_CEILING) },
             'table-ratio-max':   { type: 'string', default: String(DEFAULT_TABLE_RATIO_CEILING) },
+            'max-citations':     { type: 'string' },
             'flagged-share':     { type: 'string', default: String(DEFAULT_FLAGGED_QUOTA_SHARE) },
             'blp-share':         { type: 'string', default: String(DEFAULT_BLP_QUOTA_SHARE) },
             'exclude-titles-file': { type: 'string', multiple: true },
@@ -132,6 +133,7 @@ export function parseCliArgs(argv) {
         max: Number(values.max),
         offlineRatioMax: Number(values['offline-ratio-max']),
         tableRatioMax: Number(values['table-ratio-max']),
+        maxCitations: values['max-citations'] === undefined ? Infinity : Number(values['max-citations']),
         flaggedShare: Number(values['flagged-share']),
         blpShare: Number(values['blp-share']),
         excludeTitlesFiles: values['exclude-titles-file'] ?? [],
@@ -194,6 +196,10 @@ Options:
                              episode lists and medal tables are worthless to
                              verify: the claim behind a bracket citation is a
                              score line, not an assertion.
+  --max-citations <n>       Leave out articles with more than this many citations
+                             to check (default: no limit). For a run of a few
+                             articles, where one list with thousands of
+                             citations would be most of the work.
   --no-exclude-checked      Don't skip articles that already have findings in
                              ToolsDB. By default the pick reads which articles
                              of --wiki earlier sweeps stored (run-sweep.js stores
@@ -256,6 +262,8 @@ function validate(opts, stderr) {
         ['max', Number.isInteger(opts.max) && opts.max >= 1],
         ['offline-ratio-max', opts.offlineRatioMax >= 0 && opts.offlineRatioMax <= 1],
         ['table-ratio-max', opts.tableRatioMax >= 0 && opts.tableRatioMax <= 1],
+        ['max-citations', opts.maxCitations === undefined || opts.maxCitations === Infinity
+            || (Number.isInteger(opts.maxCitations) && opts.maxCitations >= 1)],
         ['flagged-share', opts.flaggedShare >= 0 && opts.flaggedShare <= 1],
         ['blp-share', opts.blpShare >= 0 && opts.blpShare <= 1],
     ];
@@ -279,7 +287,8 @@ function renderTitlesFile(ranked, opts, generatedAt) {
             + `allow-event-titles=${opts.allowEventTitles}`,
         `# base-pool=${opts.basePool} shortlist-size=${opts.shortlistSize} `
             + `offline-ratio-max=${opts.offlineRatioMax} table-ratio-max=${opts.tableRatioMax} `
-            + `flagged-share=${opts.flaggedShare} blp-share=${opts.blpShare} skip-protected=${Boolean(opts.skipProtected)}`,
+            + `flagged-share=${opts.flaggedShare} blp-share=${opts.blpShare} skip-protected=${Boolean(opts.skipProtected)} `
+            + `max-citations=${Number.isFinite(opts.maxCitations) ? opts.maxCitations : 'none'}`,
         '# Selected for articles likely to still be edited when this batch reaches an editor:',
         '# editing spread across months, by several people, without a recent spike. Biased toward',
         '# {{failed verification}}; biased against one-shot event pages, articles whose citations',
@@ -524,6 +533,7 @@ export async function runPickPilot(opts, {
         const contentFilter = {
             offlineRatioCeiling: opts.offlineRatioMax,
             tableRatioCeiling: opts.tableRatioMax,
+            maxCitations: opts.maxCitations,
         };
         const checked = [];
         const contentRejections = [];
@@ -587,8 +597,7 @@ export async function runPickPilot(opts, {
             limit: opts.max,
             flaggedQuota,
             blpQuota,
-            offlineRatioCeiling: opts.offlineRatioMax,
-            tableRatioCeiling: opts.tableRatioMax,
+            ...contentFilter,
             ...activityFilter,
             weights: DEFAULT_WEIGHTS,
             thresholds: DEFAULT_THRESHOLDS,
