@@ -140,9 +140,17 @@ export function buildFeedbackPayload(fields = {}) {
 export function nowikiWrap(text) {
     const s = String(text ?? '')
         .replace(/<\s*\/?\s*nowiki\s*\/?\s*>/gi, '')
+        // Removing a tag can join two fragments into a new closing tag.
+        // Escape any such tag in one pass, without stripping text again.
+        .replace(/<(?=\s*\/?\s*nowiki\b)/gi, '&lt;')
         .replace(/\s+/g, ' ')
         .trim();
     return s ? `<nowiki>${s}</nowiki>` : '';
+}
+
+// Both the heading and the trailing HTML comment identify the same check.
+function talkCheckId(id) {
+    return String(id ?? '').replace(/[^\w-]/g, '').replace(/-{2,}/g, '-') || 'unknown';
 }
 
 // MediaWiki titles cannot contain = < > [ ] { } | # _, so an article title is
@@ -159,7 +167,7 @@ export function nowikiWrap(text) {
 export function buildTalkSectionTitle({ articleTitle, citationNumber, checkId } = {}) {
     const title = String(articleTitle ?? '').replace(/\s+/g, ' ').trim() || 'Unknown article';
     const num = String(citationNumber ?? '').replace(/[^\w.,\s-]/g, '').replace(/\s+/g, ' ').trim();
-    const id = String(checkId ?? 'unknown').replace(/[^\w-]/g, '') || 'unknown';
+    const id = talkCheckId(checkId);
     return `Feedback: ${title}${num ? `, citation ${num}` : ''}, check ${id}`;
 }
 
@@ -222,11 +230,17 @@ export function buildTalkSectionBody(fields = {}) {
     } = fields;
 
     const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+    // Leave ordinary numbers and verdicts readable in the edit box.
+    // A citation label comes from the article and a verdict from the model.
+    const inlineText = value => {
+        const text = clean(value);
+        return /^[A-Za-z0-9 .,()-]*$/.test(text) ? text : nowikiWrap(text);
+    };
     const label = clean(articleTitle) || clean(articleUrl);
     const toolLines = [];
 
     if (articleUrl && label) {
-        const cite = clean(citationNumber);
+        const cite = inlineText(citationNumber);
         // The revision is what makes the report reproducible, and it belongs
         // on the Article line because it is a property of the article, not of
         // the check: the plain link goes to whatever the page says today, so
@@ -252,7 +266,7 @@ export function buildTalkSectionBody(fields = {}) {
         const by = [clean(providerName), clean(model)].filter(Boolean).join(', ');
         const ver = clean(scriptVersion);
         const made = [by, ver ? `Source Verifier ${ver}` : ''].filter(Boolean).join('; ');
-        toolLines.push(`* '''Tool's verdict:''' ${clean(verdict)}${made ? ` (${made})` : ''}`);
+        toolLines.push(`* '''Tool's verdict:''' ${inlineText(verdict)}${made ? ` (${made})` : ''}`);
     }
     const claim = nowikiWrap(claimText);
     if (claim) toolLines.push(`* '''Claim checked:''' ${claim}`);
@@ -281,7 +295,7 @@ export function buildTalkSectionBody(fields = {}) {
     // signature is safe to preload here and only here.
     blocks.push(
         `'''${EDITOR_EXPLANATION_LABEL}:''' <!-- Write your explanation here, before the signature, then publish. --> ${SIGNATURE}`,
-        `<!-- source-verifier check: ${checkId ?? 'unknown'} -->`,
+        `<!-- source-verifier check: ${talkCheckId(checkId)} -->`,
     );
 
     return blocks.join('\n\n');
