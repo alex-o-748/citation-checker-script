@@ -60,7 +60,7 @@ test('HELP_TEXT documents every flag and the Toolforge-job memory caveat', () =>
         '--history-days', '--history-bucket-days', '--min-active-buckets',
         '--max-idle-days', '--allow-event-titles', '--base-pool',
         '--shortlist-size', '--max', '--offline-ratio-max', '--table-ratio-max',
-        '--flagged-share', '--blp-share', '--scan-all', '--no-exclude-checked',
+        '--flagged-share', '--blp-share', '--scan-all', '--no-exclude-checked', '--skip-protected',
         '--out', '--json-out']) {
         assert.ok(HELP_TEXT.includes(flag), `HELP_TEXT missing ${flag}`);
     }
@@ -180,6 +180,7 @@ function fakeConnection({ onQuery } = {}) {
         execute: async (sql, params) => {
             onQuery?.(sql, params);
             if (/AS historyEditCount/.test(sql)) return [activityProfileRows];
+            if (/FROM page_restrictions/.test(sql)) return [[{ pageId: 2 }]];
             if (/FROM categorylinks/.test(sql)) {
                 assert.equal(params[1], 'Living_people', 'namespace is bound first');
                 return [[{ pageId: 7 }]];
@@ -642,6 +643,48 @@ test('a load-bearing stage-1 query failing still halts the run', async () => {
         connectReplicas: async () => ({
             execute: async (sql, params) => {
                 if (/AS historyEditCount/.test(sql)) throw new Error('replica went away');
+                return fakeConnection().execute(sql, params);
+            },
+            end: async () => {},
+        }),
+    }));
+    assert.equal(code, 1);
+});
+
+test('--skip-protected drops a protected article before it is fetched, and says so', async () => {
+    const fetched = [];
+    const log = [];
+    let written;
+    const io = () => baseIo({
+        fetchArticle: async ({ title }) => { fetched.push(title); return { html: htmlForTitle(title) }; },
+        stderr: { write(line) { log.push(line); } },
+        writeFile: async (path, content) => { written = content; },
+    });
+    assert.equal(await runPickPilot(baseOpts({ skipProtected: true }), io()), 0);
+    assert.ok(!fetched.includes('Perennial Page'));
+    assert.ok(!written.split('\n').includes('Perennial Page'));
+    assert.ok(written.split('\n').includes('Disputed Claim'), 'unprotected articles stay');
+    assert.ok(log.some(l => /protected: 1/.test(l)));
+});
+
+test('without --skip-protected, protection is never asked about', async () => {
+    const calls = [];
+    const code = await runPickPilot(baseOpts(), baseIo({
+        connectReplicas: async () => fakeConnection({
+            onQuery: sql => { if (/page_restrictions/.test(sql)) calls.push(sql); },
+        }),
+    }));
+    assert.equal(code, 0);
+    assert.equal(calls.length, 0);
+    assert.equal(parseCliArgs(['node', 'x']).skipProtected, false);
+    assert.equal(parseCliArgs(['node', 'x', '--skip-protected']).skipProtected, true);
+});
+
+test('a failed protection lookup stops the pick rather than picking protected articles', async () => {
+    const code = await runPickPilot(baseOpts({ skipProtected: true }), baseIo({
+        connectReplicas: async () => ({
+            execute: async (sql, params) => {
+                if (/page_restrictions/.test(sql)) throw new Error('no such table');
                 return fakeConnection().execute(sql, params);
             },
             end: async () => {},

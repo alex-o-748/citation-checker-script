@@ -339,7 +339,7 @@ The wrapper holds no verification logic: only the step order, the file each step
 - **A recheck pass that mostly errored fails the run** (exit 7, more than `--max-recheck-error-share`, default half, of its rows). `run-recheck.js` records a model call that kept failing as an ERROR row, leaves it out of the kept file and still exits 0, so a Hugging Face outage would otherwise look like a week with nothing to deliver. Resuming redoes that pass from scratch, since `--resume` would skip its ERROR rows as done.
 - **Runs never overlap**: `~/sweeps/<wiki>/.lock`, exit 6. A lock older than `--stale-lock-hours` (72) is taken over, since an OOM-killed job runs no cleanup.
 - **The recheck passes are chained**, each reading the previous pass's `-kept.csv`. The defaults (Qwen3-32B, then GLM-5.2, via tf-llm-router `/hf`) are the two-model agreement measured on the 50 labelled ruwiki contradictions (83% precision). GLM-5.2 has to be on the router's allowlist.
-- **The daily enwiki job feeds Fact Hunt** (`--confirm-cards`, `service/run-confirm-cards.js`): 5 articles a day, one GLM-5.3 recheck pass, and only NOT SUPPORTED / `contradiction` from that pass goes on the list. The kept file alone isn't enough, since it includes omissions. An id deleted from the list by hand is never added back.
+- **The daily enwiki job feeds Fact Hunt** (`--confirm-cards`, `service/run-confirm-cards.js`): 5 articles a day that anyone can edit (`--pick-arg=--skip-protected`; the app never deals a protected article's card), one GLM-5.3 recheck pass, and only NOT SUPPORTED / `contradiction` from that pass goes on the list. The kept file alone isn't enough, since it includes omissions. An id deleted from the list by hand is never added back.
 - **`--resume <run id>`** skips finished steps and passes `--resume` to the sweep and rechecks.
 - **Each run can email its summary** through Toolforge's mail relay (`service/mail.js`, no dependency, `mail.tools.wmcloud.org:25`, no login from a job), to `SWEEP_EMAIL_TO` (a `toolforge envvars` value, so the address is in no repo file and never in `run.json`). It sends after every run unless `--email-on problems` is passed. The jobs framework's `emails: onfailure` reaches only the tool's maintainers and sent nothing for the first scheduled run's exit 5. A failed send is logged and never changes the exit code.
 - **It changes no selection policy.** The pick still leaves out every article with a stored finding, so each run checks only new articles; nothing re-checks expired or edited ones. Nothing is published on the wiki, and old run directories are never deleted.
@@ -883,6 +883,12 @@ Calling `getElementById` on the fragment itself works correctly; a
 plain `Element` root (the userscript's `#mw-content-text` case) lacks it and
 needs `.ownerDocument`. The `typeof` check dispatches correctly for all three
 root shapes `collectCitations` is ever called with.
+
+A fragment has a second cost: JSDOM keeps no id index for it, so its
+`getElementById` walks the whole article on every call. `collectCitations()`
+therefore builds its own index for a fragment (`indexById()`), and reads each
+footnote once however many markers cite it. Without the two, a 6,019-citation
+list ran the 2 GiB nightly pick out of memory (2026-12-26).
 
 `tests/citations.test.js` pins a `JSDOM.fragment()` root resolving URL and
 page number correctly — it fails against the old `root.ownerDocument || root`

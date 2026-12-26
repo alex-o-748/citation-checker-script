@@ -328,3 +328,29 @@ test('attachGroupMetadata is idempotent', () => {
 
     assert.deepEqual(after, before, 're-running must not change group assignment');
 });
+
+test('a fragment root is never searched with its own getElementById, which walks the whole article under JSDOM', () => {
+    const root = JSDOM.fragment(
+        '<p>The bridge was opened to traffic in 1932.<sup id="cite_ref-1" class="reference"><a href="./T#cite_note-1">[1]</a></sup></p>'
+        + '<ol><li id="cite_note-1"><a class="external text" href="https://a.example/first">first</a></li>'
+        + '<li id="cite_note-1"><a class="external text" href="https://a.example/second">second</a></li></ol>'
+    );
+    root.getElementById = () => { throw new Error('O(document) lookup'); };
+    const [citation] = collectCitations(root);
+    assert.equal(citation.url, 'https://a.example/first', 'the first element with a repeated id wins');
+    assert.match(citation.referenceText, /first/);
+});
+
+test('a footnote cited many times is read once', () => {
+    const marks = [1, 2, 3].map(n =>
+        `<p>Statement number ${n} about the bridge.<sup id="cite_ref-a_${n}" class="reference"><a href="./T#cite_note-a-1">[1]</a></sup></p>`).join('');
+    const root = JSDOM.fragment(`${marks}<ol><li id="cite_note-a-1"><a class="external text" href="https://a.example/x">A source</a></li></ol>`);
+    const footnote = root.querySelector('li');
+    let clones = 0;
+    const clone = footnote.cloneNode.bind(footnote);
+    footnote.cloneNode = deep => { clones++; return clone(deep); };
+    const citations = collectCitations(root);
+    assert.equal(clones, 1);
+    assert.deepEqual(citations.map(c => [c.url, c.referenceText, c.refName]),
+        Array(3).fill(['https://a.example/x', 'A source', 'a']));
+});

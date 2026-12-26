@@ -56,6 +56,7 @@ import {
     selectCreationDates,
     selectActivityProfiles,
     selectCategoryMembership,
+    selectProtectedPages,
     activityBuckets,
     currentEventTemplatesForWiki,
     failedVerificationTemplatesForWiki,
@@ -107,6 +108,7 @@ export function parseCliArgs(argv) {
             'blp-share':         { type: 'string', default: String(DEFAULT_BLP_QUOTA_SHARE) },
             'exclude-titles-file': { type: 'string', multiple: true },
             'no-exclude-checked': { type: 'boolean', default: false },
+            'skip-protected':    { type: 'boolean', default: false },
             'scan-all':          { type: 'boolean', default: false },
             out:                 { type: 'string', default: 'pilot-100.txt' },
             'json-out':          { type: 'string' },
@@ -134,6 +136,7 @@ export function parseCliArgs(argv) {
         blpShare: Number(values['blp-share']),
         excludeTitlesFiles: values['exclude-titles-file'] ?? [],
         excludeChecked: !values['no-exclude-checked'],
+        skipProtected: values['skip-protected'],
         scanAll: values['scan-all'],
         out: values.out,
         jsonOut: values['json-out'],
@@ -221,6 +224,11 @@ Options:
                              well here, so this only insures a few are present.
                              0 disables it, as does a wiki with no confirmed
                              category name (enwiki is the only one so far).
+  --skip-protected          Leave out articles not everyone can edit: any edit
+                             protection, or pending changes. For Fact Hunt,
+                             which never deals a card from one. Off by default:
+                             editors reading a batch can edit most of them.
+                             Needs a wiki with FlaggedRevs (enwiki has it).
   --scan-all                Fetch the entire shortlist instead of stopping at
                              --max survivors. Ranks more exactly, costs roughly
                              twice the fetches.
@@ -271,7 +279,7 @@ function renderTitlesFile(ranked, opts, generatedAt) {
             + `allow-event-titles=${opts.allowEventTitles}`,
         `# base-pool=${opts.basePool} shortlist-size=${opts.shortlistSize} `
             + `offline-ratio-max=${opts.offlineRatioMax} table-ratio-max=${opts.tableRatioMax} `
-            + `flagged-share=${opts.flaggedShare} blp-share=${opts.blpShare}`,
+            + `flagged-share=${opts.flaggedShare} blp-share=${opts.blpShare} skip-protected=${Boolean(opts.skipProtected)}`,
         '# Selected for articles likely to still be edited when this batch reaches an editor:',
         '# editing spread across months, by several people, without a recent spike. Biased toward',
         '# {{failed verification}}; biased against one-shot event pages, articles whose citations',
@@ -431,12 +439,13 @@ export async function runPickPilot(opts, {
             })
             : Promise.resolve(new Set());
 
-        const [currentTagIds, failedVerificationIds, creationDates, activityProfiles, blpIds] = await Promise.all([
+        const [currentTagIds, failedVerificationIds, creationDates, activityProfiles, blpIds, protectedIds] = await Promise.all([
             selectTagMembership(query, { templates: currentEventTemplatesForWiki(opts.wiki), pageIds }),
             selectTagMembership(query, { templates: failedVerificationTemplatesForWiki(opts.wiki), pageIds }),
             selectCreationDates(query, { pageIds }),
             selectActivityProfiles(query, { pageIds, buckets }),
             selectBlpIds,
+            opts.skipProtected ? selectProtectedPages(query, { pageIds, now: runAt }) : new Set(),
         ]);
 
         const merged = mergeSignals(topEdited, {
@@ -459,7 +468,8 @@ export async function runPickPilot(opts, {
         };
         const rejected = [];
         const eligible = merged.filter(candidate => {
-            const reason = activityRejection(candidate, activityFilter);
+            const reason = activityRejection(candidate, activityFilter)
+                ?? (protectedIds.has(Number(candidate.pageId)) ? 'protected' : null);
             if (reason) rejected.push(reason);
             return !reason;
         });
@@ -467,14 +477,14 @@ export async function runPickPilot(opts, {
         const durableCount = eligible.filter(c => tierOf(c).startsWith('durable')).length;
         stderr.write(
             `pick-pilot: base pool ${merged.length} article(s) — dropped ${rejected.length} on the `
-            + `activity filter (${countReasons(rejected)}); ${eligible.length} eligible, of which `
+            + `stage-1 filters (${countReasons(rejected)}); ${eligible.length} eligible, of which `
             + `${durableCount} read as durably edited and `
             + `${eligible.filter(c => c.failedVerification).length} carry {{failed verification}} `
             + `and ${eligible.filter(c => c.isBlp).length} BLP(s) `
             + `(${currentTagIds.size} of the pool carried a current-event tag)\n`
         );
         if (eligible.length === 0) {
-            stderr.write('pick-pilot: no article in the base pool survived the activity filter\n');
+            stderr.write('pick-pilot: no article in the base pool survived the stage-1 filters\n');
             return 1;
         }
 

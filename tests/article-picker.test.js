@@ -13,6 +13,7 @@ import {
     buildCandidateQuery,
     buildCategoryMembershipQuery,
     buildCreationDateQuery,
+    buildProtectedPagesQuery,
     buildTagMembershipQuery,
     buildTopEditedQuery,
     currentEventTemplatesForWiki,
@@ -511,4 +512,13 @@ test('selectCategoryMembership chunks by page id like the tag lookup does', asyn
     assert.equal(found.has(2), true);
     assert.equal(found.has(3), false);
     assert.equal(found.has(700), true);
+});
+
+test('buildProtectedPagesQuery covers edit protection and pending changes, ignoring expired rows', () => {
+    const { sql, params } = buildProtectedPagesQuery({ pageIds: [1, 2], now: new Date('2026-12-26T00:00:00Z') });
+    assert.match(sql, /pr_type = 'edit'/, 'move protection alone does not stop an edit');
+    assert.match(sql, /flaggedpage_config/);
+    assert.equal((sql.match(/\?/g) || []).length, params.length);
+    assert.deepEqual(params, [1, 2, '20261226000000', 1, 2, '20261226000000']);
+    assert.throws(() => buildProtectedPagesQuery({ pageIds: [] }), TypeError);
 });
