@@ -3,14 +3,14 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-25T10:46:27.087Z",
+    "updated_at": "2026-12-26T10:13:29.118Z",
     "counts": {
       "rows": 454,
-      "scoreable": 221,
+      "scoreable": 227,
       "agreed": 188,
-      "majority": 19,
+      "majority": 25,
       "owner_decided": 15,
-      "needs_owner": 194,
+      "needs_owner": 188,
       "excluded": 39
     }
   },
@@ -10583,7 +10583,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -10644,19 +10644,35 @@
             "input": 40703,
             "output": 1435,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Workflows 3e and 3f employ the deconto21 projections for Antarctica, while workflow 4 employs structured expert-judgment-based projections ( bamber19 ) for both the Greenland and Antarctic ice sheets. ... Workflows 1e–1f and 2e–2f were combined in a p-box to produce the AR6 medium-confidence projections, while workflows 3e–3f and 4 were added for low-confidence projections.",
+            "explanation": "The source describes exactly the methodology behind the 2021 IPCC (AR6) sea-level projections: medium-confidence projections built on state-of-the-art ice-sheet model intercomparison output (ISMIP6, Nowicki et al. 2020, and LARMIP-2, Levermann et al. 2020, described as '16 state-of-the-art ice sheet models'), plus low-confidence additions from DeConto et al. (2021), whose model 'incorporates hydrofracturing of ice shelves and the gravitational instability of marine ice cliffs', and from Bamber et al. (2019) structured expert judgment for both Greenland and Antarctica, all combined before settling on the report's projections. This matches the caption's three steps; the panel positions and axis-scale figures are descriptions of the accompanying image rather than sourced facts.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Workflows 3e and 3f employ the deconto21 projections for Antarctica, while workflow 4 employs structured expert-judgment-based projections ( bamber19 ) for both the Greenland and Antarctic ice sheets. … Workflows 1e–1f and 2e–2f were combined in a p-box to produce the AR6 medium-confidence projections, while workflows 3e–3f and 4 were added for low-confidence projections.",
+            "usage": {
+              "input": 25667,
+              "output": 10436,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
             "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
-            "the independent reading's evidence was not found in the source (partial)"
+            "the independent reading's evidence was not found in the source (partial)",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-04T04:26:17.158Z"
+        "triaged_at": "2026-12-04T04:26:17.158Z",
+        "relabelled_at": "2026-12-26T10:07:39.566Z"
       }
     },
     {
@@ -23722,6 +23738,20 @@
             "input": 7249,
             "output": 853,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Seis votaciones del Congreso aprobaron y luego revalidaron la ley de financiamiento universitario. ... El Ejecutivo se negó a aplicarla ... los tribunales fallaron que el Gobierno debe comenzar a pagar los aumentos para sueldos y becas",
+            "explanation": "The source states that Congress approved and repeatedly revalidated the university financing law — which includes the salary increases that courts ordered the Government to pay — while the Executive vetoed it and refuses to apply it. This matches the claim's content: the increases for university teachers are backed by the national congress, yet the executive power rejects them.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Seis votaciones del Congreso aprobaron y luego revalidaron la ley de financiamiento universitario. … El Ejecutivo se negó a aplicarla … los tribunales fallaron que el Gobierno debe comenzar a pagar los aumentos para sueldos y becas",
+            "usage": {
+              "input": 3542,
+              "output": 11181,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -23733,7 +23763,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:50:27.913Z"
+        "triaged_at": "2026-11-30T13:50:27.913Z",
+        "relabelled_at": "2026-12-26T10:08:21.560Z"
       }
     },
     {
@@ -24879,6 +24910,20 @@
             "input": 7452,
             "output": 729,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Soon after a video emerged, filmed in Germany months earlier, in which Justin counted to 10 in German and spoke lovingly about his German great-grandfather.",
+            "explanation": "The source supports only the German portion of the claim, since it mentions Bieber speaking about his German great-grandfather, which straightforwardly implies German ancestry. However, the interview says nothing about French, Irish, English, or Scottish ancestry, so the rest of the claim is not addressed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Soon after a video emerged, filmed in Germany months earlier, in which Justin counted to 10 in German and spoke lovingly about his German great-grandfather.",
+            "usage": {
+              "input": 4244,
+              "output": 590,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -24890,7 +24935,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-12T18:23:30.200Z"
+        "triaged_at": "2026-12-12T18:23:30.200Z",
+        "relabelled_at": "2026-12-26T10:07:41.861Z"
       }
     },
     {
@@ -25074,7 +25120,7 @@
       "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -25132,18 +25178,34 @@
             "input": 4720,
             "output": 672,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "visible from the waterfront promenade and Harbour Square Park and will remain on display until the week of October 5",
+            "explanation": "The source backs the timing element of the claim, stating the installation \"will remain on display until the week of October 5,\" which is early October. However, it presents this as the article's own reporting and never attributes the timing statement to Waterfront Toronto, so the attribution part of the claim is not supported.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "visible from the waterfront promenade and Harbour Square Park and will remain on display until the week of October 5",
+            "usage": {
+              "input": 2101,
+              "output": 2775,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:50:03.699Z"
+        "triaged_at": "2026-11-30T13:50:03.699Z",
+        "relabelled_at": "2026-12-26T10:07:50.788Z"
       }
     },
     {
@@ -25220,6 +25282,20 @@
             "input": 4780,
             "output": 1028,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "visible from the waterfront promenade and Harbour Square Park and will remain on display until the week of October 5",
+            "explanation": "The source confirms the timing, stating the installation \"will remain on display until the week of October 5,\" which matches \"early October.\" However, it presents this as the article's own reporting rather than a statement attributed to Waterfront Toronto, so the claim's attribution is not directly backed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "visible from the waterfront promenade and Harbour Square Park and will remain on display until the week of October 5",
+            "usage": {
+              "input": 2101,
+              "output": 3041,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -25231,7 +25307,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:50:03.106Z"
+        "triaged_at": "2026-11-30T13:50:03.106Z",
+        "relabelled_at": "2026-12-26T10:08:04.515Z"
       }
     },
     {
@@ -25247,7 +25324,7 @@
       "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -25305,18 +25382,34 @@
             "input": 4724,
             "output": 795,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "This chapter presents the chief diplomatic initiatives of the Lula government since 2003 ... Brazil is an important player at both levels, obviously possessing greater powers of \"intervention\" in South America. But Brazil also shows some degree of leadership in a few multilateral issues (such as trade negotiations)",
+            "explanation": "The retrieved abstract supports only the final sentence of the claim: it describes Lula's diplomatic initiatives since 2003, Brazil's regional role in South America, and its leadership in multilateral trade negotiations (with renewable energy as a global-impact topic). It says nothing about the domestic-policy claims — continued financial policies, Bolsa Família, GDP growth, reduced external debt and inflation, millions escaping poverty, or the first pink wave — so the source backs only part of the cited text.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "This chapter presents the chief diplomatic initiatives of the Lula government since 2003 … Brazil is an important player at both levels, obviously possessing greater powers of \"intervention\" in South America. But Brazil also shows some degree of leadership in a few multilateral issues (such as trade negotiations)",
+            "usage": {
+              "input": 1970,
+              "output": 4190,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:49:56.692Z"
+        "triaged_at": "2026-11-30T13:49:56.692Z",
+        "relabelled_at": "2026-12-26T10:08:38.091Z"
       }
     },
     {
@@ -25417,7 +25510,7 @@
       "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -25475,18 +25568,34 @@
             "input": 4538,
             "output": 856,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "A coalition of dozens of current and former Wyoming state lawmakers filed a petition with the state supreme court on Monday supporting Neely's position.",
+            "explanation": "The source confirms that dozens of current and former Wyoming state lawmakers filed a petition with the state supreme court supporting Neely, which backs the state-lawmaker portion of the claim. However, the article never mentions any federal lawmakers supporting her or filing briefs, so that element of the claim is not addressed by the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "A coalition of dozens of current and former Wyoming state lawmakers filed a petition with the state supreme court on Monday supporting Neely's position.",
+            "usage": {
+              "input": 2042,
+              "output": 1277,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:49:51.995Z"
+        "triaged_at": "2026-11-30T13:49:51.995Z",
+        "relabelled_at": "2026-12-26T10:08:28.221Z"
       }
     },
     {
@@ -25562,6 +25671,20 @@
             "input": 5126,
             "output": 859,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The ethics commission investigated Neely after she told a reporter in 2014 that she wouldn't preside over same-sex marriages.",
+            "explanation": "The source supports the first part of the claim: it states the ethics commission investigated (implying contact after becoming aware of) Neely following her comments to a reporter. However, it says nothing about Neely confirming the commission's information was correct, reiterating that homosexuality is a sin, or comparing it to lying and stealing, so the bulk of the claim is not addressed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "The ethics commission investigated Neely after she told a reporter in 2014 that she wouldn't preside over same-sex marriages.",
+            "usage": {
+              "input": 2127,
+              "output": 1626,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -25573,7 +25696,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-12T18:23:18.670Z"
+        "triaged_at": "2026-12-12T18:23:18.670Z",
+        "relabelled_at": "2026-12-26T10:08:40.660Z"
       }
     },
     {
@@ -25815,6 +25939,20 @@
             "input": 3863,
             "output": 754,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Along with a brief flurry of dogs-in-suits memes, the court's decision unsurprisingly attracted derision from the legal community.",
+            "explanation": "The source backs much of the claim: it quotes Crichton's concurrence and his treatment of the statement as an ambiguous reference to a 'lawyer dog', reports online mocking via dogs-in-suits memes, and cites critical journalists (Elie Mystal at Above the Law, Ed Krayewski at Reason) alongside the author's own criticism. However, it characterizes the internet mockery as only 'a brief flurry' of memes, which hedges the claim's assertion that the concurrence was 'mocked heavily' online.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Along with a brief flurry of dogs-in-suits memes, the court's decision unsurprisingly attracted derision from the legal community.",
+            "usage": {
+              "input": 1573,
+              "output": 10265,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -25826,7 +25964,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:49:38.569Z"
+        "triaged_at": "2026-11-30T13:49:38.569Z",
+        "relabelled_at": "2026-12-26T10:10:02.010Z"
       }
     },
     {
@@ -25991,6 +26130,20 @@
             "input": 4692,
             "output": 871,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Total Locus Wins (Number of fiction wins in parentheses) 43 Gardner Dozois 31 Michael Whelan 24 Ursula K. Le Guin (14) 22 \">F&SF , Neil Gaiman (18), Tor",
+            "explanation": "The Locus Awards tallies table lists Le Guin with 24 total wins, behind only Gardner Dozois (43) and Michael Whelan (31), making her third for total wins. Her 14 fiction wins place her second behind Neil Gaiman's 18 (the other entries between them, F&SF and Tor, are magazines with no fiction-win count), and the archived page dates from after her death, consistent with the claim's framing.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Total Locus Wins (Number of fiction wins in parentheses) 43 Gardner Dozois 31 Michael Whelan 24 Ursula K. Le Guin (14) 22 \">F&SF , Neil Gaiman (18), Tor",
+            "usage": {
+              "input": 2064,
+              "output": 3091,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -26002,7 +26155,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T11:46:45.932Z"
+        "triaged_at": "2026-11-20T11:46:45.932Z",
+        "relabelled_at": "2026-12-26T10:08:56.958Z"
       }
     },
     {
@@ -26167,6 +26321,20 @@
             "input": 4282,
             "output": 870,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "3月18日発売のAKB48の57thシングル(タイトル未定)で、チーム4で16期生の山内瑞葵(18)が初のセンターを務めることが20日、東京・TOKYO DOME CITY HALLで開催中のイベント「リクエストアワー」で発表された。",
+            "explanation": "The article, dated 2020.01.20, confirms that on the 20th (i.e., January 2020) Yamauchi Mizuki was announced as center for AKB48's 57th single, to be released March 18, and that this is her first time as center (初のセンター). However, it explicitly says the single's title was undecided (タイトル未定), so it does not support the specific title \"Shitsuren, Arigatou\" named in the claim.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "3月18日発売のAKB48の57thシングル(タイトル未定)で、チーム4で16期生の山内瑞葵(18)が初のセンターを務めることが20日、東京・TOKYO DOME CITY HALLで開催中のイベント「リクエストアワー」で発表された。",
+            "usage": {
+              "input": 2136,
+              "output": 2317,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -26178,7 +26346,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-12T18:23:12.696Z"
+        "triaged_at": "2026-12-12T18:23:12.696Z",
+        "relabelled_at": "2026-12-26T10:09:11.616Z"
       }
     },
     {
@@ -26429,6 +26598,20 @@
             "input": 3211,
             "output": 1021,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Just five years ago, the company had only 29 trains operating in the UK – its Class 395 Javelin fleet on Southeastern high-speed services. Now that figure is approaching 300",
+            "explanation": "The visible source text supports the rise from 29 to nearly 300 units and Hitachi's prominence in UK rolling stock ('Hitachi is now a major player on the UK rail scene'), though it frames this as five years rather than ten. However, the retrieved text, which is truncated at the subscription paywall, contains nothing about building units in Italy or the Newton Aycliffe factory being at full capacity, so the second sentence of the claim is not addressed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Just five years ago, the company had only 29 trains operating in the UK – its Class 395 Javelin fleet on Southeastern high-speed services. Now that figure is approaching 300",
+            "usage": {
+              "input": 1199,
+              "output": 3000,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -26440,7 +26623,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T11:46:28.223Z"
+        "triaged_at": "2026-11-20T11:46:28.223Z",
+        "relabelled_at": "2026-12-26T10:09:21.798Z"
       }
     },
     {
@@ -26601,6 +26785,20 @@
             "input": 6424,
             "output": 1140,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Elif Eralp, Abgeordnetenhaus-Kandidatin für die Linke in Berlin-Kreuzberg, geht noch einen Schritt weiter. Sie setzt auf Haustürwahlkampf. ... Hier liege der Anteil der Bewohner mit Migrationshintergrund bei weit über 50 Prozent, so die Juristin.",
+            "explanation": "The Deutschlandfunk Kultur report directly confirms the substance of the claim: it describes Elif Eralp's Haustürwahlkampf in Berlin-Kreuzberg near the Kottbusser Tor, where over 50 percent of residents have a migration background, and notes she has personally knocked on hundreds of doors. However, the claim states that 'verschiedene Medien' (various media) reported this, while the cited source is only a single outlet and does not say anything about coverage by multiple media.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Elif Eralp, Abgeordnetenhaus-Kandidatin für die Linke in Berlin-Kreuzberg, geht noch einen Schritt weiter. Sie setzt auf Haustürwahlkampf. … Hier liege der Anteil der Bewohner mit Migrationshintergrund bei weit über 50 Prozent, so die Juristin.",
+            "usage": {
+              "input": 2782,
+              "output": 3242,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -26612,7 +26810,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-12T18:22:58.096Z"
+        "triaged_at": "2026-12-12T18:22:58.096Z",
+        "relabelled_at": "2026-12-26T10:09:44.876Z"
       }
     },
     {
@@ -26769,6 +26968,20 @@
             "input": 9018,
             "output": 1192,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "When the Lawson family moved into the Hill House in 1953, Campbell Lawson called on Margaret for advice about repairs to prevent water penetration ... She noted several issues with the house but the large chimney stack at the west of the house was the most concerning in terms of water ingress.",
+            "explanation": "The source confirms the 1953 consultation by owner Campbell Lawson, Margaret Brodie's finding that the large west chimney stack was the chief water-ingress concern, and the 2019 infra-red thermographic survey revealing areas of damp. However, it does not support the opening sentence's comparison to 'several of Mackintosh's buildings', and it says only that water penetration issues 'plagued the house for decades', not that they existed 'from the outset'.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "When the Lawson family moved into the Hill House in 1953, Campbell Lawson called on Margaret for advice about repairs to prevent water penetration … She noted several issues with the house but the large chimney stack at the west of the house was the most concerning in terms of water ingress.",
+            "usage": {
+              "input": 4667,
+              "output": 4769,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -26780,7 +26993,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-12T18:23:08.999Z"
+        "triaged_at": "2026-12-12T18:23:08.999Z",
+        "relabelled_at": "2026-12-26T10:10:18.792Z"
       }
     },
     {
@@ -26796,7 +27010,7 @@
       "ground_truth": "Not supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -26856,18 +27070,34 @@
             "input": 28515,
             "output": 503,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The source is Chapter 4 of the FHWA Traffic Signal Timing Manual, which covers traffic signal design concepts such as phasing, left-turn display options, and detection. It contains no discussion of committee scope descriptions, facility planning and design as the core of transportation engineering, or the importance of operations planning, logistics, network analysis, financing, and policy analysis. The claim is not addressed anywhere in the source text.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 17134,
+              "output": 414,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Not supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T11:46:15.969Z"
+        "triaged_at": "2026-11-20T11:46:15.969Z",
+        "relabelled_at": "2026-12-26T10:10:04.788Z"
       }
     },
     {
@@ -27107,6 +27337,20 @@
             "input": 3402,
             "output": 873,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "as well as having been adapted into a radio play, two television movies, a popular educational film, an opera, a ballet, a one-act play, and an episode of South Park.",
+            "explanation": "The source confirms that \"The Lottery\" was adapted into a radio play, television productions, film(s), an opera, a ballet, and a one-act play, which matches the general categories in the claim. However, it provides none of the specific details: no 1953 date for the ballet, no 1969 or 1996 dates for the films, no mention of \"live television\" as distinct from television movies, and no attribution of the one-act play to Brainerd Duffield.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "as well as having been adapted into a radio play, two television movies, a popular educational film, an opera, a ballet, a one-act play, and an episode of South Park.",
+            "usage": {
+              "input": 1297,
+              "output": 1160,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -27118,7 +27362,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T11:46:14.093Z"
+        "triaged_at": "2026-11-20T11:46:14.093Z",
+        "relabelled_at": "2026-12-26T10:10:11.869Z"
       }
     },
     {
@@ -27613,6 +27858,20 @@
             "input": 3229,
             "output": 451,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The source discusses development plans for Coliemore harbour, its use as an access point for small boats, the Dalkey Rowing Club and inshore angling, but never mentions swimming, scuba diving or kayaking. The claim's specific activities are not addressed anywhere in the source text.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 1432,
+              "output": 273,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -27624,7 +27883,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-11T19:43:47.076Z"
+        "triaged_at": "2026-12-11T19:43:47.076Z",
+        "relabelled_at": "2026-12-26T10:10:18.129Z"
       }
     },
     {
@@ -27700,6 +27960,20 @@
             "input": 3127,
             "output": 627,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Excellent bathing water results for Coliemore Harbour today, 28 June. The swimming prohibition has been lifted.",
+            "explanation": "The source confirms the harbour is used for swimming: it reports bathing water results and notes a swimming prohibition has been lifted, implying swimming takes place there. However, the source makes no mention of scuba diving or kayaking, so those parts of the claim are not backed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Excellent bathing water results for Coliemore Harbour today, 28 June. The swimming prohibition has been lifted.",
+            "usage": {
+              "input": 1169,
+              "output": 586,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -27711,7 +27985,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-11T19:43:51.078Z"
+        "triaged_at": "2026-12-11T19:43:51.078Z",
+        "relabelled_at": "2026-12-26T10:10:21.485Z"
       }
     },
     {
@@ -27874,6 +28149,20 @@
             "input": 2819,
             "output": 653,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "He later commissioned a new boat called \"Emma\" which now serves as his ferry vessel. ... Dalkey Island (Irish: Deilginis meaning \"Thorny Island\") Services Hours of Operation: 7 days a week, 10am to 6pm.",
+            "explanation": "The source confirms that Ken operates a ferry vessel and a ferry service to Dalkey Island, which backs the Dalkey Island end of the claimed route. However, the page never mentions Coliemore Harbour or any mainland departure point, so the specific route stated in the claim is only partially backed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "He later commissioned a new boat called \"Emma\" which now serves as his ferry vessel. … Dalkey Island (Irish: Deilginis meaning \"Thorny Island\") Services Hours of Operation: 7 days a week, 10am to 6pm.",
+            "usage": {
+              "input": 1043,
+              "output": 2621,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -27885,7 +28174,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-11T19:43:39.094Z"
+        "triaged_at": "2026-12-11T19:43:39.094Z",
+        "relabelled_at": "2026-12-26T10:10:38.079Z"
       }
     },
     {
@@ -27962,6 +28252,20 @@
             "input": 5413,
             "output": 750,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Michael W. Flamm is professor of history at Ohio Wesleyan University and author of the forthcoming “In the Heat of the Summer: From the Harlem Riot of 1964 to the War on Crime and America’s Prison Crisis.”",
+            "explanation": "The source confirms Flamm is a historian (professor of history at Ohio Wesleyan University) and an author, and his cited book on the 1964 Harlem riot and the war on crime implies work on post-1945 US political history. However, it says nothing about his birth date (April 10, 1964) and does not state what he is 'best known' for, so only part of the claim is backed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Michael W. Flamm is professor of history at Ohio Wesleyan University and author of the forthcoming “In the Heat of the Summer: From the Harlem Riot of 1964 to the War on Crime and America’s Prison Crisis.”",
+            "usage": {
+              "input": 2580,
+              "output": 1148,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -27973,7 +28277,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T08:09:21.579Z"
+        "triaged_at": "2026-11-20T08:09:21.579Z",
+        "relabelled_at": "2026-12-26T10:10:30.104Z"
       }
     },
     {
@@ -28138,6 +28443,20 @@
             "input": 4736,
             "output": 751,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Michael W. Flamm, a historian at Ohio Wesleyan University. Flamm is the author of multiple books, including Law and Order: Street Crime, Civil Unrest, and the Crisis of Liberalism in the 1960s and In the Heat of the Summer: The New York Riots of 1964 and the War on Crime",
+            "explanation": "The source confirms Flamm is a historian and an author whose books deal with 1960s US law-and-order politics and the 1964 New York riots, consistent with post-1945 United States political history. However, it never mentions his birth date (April 10, 1964) and does not state that he is 'best known for' this work, so part of the claim is unbacked.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Michael W. Flamm, a historian at Ohio Wesleyan University. Flamm is the author of multiple books, including Law and Order: Street Crime, Civil Unrest, and the Crisis of Liberalism in the 1960s and In the Heat of the Summer: The New York Riots of 1964 and the War on Crime",
+            "usage": {
+              "input": 2194,
+              "output": 2757,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -28149,7 +28468,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-11T19:43:30.335Z"
+        "triaged_at": "2026-12-11T19:43:30.335Z",
+        "relabelled_at": "2026-12-26T10:10:39.141Z"
       }
     },
     {
@@ -28225,6 +28545,20 @@
             "input": 4171,
             "output": 632,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Professor Flamm is a proud Minnesotan and avid fan of the Twins, Vikings, and Timberwolves.",
+            "explanation": "The source confirms that Flamm is a Minnesotan and an avid fan of the Twins, Vikings, and Timberwolves, which backs the fandom portion of the claim. However, it says nothing about him being born in New York City or being raised in Northfield, Minnesota, so those parts of the claim are not supported by this source.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Professor Flamm is a proud Minnesotan and avid fan of the Twins, Vikings, and Timberwolves.",
+            "usage": {
+              "input": 1775,
+              "output": 685,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -28236,7 +28570,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-11T19:43:27.538Z"
+        "triaged_at": "2026-12-11T19:43:27.538Z",
+        "relabelled_at": "2026-12-26T10:10:40.933Z"
       }
     },
     {
@@ -28313,6 +28648,20 @@
             "input": 4174,
             "output": 581,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "After college he spent five years as a high school history teacher in New Jersey and New York.",
+            "explanation": "The source confirms that Flamm was a high school history teacher in New Jersey and New York for five years, which is consistent with the claim's 1986–1991 span. However, it does not name Rumson-Fair Haven High School or Scarsdale High School, does not give the specific years, and does not mention teaching government, so the specific details of the claim are not backed by this source.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "After college he spent five years as a high school history teacher in New Jersey and New York.",
+            "usage": {
+              "input": 1787,
+              "output": 984,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -28324,7 +28673,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-11T19:43:23.028Z"
+        "triaged_at": "2026-12-11T19:43:23.028Z",
+        "relabelled_at": "2026-12-26T10:10:46.737Z"
       }
     },
     {
@@ -28591,7 +28941,7 @@
       "ground_truth": "Not supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -28653,18 +29003,34 @@
             "input": 3578,
             "output": 1079,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "A Malindi court on Monday allowed the police to detain a pastor and 20 of his followers for 15 days in a case where they are accused of indoctrinating children with extreme religious teachings. ... Detectives have been digging up mass graves in a probe into a cult led by Paul Mackenzie.",
+            "explanation": "The article, archived on 22 April 2023 and referencing the Kilifi mass-grave cult probe, describes Mackenzie's 2023 detention after 73 children were rescued from his church amid allegations of denying them education. This is a different, later detention than the one the claim dates to 2017, so the source's timeline contradicts the claim's date.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "A Malindi court on Monday allowed the police to detain a pastor and 20 of his followers for 15 days in a case where they are accused of indoctrinating children with extreme religious teachings. … Detectives have been digging up mass graves in a probe into a cult led by Paul Mackenzie.",
+            "usage": {
+              "input": 1479,
+              "output": 4957,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Not supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor NOT SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor NOT SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-11T19:43:16.395Z"
+        "triaged_at": "2026-12-11T19:43:16.395Z",
+        "relabelled_at": "2026-12-26T10:11:12.246Z"
       }
     },
     {
@@ -29157,6 +29523,20 @@
             "input": 2618,
             "output": 399,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The article attributes the bombing to \"Irish Republican Army terrorists\" but never reports that the IRA claimed responsibility for it, nor does it mention any timing such as five hours after the attack. The specific claim about when the IRA claimed responsibility is not addressed anywhere in the retrieved text.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 922,
+              "output": 680,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -29168,7 +29548,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:48:23.661Z"
+        "triaged_at": "2026-11-19T11:48:23.661Z",
+        "relabelled_at": "2026-12-26T10:10:51.976Z"
       }
     },
     {
@@ -30165,6 +30546,20 @@
             "input": 35851,
             "output": 1127,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The HLR is queried, for example, if the MSC wants to establish a connection to a mobile subscriber. In this case, the HLR returns the information about the current location of the subscriber. ... There is usually a 1:1 or 1:N relationship in the HLR between the IMSI and the MSISDN.",
+            "explanation": "The retrieved excerpt backs the opening of the claim: a switching center handling a call to a mobile subscriber queries the HLR, which returns the subscriber's current location, and the HLR holds the IMSI–MSISDN mapping. However, it never names the GMSC in prose (only a 'G-MSC' figure label) and says nothing about the HLR sending the MSC/VLR a request to allocate a roaming number (MSRN) containing the called subscriber's IMSI, so the final step of the claim is unsupported.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "The HLR is queried, for example, if the MSC wants to establish a connection to a mobile subscriber. In this case, the HLR returns the information about the current location of the subscriber. … There is usually a 1:1 or 1:N relationship in the HLR between the IMSI and the MSISDN.",
+            "usage": {
+              "input": 22865,
+              "output": 7664,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -30176,7 +30571,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T11:46:09.190Z"
+        "triaged_at": "2026-11-20T11:46:09.190Z",
+        "relabelled_at": "2026-12-26T10:11:42.722Z"
       }
     },
     {
@@ -30252,6 +30648,20 @@
             "input": 35764,
             "output": 913,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved excerpt (Sections 1.1–1.7.5 of Sauter's 'From GSM to LTE') discusses GSM architecture, SS-7, the MSC, VLR, HLR, IMSI and MSISDN, but never mentions the MSRN (Mobile Station Roaming Number) or the described routing scheme. The closest passage only says the HLR 'returns the information about the current location of the subscriber' when queried, which does not state that the serving MSC/VLR allocates an MSRN, passes it via the HLR to the gateway MSC, or that this applies to national and international roaming. Since the retrieved text does not address the claim, it is not supported.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 22860,
+              "output": 2321,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -30263,7 +30673,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T11:46:03.728Z"
+        "triaged_at": "2026-11-20T11:46:03.728Z",
+        "relabelled_at": "2026-12-26T10:12:00.845Z"
       }
     },
     {
@@ -30339,6 +30750,20 @@
             "input": 38827,
             "output": 800,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved portion of the textbook contains only the title pages, table of contents, preface, and Lectures 0–2 (on general network models and fixed telephone networks), ending mid-sentence in Lecture 2. The MSRN material appears only as a table-of-contents entry («15.2.4. Номер MSRN»), with no text describing how the serving MSC/VLR derives the IMSI and subscriber record from an MSRN, returns it to the free-number pool, or begins searching for the mobile terminal. The retrieved source therefore does not address the claim.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 25985,
+              "output": 1834,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -30350,7 +30775,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T11:45:56.753Z"
+        "triaged_at": "2026-11-20T11:45:56.753Z",
+        "relabelled_at": "2026-12-26T10:12:16.368Z"
       }
     },
     {
