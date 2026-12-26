@@ -6037,7 +6037,7 @@ async function callClaudeAPI({ apiKey, model, systemPrompt, userContent, maxToke
 }
 
 async function callGeminiAPI({ apiKey, model, systemPrompt, userContent, maxTokens = 2048, temperature = 0.1, useStructuredPrompt = true }) {
-    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
     // useStructuredPrompt:true (default) uses Gemini's proper systemInstruction
     // + contents shape; the userscript and CLI have always used this.
@@ -6063,9 +6063,11 @@ async function callGeminiAPI({ apiKey, model, systemPrompt, userContent, maxToke
         responseMimeType: 'application/json'
     };
 
+    const headers = { 'Content-Type': 'application/json' };
+    if (apiKey) headers['x-goog-api-key'] = apiKey;
     const response = await fetch(API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(requestBody)
     });
 
@@ -6876,9 +6878,17 @@ function buildFeedbackPayload(fields = {}) {
 function nowikiWrap(text) {
     const s = String(text ?? '')
         .replace(/<\s*\/?\s*nowiki\s*\/?\s*>/gi, '')
+        // Removing a tag can join two fragments into a new closing tag.
+        // Escape any such tag in one pass, without stripping text again.
+        .replace(/<(?=\s*\/?\s*nowiki\b)/gi, '&lt;')
         .replace(/\s+/g, ' ')
         .trim();
     return s ? `<nowiki>${s}</nowiki>` : '';
+}
+
+// Both the heading and the trailing HTML comment identify the same check.
+function talkCheckId(id) {
+    return String(id ?? '').replace(/[^\w-]/g, '').replace(/-{2,}/g, '-') || 'unknown';
 }
 
 // MediaWiki titles cannot contain = < > [ ] { } | # _, so an article title is
@@ -6895,7 +6905,7 @@ function nowikiWrap(text) {
 function buildTalkSectionTitle({ articleTitle, citationNumber, checkId } = {}) {
     const title = String(articleTitle ?? '').replace(/\s+/g, ' ').trim() || 'Unknown article';
     const num = String(citationNumber ?? '').replace(/[^\w.,\s-]/g, '').replace(/\s+/g, ' ').trim();
-    const id = String(checkId ?? 'unknown').replace(/[^\w-]/g, '') || 'unknown';
+    const id = talkCheckId(checkId);
     return `Feedback: ${title}${num ? `, citation ${num}` : ''}, check ${id}`;
 }
 
@@ -6958,11 +6968,17 @@ function buildTalkSectionBody(fields = {}) {
     } = fields;
 
     const clean = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+    // Leave ordinary numbers and verdicts readable in the edit box.
+    // A citation label comes from the article and a verdict from the model.
+    const inlineText = value => {
+        const text = clean(value);
+        return /^[A-Za-z0-9 .,()-]*$/.test(text) ? text : nowikiWrap(text);
+    };
     const label = clean(articleTitle) || clean(articleUrl);
     const toolLines = [];
 
     if (articleUrl && label) {
-        const cite = clean(citationNumber);
+        const cite = inlineText(citationNumber);
         // The revision is what makes the report reproducible, and it belongs
         // on the Article line because it is a property of the article, not of
         // the check: the plain link goes to whatever the page says today, so
@@ -6988,7 +7004,7 @@ function buildTalkSectionBody(fields = {}) {
         const by = [clean(providerName), clean(model)].filter(Boolean).join(', ');
         const ver = clean(scriptVersion);
         const made = [by, ver ? `Source Verifier ${ver}` : ''].filter(Boolean).join('; ');
-        toolLines.push(`* '''Tool's verdict:''' ${clean(verdict)}${made ? ` (${made})` : ''}`);
+        toolLines.push(`* '''Tool's verdict:''' ${inlineText(verdict)}${made ? ` (${made})` : ''}`);
     }
     const claim = nowikiWrap(claimText);
     if (claim) toolLines.push(`* '''Claim checked:''' ${claim}`);
@@ -7017,7 +7033,7 @@ function buildTalkSectionBody(fields = {}) {
     // signature is safe to preload here and only here.
     blocks.push(
         `'''${EDITOR_EXPLANATION_LABEL}:''' <!-- Write your explanation here, before the signature, then publish. --> ${SIGNATURE}`,
-        `<!-- source-verifier check: ${checkId ?? 'unknown'} -->`,
+        `<!-- source-verifier check: ${talkCheckId(checkId)} -->`,
     );
 
     return blocks.join('\n\n');
@@ -8830,6 +8846,7 @@ function useToolforgeSourceFetcher() {
             this.buttons = {};
             this.activeClaim = null;
             this.activeSource = null;
+            this.activeSourceTruncated = false;
             this.activeSourceUrl = null;
             // The clicked citation's footnote text, for the prompt (see
             // core/prompts.js's generateUserPrompt()).
@@ -8915,11 +8932,7 @@ function useToolforgeSourceFetcher() {
         }
         
         getCurrentApiKey() {
-            const provider = this.providers[this.currentProvider];
-            if (provider.builtInKey) {
-                return provider.builtInKey;
-            }
-            return localStorage.getItem(provider.storageKey);
+            return this.apiKeyFor(this.currentProvider);
         }
         
         setCurrentApiKey(key) {
@@ -11247,6 +11260,7 @@ function useToolforgeSourceFetcher() {
         }
         
         async handleReferenceClick(refElement) {
+            let fetchId;
             try {
                 // When in report mode, don't switch to single-citation view.
                 // Instead, scroll to the matching report card if one exists.
@@ -11293,6 +11307,11 @@ function useToolforgeSourceFetcher() {
                 this.highlightClaim(refElement, claim);
                 refElement.parentElement.classList.add('verifier-active');
                 
+                // Even a citation with no fetchable URL owns its own source.
+                // Discard pending fetches and PDF reads for the previous one.
+                fetchId = ++this.currentFetchId;
+                this.activeSource = null;
+                this.activeSourceTruncated = false;
                 this.activeClaim = claim;
                 this.activeCitationNumber = refElement.textContent.replace(/[\[\]]/g, '').trim() || null;
                 this.activeRefElement = refElement;
@@ -11306,6 +11325,7 @@ function useToolforgeSourceFetcher() {
                 const refUrl = this.extractReferenceUrl(refElement);
                 this.activeSourceUrl = refUrl;
                 this.activeCitationText = extractReferenceText(refElement, document);
+                this.updateButtonVisibility();
                 
                 if (!refUrl) {
                     this.showSourceTextInput();
@@ -11321,10 +11341,9 @@ function useToolforgeSourceFetcher() {
                 }
 
                 this.hideSourceTextInput();
-                this.activeSource = null;
-                this.updateButtonVisibility();
-                this.updateStatus(this.t('Fetching source content...'));
-                const fetchId = ++this.currentFetchId;
+                const fetching = this.t('Fetching source content...');
+                document.getElementById('verifier-source-text').textContent = fetching;
+                this.updateStatus(fetching);
                 const pageNum = this.extractPageNumber(refElement);
                 const fetchResult = await this.fetchSourceContent(refUrl, pageNum);
 
@@ -11352,7 +11371,8 @@ function useToolforgeSourceFetcher() {
                 const contentFetched = sourceInfo.includes('Source Content:');
                 const pdfMatch = sourceInfo.match(/PDF: (\d+) pages/);
                 const pageMatch = sourceInfo.match(/\(extracted page (\d+)\)/);
-                const isTruncated = sourceInfo.includes('\nTruncated: true');
+                const metadata = sourceInfo.split('\n\nSource Content:', 1)[0];
+                this.activeSourceTruncated = metadata.includes('\nTruncated: true');
 
                 if (urlMatch) {
                     let statusHtml;
@@ -11366,12 +11386,13 @@ function useToolforgeSourceFetcher() {
                     } else {
                         statusHtml = `<em>${this.t('Content will be fetched by AI during verification.')}</em>`;
                     }
-                    const truncationHtml = isTruncated
+                    const truncationHtml = this.activeSourceTruncated
                         ? `<div class="verifier-truncation-warning">${this.t('⚠ The source is long and can only be checked partially.')}</div>`
                         : '';
+                    const safeUrl = this.escapeHtml(urlMatch[1]);
                     sourceElement.innerHTML = `
                         <strong>${this.t('Source URL:')}</strong><br>
-                        <a href="${urlMatch[1]}" target="_blank" style="word-break: break-all;">${urlMatch[1]}</a><br><br>
+                        <a href="${safeUrl}" target="_blank" style="word-break: break-all;">${safeUrl}</a><br><br>
                         ${statusHtml}
                         ${truncationHtml}
                     `;
@@ -11384,6 +11405,7 @@ function useToolforgeSourceFetcher() {
                 this.updateStatus(this.t(contentFetched ? 'Source fetched. Ready to verify.' : 'Ready to verify claim against source'));
                 
             } catch (error) {
+                if (fetchId !== undefined && fetchId !== this.currentFetchId) return;
                 console.error('Error handling reference click:', error);
                 this.updateStatus(this.t('Error: {message}', { message: error.message }), true);
             }
@@ -11459,26 +11481,40 @@ function useToolforgeSourceFetcher() {
             }
 
             this.activeSource = `Manual source text:\n\n${text}`;
+            this.activeSourceTruncated = wasTrimmed;
             const preview = `${text.substring(0, 200)}${text.length > 200 ? '...' : ''}`;
-            const truncationHtml = wasTrimmed
-                ? `<div class="verifier-truncation-warning">${this.t('⚠ The source is long and can only be checked partially.')}</div>`
-                : '';
-            document.getElementById('verifier-source-text').innerHTML = `<strong>${this.t('Manual Source Text:')}</strong><br><em>${preview}</em>${truncationHtml}`;
+            const sourceTextEl = document.getElementById('verifier-source-text');
+            sourceTextEl.textContent = '';
+            const labelEl = document.createElement('strong');
+            labelEl.textContent = this.t('Manual Source Text:');
+            const previewEl = document.createElement('em');
+            previewEl.textContent = preview;
+            sourceTextEl.append(labelEl, document.createElement('br'), previewEl);
+            if (wasTrimmed) {
+                const warnEl = document.createElement('div');
+                warnEl.className = 'verifier-truncation-warning';
+                warnEl.textContent = this.t('⚠ The source is long and can only be checked partially.');
+                sourceTextEl.append(warnEl);
+            }
             this.sourceInputForOverride = false;
             this.hideSourceTextInput();
             this.updateButtonVisibility();
             this.updateStatus(wasTrimmed
                 ? this.t('Source text loaded (trimmed to {count} characters). Ready to verify.', { count: MAX_MANUAL_SOURCE_CHARS.toLocaleString() })
                 : this.t('Source text loaded. Ready to verify.'));
+            // A paste supersedes any fetch or PDF read still in progress.
+            this.currentFetchId++;
         }
 
         cancelManualSourceText() {
+            this.currentFetchId++;
             const wasOverride = this.sourceInputForOverride;
             this.sourceTextInput.setValue('');
             this.sourceInputForOverride = false;
             this.hideSourceTextInput();
             if (!wasOverride) {
                 this.activeSource = null;
+                this.activeSourceTruncated = false;
                 document.getElementById('verifier-source-text').textContent = this.t('No source loaded.');
             }
             this.updateButtonVisibility();
@@ -11516,16 +11552,30 @@ function useToolforgeSourceFetcher() {
         // selectable text (e.g. scanned/image-only), which the caller surfaces
         // as a "paste the passage instead" message rather than sending blanks.
         async extractPdfText(file) {
+            const fetchId = this.currentFetchId;
             const pdfjsLib = await this.ensurePdfJs();
+            if (fetchId !== this.currentFetchId) return '';
             const data = new Uint8Array(await file.arrayBuffer());
-            const pdf = await pdfjsLib.getDocument({ data }).promise;
-            const pages = [];
-            for (let i = 1; i <= pdf.numPages; i++) {
-                const page = await pdf.getPage(i);
-                const content = await page.getTextContent();
-                pages.push(content.items.map(item => item.str).join(' '));
+            // Disable dynamic evaluation in the pinned PDF.js build (CVE-2024-4367).
+            const task = pdfjsLib.getDocument({ data, isEvalSupported: false });
+            try {
+                const pdf = await task.promise;
+                let text = '';
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    if (fetchId !== this.currentFetchId) return '';
+                    const page = await pdf.getPage(i);
+                    const content = await page.getTextContent();
+                    const pageText = content.items.map(item => item.str).join(' ');
+                    page.cleanup();
+                    text = text ? text + '\n\n' + pageText : pageText.trimStart();
+                    // Keep the excess so loadManualSourceText can warn. Empty
+                    // pages and trailing whitespace alone don't mean a cut.
+                    if (text.length > MAX_MANUAL_SOURCE_CHARS && text.trimEnd().length > MAX_MANUAL_SOURCE_CHARS) break;
+                }
+                return text.trimEnd();
+            } finally {
+                await task.destroy();
             }
-            return pages.join('\n\n').trim();
         }
 
         // Wire an uploaded PDF into the existing manual-source-text pipeline:
@@ -11538,17 +11588,22 @@ function useToolforgeSourceFetcher() {
                 this.updateStatus(this.t('Please choose a PDF file.'), true);
                 return;
             }
+            const fetchId = ++this.currentFetchId;
             this.updateStatus(this.t('Reading {name}…', { name: file.name }));
             try {
                 const text = await this.extractPdfText(file);
+                if (fetchId !== this.currentFetchId) return;
                 if (!text) {
                     this.updateStatus(this.t('This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.'), true);
                     return;
                 }
                 this.sourceTextInput.setValue(text);
                 this.loadManualSourceText();
-                this.updateStatus(this.t('Loaded text from {name}. Ready to verify.', { name: file.name }));
+                if (!this.activeSourceTruncated) {
+                    this.updateStatus(this.t('Loaded text from {name}. Ready to verify.', { name: file.name }));
+                }
             } catch (error) {
+                if (fetchId !== this.currentFetchId) return;
                 console.error('PDF extraction failed:', error);
                 this.updateStatus(this.t('Could not read that PDF: {message}. Try pasting the text instead.', { message: error.message }), true);
             }
@@ -12839,9 +12894,12 @@ function useToolforgeSourceFetcher() {
         }
 
         escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         // The revision the check ran against, recorded so a logged verdict or
@@ -13139,7 +13197,7 @@ function useToolforgeSourceFetcher() {
             const severity = await this.assessSeverity({
                 claimText: this.activeClaim,
                 sourceInfo: this.activeSource,
-                sourceTruncated: (this.activeSource || '').includes('\nTruncated: true'),
+                sourceTruncated: this.activeSourceTruncated,
                 verdict: parsed.verdict,
                 reasonType: parsed.reason_type,
                 articleTitle: this.reportArticleTitle(),
@@ -14034,8 +14092,7 @@ function useToolforgeSourceFetcher() {
             return uncitedModelFor(this.currentProvider);
         }
 
-        // A provider's key as getCurrentApiKey() reads the current one's:
-        // built in, stored, or none for a keyless provider.
+        // Providers without a storage key must not read localStorage["null"].
         apiKeyFor(providerId) {
             const provider = this.providers[providerId];
             if (!provider) return null;
