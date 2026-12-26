@@ -44,6 +44,17 @@ the number in a revision's "permanent link" is its `REVISION`.
 
 ## Versions
 
+### 4.1 (2026-12-26)
+
+Verdicts: unchanged from 4.0.
+Pin: not recorded yet.
+
+The wikitext report is easier to work from. Each row now shows the claim that
+was checked, and the citation number links to the place in the text where the
+source is cited. It used to link to the footnote, which doesn't say which claim
+is meant when a source is cited several times. Reports saved before this
+version keep their old text.
+
 ### 4.0 (2026-12-15)
 
 Verdicts: prompt v4, Lift Wing Qwen3.8-27B by default.

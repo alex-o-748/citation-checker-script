@@ -329,8 +329,8 @@ export const FR_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'Ceci est une vérification expérimentale des sources de l’article par [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Les résultats sont à prendre avec précaution : tenez compte de ses [[:en:User:Alaexis/AI_Source_Verification#Limitations|limites]] et n’hésitez pas à laisser un retour sur [[:en:User_talk:Alaexis/AI_Source_Verification|la page de discussion de l’outil]].',
     'Revision checked: ': 'Révision vérifiée : ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! Verdict !! Source !! Citation !! Commentaires',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Affirmation !! Verdict !! Source !! Citation !! Commentaires',
     '{{tick}} Supported': '{{Oui-}} Confirmée',
     '{{bang}} Partially supported': 'Partiellement confirmée',
     '{{cross}} Not supported': '{{Non-}} Non confirmée',
@@ -777,8 +777,8 @@ export const ES_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'Esta es una comprobación experimental de las fuentes del artículo hecha por [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Conviene tomarla con cautela y tener en cuenta sus [[:en:User:Alaexis/AI_Source_Verification#Limitations|limitaciones]]; los comentarios son bienvenidos en [[:en:User_talk:Alaexis/AI_Source_Verification|la página de discusión]].',
     'Revision checked: ': 'Revisión comprobada: ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! Veredicto !! Fuente !! Cita !! Comentarios',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Afirmación !! Veredicto !! Fuente !! Cita !! Comentarios',
     '{{tick}} Supported': '{{tick}} Respaldada',
     '{{bang}} Partially supported': '{{bang}} Parcialmente respaldada',
     '{{cross}} Not supported': '{{cross}} No respaldada',
@@ -1221,8 +1221,8 @@ export const RU_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'Это экспериментальная проверка источников статьи инструментом [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Относитесь к результатам с осторожностью, учитывайте его [[:en:User:Alaexis/AI_Source_Verification#Limitations|ограничения]] и не стесняйтесь оставлять отзывы на [[:en:User_talk:Alaexis/AI_Source_Verification|странице обсуждения]].',
     'Revision checked: ': 'Проверенная версия: ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! Вердикт !! Источник !! Цитата !! Комментарии',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Утверждение !! Вердикт !! Источник !! Цитата !! Комментарии',
     '{{tick}} Supported': '{{tick}} Подтверждено',
     '{{bang}} Partially supported': '{{bang}} Частично подтверждено',
     '{{cross}} Not supported': '{{cross}} Не подтверждено',
@@ -1674,8 +1674,8 @@ export const HE_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'זוהי בדיקה ניסיונית של מקורות הערך באמצעות [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. יש להתייחס אליה בזהירות ולהביא בחשבון את [[:en:User:Alaexis/AI_Source_Verification#Limitations|מגבלותיה]]. משוב יתקבל בברכה ב[[:en:User_talk:Alaexis/AI_Source_Verification|דף השיחה]].',
     'Revision checked: ': 'הגרסה שנבדקה: ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! קביעה !! מקור !! ציטוט !! הערות',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! טענה !! קביעה !! מקור !! ציטוט !! הערות',
     '{{tick}} Supported': '✓ נתמכת',
     '{{bang}} Partially supported': '⚠ נתמכת חלקית',
     '{{cross}} Not supported': '✗ לא נתמכת',
@@ -2089,8 +2089,8 @@ export const NL_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'Dit is een experimentele controle van de artikelbronnen door [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Gebruik de resultaten met voorzichtigheid, houd rekening met de [[:en:User:Alaexis/AI_Source_Verification#Limitations|beperkingen]] en laat gerust feedback achter op de [[:en:User_talk:Alaexis/AI_Source_Verification|overlegpagina]].',
     'Revision checked: ': 'Gecontroleerde versie: ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! Oordeel !! Bron !! Citaat !! Opmerkingen',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Bewering !! Oordeel !! Bron !! Citaat !! Opmerkingen',
     '{{tick}} Supported': '{{tick}} Ondersteund',
     '{{bang}} Partially supported': '{{bang}} Gedeeltelijk ondersteund',
     '{{cross}} Not supported': '{{cross}} Niet ondersteund',
@@ -2523,8 +2523,8 @@ export const PL_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'To eksperymentalne sprawdzenie źródeł artykułu wykonane przez [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Należy traktować je ostrożnie, pamiętając o jego [[:en:User:Alaexis/AI_Source_Verification#Limitations|ograniczeniach]]. Uwagi można zostawić na [[:en:User_talk:Alaexis/AI_Source_Verification|stronie dyskusji]].',
     'Revision checked: ': 'Sprawdzona wersja: ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! Ocena !! Źródło !! Cytat !! Komentarz',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Stwierdzenie !! Ocena !! Źródło !! Cytat !! Komentarz',
     '{{tick}} Supported': '✓ Potwierdzone',
     '{{bang}} Partially supported': '⚠ Częściowo potwierdzone',
     '{{cross}} Not supported': '✗ Niepotwierdzone',
