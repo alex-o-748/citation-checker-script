@@ -3,14 +3,14 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-26T10:13:29.118Z",
+    "updated_at": "2026-12-27T10:32:41.348Z",
     "counts": {
       "rows": 454,
-      "scoreable": 227,
+      "scoreable": 230,
       "agreed": 188,
-      "majority": 25,
+      "majority": 28,
       "owner_decided": 15,
-      "needs_owner": 188,
+      "needs_owner": 185,
       "excluded": 39
     }
   },
@@ -27603,6 +27603,20 @@
             "input": 8773,
             "output": 672,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "But today's parasite, also a fluke, does something slightly different. ... Unlike most other trematodes that penetrate and embed themselves inside the host's body, Philophthalmus attaches itself to hard surfaces",
+            "explanation": "The source confirms that Philophthalmus is a fluke (trematode), and the use of \"Philophthalmus sp.\" implies it is a genus name. However, the source never mentions the family Philophthalmidae (嗜眼科), so the taxonomic family assignment in the claim is not addressed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "But today's parasite, also a fluke, does something slightly different. … Unlike most other trematodes that penetrate and embed themselves inside the host's body, Philophthalmus attaches itself to hard surfaces",
+            "usage": {
+              "input": 5378,
+              "output": 382,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -27614,7 +27628,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T08:09:29.917Z"
+        "triaged_at": "2026-11-20T08:09:29.917Z",
+        "relabelled_at": "2026-12-27T10:23:08.212Z"
       }
     },
     {
@@ -29623,6 +29638,20 @@
             "input": 16424,
             "output": 1342,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "no such sum shall be applied for the provision or maintenance of any church, chapel, or other place of religious worship or observance ... notwithstanding that those colleges are not dissolved",
+            "explanation": "Section 7(4) of the Act directly supports the second sentence, forbidding parliamentary grants from being applied to any \"church, chapel, or other place of religious worship or observance\". However, the Act nowhere mentions 1911, and it dissolves only Queen's College Belfast (as from an unspecified \"appointed day\"), explicitly stating that the Cork and Galway colleges \"are not dissolved\" but continue as constituent colleges, so it does not support the claim that the Queen's Colleges ceased as legal entities in 1911.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "no such sum shall be applied for the provision or maintenance of any church, chapel, or other place of religious worship or observance … notwithstanding that those colleges are not dissolved",
+            "usage": {
+              "input": 9959,
+              "output": 12200,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -29634,7 +29663,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-11T19:42:55.591Z"
+        "triaged_at": "2026-12-11T19:42:55.591Z",
+        "relabelled_at": "2026-12-27T10:25:06.724Z"
       }
     },
     {
@@ -30852,6 +30882,20 @@
             "input": 35627,
             "output": 1024,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved excerpt from Sauter's 'From GSM to LTE' covers GSM architecture, SS-7 signaling, the NSS, and the base station subsystem, but nowhere mentions the MSRN (Mobile Station Roaming Number) or the scenario in which the gateway MSC and serving MSC are the same node. The only reference to a gateway MSC is the label 'G-MSC' in Figure 1.9, with no discussion of call routing via a returned roaming number. Since the retrieved text does not address the claim at all, it cannot support it.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 22819,
+              "output": 823,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -30863,7 +30907,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T11:45:44.213Z"
+        "triaged_at": "2026-11-20T11:45:44.213Z",
+        "relabelled_at": "2026-12-27T10:23:16.029Z"
       }
     },
     {
@@ -30939,6 +30984,20 @@
             "input": 38910,
             "output": 987,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved portion of this textbook (Goldstein, Sokolov, Yanovsky, 'Сети связи') contains only the front matter, table of contents, and the beginning of Lecture 2 on PSTN structure; it is cut off well before the mobile-network lectures. The table of contents merely lists a section heading '15.2.4. Номер MSRN', but the actual text defining MSRN as a temporary roaming number assigned by the VLR at the HLR's request for routing incoming calls in GSM is not present in the retrieved source. Therefore the retrieved source does not address the claim.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 26007,
+              "output": 1097,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -30950,7 +31009,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T11:45:44.656Z"
+        "triaged_at": "2026-11-20T11:45:44.656Z",
+        "relabelled_at": "2026-12-27T10:23:26.798Z"
       }
     },
     {
@@ -31273,6 +31333,20 @@
             "input": 4680,
             "output": 998,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Neutral Ireland saw no reason to fight against Hitler's Germany alongside Britain in 1939 ... she estimates that 99,997 Irishmen volunteered, with the number divided almost evenly between the North and the South.",
+            "explanation": "The source confirms Ireland's official neutrality during World War II and, by estimating 99,997 volunteers split almost evenly between North and South, plainly implies roughly 50,000 men from the Irish state itself served in British forces. However, it says nothing about clandestine assistance to the Allies or planning for the potential defence of Northern Ireland, so that portion of the claim is not addressed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Neutral Ireland saw no reason to fight against Hitler's Germany alongside Britain in 1939 … she estimates that 99,997 Irishmen volunteered, with the number divided almost evenly between the North and the South.",
+            "usage": {
+              "input": 2086,
+              "output": 2826,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -31284,7 +31358,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:47:25.483Z"
+        "triaged_at": "2026-11-19T11:47:25.483Z",
+        "relabelled_at": "2026-12-27T10:23:52.907Z"
       }
     },
     {
@@ -31697,6 +31772,20 @@
             "input": 3444,
             "output": 606,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "la Constitution a été écrite à une époque où l'on croyait cette différence réelle, parce que notre pensée véhiculait des affirmations scientifiques qui, depuis, se sont révélées fausses.",
+            "explanation": "The source directly backs the first sentence: the Constitution was written at a time when racial difference was believed real, on the basis of scientific claims later shown false, and it treats religion as a pertinent distinction of a different nature (a real difference of conviction) from race. However, the retrieved text never states that race and religion are frequently at the origin of discriminations, nor does it compare them to political opinions or languages, so the claim's stated rationale for their presence in the list is not backed by the source.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "la Constitution a été écrite à une époque où l'on croyait cette différence réelle, parce que notre pensée véhiculait des affirmations scientifiques qui, depuis, se sont révélées fausses.",
+            "usage": {
+              "input": 1390,
+              "output": 4781,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -31708,7 +31797,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:47:13.182Z"
+        "triaged_at": "2026-11-19T11:47:13.182Z",
+        "relabelled_at": "2026-12-27T10:24:08.453Z"
       }
     },
     {
@@ -31809,7 +31899,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -31867,18 +31957,34 @@
             "input": 26656,
             "output": 868,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Tarski's definition of truth, as Tarski explained to Popper, allows for non-proven but still true sentences. ... he could claim that theories could be true even though there was no proof of them.",
+            "explanation": "The source directly states that Tarski's definition of truth removed Popper's old view that only proven or refuted sentences take truth values, allowing Popper to claim theories are true even without proof. This matches the claim that Tarski's work let Popper speak of a theory's truth (via Tarski's semantic definition of truth) even if the theory is not proven.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Tarski's definition of truth, as Tarski explained to Popper, allows for non-proven but still true sentences. … he could claim that theories could be true even though there was no proof of them.",
+            "usage": {
+              "input": 16299,
+              "output": 2152,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-10T18:23:40.042Z"
+        "triaged_at": "2026-12-10T18:23:40.042Z",
+        "relabelled_at": "2026-12-27T10:24:22.652Z"
       }
     },
     {
@@ -32712,6 +32818,20 @@
             "input": 2858,
             "output": 884,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "toy, spinning-top; Karanis; Toys; Wood ... Subject Topics: Karanis , Toys , Egypt",
+            "explanation": "The record documents a wooden spinning-top from Karanis, Egypt, held in the Kelsey Museum of Archaeology, which supports the final clause that another top comes from Karanis. However, it says nothing about spinning in cold weather to warm up, the oldest African tops, the decorated stone discs from Hemaka's First Dynasty tomb at Saqqara (c. 2900 BCE), or the Egyptian Museum in Cairo's interpretation, and it does not state the Greco-Roman date, the Faiyum location, or that the item was excavated.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "toy, spinning-top; Karanis; Toys; Wood … Subject Topics: Karanis , Toys , Egypt",
+            "usage": {
+              "input": 967,
+              "output": 2647,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -32723,7 +32843,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:46:39.280Z"
+        "triaged_at": "2026-11-19T11:46:39.280Z",
+        "relabelled_at": "2026-12-27T10:25:32.224Z"
       }
     },
     {
@@ -32965,6 +33086,20 @@
             "input": 4050,
             "output": 1061,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Every February 24th ... there is a big worldwide group of people who simply hate coriander ... It is believed that genetics could play a key role when it comes to the hate for coriander, as per a study that was carried out at Deakin University.",
+            "explanation": "The source confirms the holiday's English name and its annual date of February 24th, describes a worldwide community of coriander haters who voice and share their dislike (via the Facebook group, memes and merchandise), and links the dislike to genetics through the Deakin University study. That it is an informal observance is plainly implied by its listing on a fun-holidays site and its origin in a Facebook group.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "Every February 24th … there is a big worldwide group of people who simply hate coriander",
+            "usage": {
+              "input": 1828,
+              "output": 2097,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -32976,7 +33111,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-10T18:23:18.479Z"
+        "triaged_at": "2026-12-10T18:23:18.479Z",
+        "relabelled_at": "2026-12-27T10:25:53.286Z"
       }
     },
     {
@@ -33465,6 +33601,20 @@
             "input": 6995,
             "output": 1406,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Research conducted by 23andMe in 2012 involving 50,000 participants indicates OR6A2 gene's role in coriander aversion. ... Research indicates that a specific gene, OR6A2, affects taste receptors, making some perceive coriander as soapy or unpleasant.",
+            "explanation": "The source confirms the core of the claim: a 23andMe study from 2012 with 50,000 participants linking the OR6A2 gene to coriander aversion, showing a biological/genetic basis for the dislike. However, it characterizes OR6A2 as a gene affecting 'taste receptors' rather than as a specific olfactory receptor gene variant, and it never states that coriander haters 'usually' carry the variant.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Research conducted by 23andMe in 2012 involving 50,000 participants indicates OR6A2 gene's role in coriander aversion. … Research indicates that a specific gene, OR6A2, affects taste receptors, making some perceive coriander as soapy or unpleasant.",
+            "usage": {
+              "input": 3330,
+              "output": 5929,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -33476,7 +33626,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-09T16:55:24.377Z"
+        "triaged_at": "2026-12-09T16:55:24.377Z",
+        "relabelled_at": "2026-12-27T10:26:30.391Z"
       }
     },
     {
@@ -33735,6 +33886,20 @@
             "input": 2481,
             "output": 1085,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Colette Kress - The New Era of Leadership ... View 2024 Winners",
+            "explanation": "The source is Colette Kress's winner profile on Chief's New Era awards site (thenewera.chief.com/winners/colette-kress/), and the 'View 2024 Winners' navigation indicates she is among the 2024 winners, so the core of the claim is backed. However, the source titles the program 'The New Era of Leadership', not 'The New Era in Business', and the retrieved text nowhere describes Chief as a women's networking organization. Those elements of the claim are therefore not confirmed by this source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Colette Kress - The New Era of Leadership … View 2024 Winners",
+            "usage": {
+              "input": 776,
+              "output": 12273,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -33746,7 +33911,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:46:20.778Z"
+        "triaged_at": "2026-11-19T11:46:20.778Z",
+        "relabelled_at": "2026-12-27T10:27:56.421Z"
       }
     },
     {
@@ -33823,6 +33989,20 @@
             "input": 2894,
             "output": 662,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Colette Kress Executive Vice President & CFO | NVIDIA $1.2B 2026 America's Richest Self-Made Women Net Worth as of 6/3/26",
+            "explanation": "The Forbes profile confirms Kress is featured on the 2026 America's Richest Self-Made Women list with a $1.2B net worth, which backs the list-membership part of the second half of the claim. However, the retrieved text states no rank (no #32 appears anywhere), and it never mentions the Most Powerful Women list or any 2025 ranking, so the #37 claim is entirely unaddressed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Colette Kress Executive Vice President & CFO | NVIDIA $1.2B 2026 America's Richest Self-Made Women Net Worth as of 6/3/26",
+            "usage": {
+              "input": 1017,
+              "output": 3695,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -33834,7 +34014,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:46:16.043Z"
+        "triaged_at": "2026-11-19T11:46:16.043Z",
+        "relabelled_at": "2026-12-27T10:27:05.784Z"
       }
     },
     {
@@ -33850,7 +34031,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -33908,18 +34089,34 @@
             "input": 2713,
             "output": 1058,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "IRONMAN New Zealand (1987) ... 1 25-29 Erin Baker (#10) 08:14:00 00:44:24 05:05:41 02:23:55 2 25-29 Linda Buchanan (#38) 08:42:30 00:44:25 05:32:35 02:25:30 3 30-34 Sue Price (#233) 09:33:46 00:59:17 05:53:37 02:40:52",
+            "explanation": "The results table for IRONMAN New Zealand 1987 lists the women's finishing order as Erin Baker first, Linda Buchanan second and Sue Price third, which directly matches the claim that Buchanan finished second between Baker and Price. The page title anchors the race to 1987, consistent with 'l'année d'après' following the previously cited edition. The source does not state the two rivals' nationalities, but the substantive placement claim is fully borne out.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "IRONMAN New Zealand (1987) … 1 25-29 Erin Baker (#10) 08:14:00 00:44:24 05:05:41 02:23:55 2 25-29 Linda Buchanan (#38) 08:42:30 00:44:25 05:32:35 02:25:30 3 30-34 Sue Price (#233) 09:33:46 00:59:17 05:53:37 02:40:52",
+            "usage": {
+              "input": 918,
+              "output": 4895,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:46:09.484Z"
+        "triaged_at": "2026-11-19T11:46:09.484Z",
+        "relabelled_at": "2026-12-27T10:27:20.729Z"
       }
     },
     {
@@ -34175,6 +34372,20 @@
             "input": 3689,
             "output": 881,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "In A Record of Drifting Across the Sea (2017–), Sung Hwan Kim looks at histories of migration. ... undocumented Korean migrants who came to the US by way of Hawai&#8217;i at the turn of the twentieth century, and ponders over their impact on other migrant and indigenous communities.",
+            "explanation": "The Afterall page confirms nearly all of the claim: it describes A Record of Drifting Across the Sea (2017–) as an ongoing film and installation series examining Korean migrants who came to the US by way of Hawaiʻi and their impact on other migrant and indigenous communities, and it presents Janine Armin's monograph on the series as part of the One Work book series published by Afterall. However, the page states no publication date for the monograph, so the claim that it was published in 2025 is not backed by this source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "In A Record of Drifting Across the Sea (2017–), Sung Hwan Kim looks at histories of migration. … undocumented Korean migrants who came to the US by way of Hawai&#8217;i at the turn of the twentieth century, and ponders over their impact on other migrant and indigenous communities.",
+            "usage": {
+              "input": 1383,
+              "output": 8882,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -34186,7 +34397,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-09T16:55:06.891Z"
+        "triaged_at": "2026-12-09T16:55:06.891Z",
+        "relabelled_at": "2026-12-27T10:27:47.165Z"
       }
     },
     {
@@ -34346,6 +34558,20 @@
             "input": 8854,
             "output": 876,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "в сквере, известном среди жителей района как «Сад цветов»",
+            "explanation": "The source, a news article about the restored «Похищение огня» (Prometheus) sculpture, confirms only the final part of the claim: that the square is informally known among residents as «Сад цветов» (Jardin des fleurs). It says nothing about the natural pond fed by underground springs, the former bed of the Mourino stream, the dumping of construction rubble reducing the water surface to 20,900 m², or the 1990s dredging and conversion into an urban park.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "в сквере, известном среди жителей района как «Сад цветов»",
+            "usage": {
+              "input": 5194,
+              "output": 2447,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -34357,7 +34583,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-09T16:55:07.129Z"
+        "triaged_at": "2026-12-09T16:55:07.129Z",
+        "relabelled_at": "2026-12-27T10:27:59.726Z"
       }
     },
     {
@@ -34433,6 +34660,20 @@
             "input": 8359,
             "output": 870,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "После реставрационных работ памятник установили на углу пр. Просвещения и ул. Ольги Форш в сквере, известном среди жителей района как «Сад цветов» ... проведены работы по благоустройству прилегающей к памятнику территории",
+            "explanation": "The source confirms the statue was transferred to the Garden of Flowers square and that improvement/landscaping works (благоустройство) on the territory adjacent to the monument were carried out. However, it only describes routine improvement of the surrounding area, not the 'vast landscaping campaign' (vaste campagne d'aménagement paysager) that the claim asserts.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "После реставрационных работ памятник установили на углу пр. Просвещения и ул. Ольги Форш в сквере, известном среди жителей района как «Сад цветов» … проведены работы по благоустройству прилегающей к памятнику территории",
+            "usage": {
+              "input": 5044,
+              "output": 2354,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -34444,7 +34685,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-09T16:54:56.251Z"
+        "triaged_at": "2026-12-09T16:54:56.251Z",
+        "relabelled_at": "2026-12-27T10:28:11.313Z"
       }
     },
     {
@@ -34520,6 +34762,20 @@
             "input": 4926,
             "output": 918,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "3D-цветники представляют собой причудливую игру объемов, форм и оттенков. Всего на площади свыше 1,7 тыс. кв. м высажено почти 120 тысяч цветов ... В номинации &laquo;Сад цветов&raquo; лучшим признан сад, расположенный на пересечении ул. Демьяна Бедного, ул. Ольги Форш и пр. Просвещения в Калининском районе.",
+            "explanation": "The source confirms the 3D flower beds, the area of over 1,700 m², nearly 120,000 flowers, and that this garden won the 'Flower Garden' (Сад цветов) nomination in the St. Petersburg city competition. However, it never states that the beds were created in spring 2017: the article, dated 25 September 2017, only reports the competition results and gives no planting date. The claim is therefore backed except for the 'Au printemps 2017' timing.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "3D-цветники представляют собой причудливую игру объемов, форм и оттенков. Всего на площади свыше 1,7 тыс. кв. м высажено почти 120 тысяч цветов",
+            "usage": {
+              "input": 2350,
+              "output": 6502,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -34531,7 +34787,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-12T18:22:24.126Z"
+        "triaged_at": "2026-12-12T18:22:24.126Z",
+        "relabelled_at": "2026-12-27T10:28:27.022Z"
       }
     },
     {
@@ -34781,6 +35038,20 @@
             "input": 45770,
             "output": 1035,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved source is a 2017 collection of Petersburg local-history conference papers (on the Smolny Institute in emigration, the Tikhomirov/Schneider street, the Guslisty estate, Quarenghi's church at Pulkovo, etc.). Nothing in the retrieved text mentions the Irinovka railway, narrow-gauge lines, or a 750 mm gauge, and the table of contents lists no article on the subject. The claim that it was the first 750 mm line in Russia is therefore not addressed by the source.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 33210,
+              "output": 2855,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -34792,7 +35063,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:46:09.295Z"
+        "triaged_at": "2026-11-19T11:46:09.295Z",
+        "relabelled_at": "2026-12-27T10:28:24.963Z"
       }
     },
     {
@@ -34954,6 +35226,20 @@
             "input": 6813,
             "output": 985,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "седая, бурная Ладога станет единственной дорогой из осажденного Ленинграда, что малоизвестная Ириновская линия, где до войны ходили три-четыре пары пригородных паровых поездов, станет жизненно важной магистралью ... Она действовала с 12 сентября 1941 года по 30 марта 1943 года.",
+            "explanation": "The source confirms the core of the claim: for about a year and a half (12 September 1941 – 30 March 1943) Ladoga was the only route out of besieged Leningrad, used by barges and then by an ice road, and the Irinovka line was its vital rail extension toward the city. However, it never mentions the air bridge ('pont aérien') as a co-existing link, nor a road starting from the western shore of Shlisselburg bay, so those elements of the claim are not backed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "седая, бурная Ладога станет единственной дорогой из осажденного Ленинграда, что малоизвестная Ириновская линия, где до войны ходили три-четыре пары пригородных паровых поездов, станет жизненно важной магистралью … Она действовала с 12 сентября 1941 года по 30 марта 1943 года.",
+            "usage": {
+              "input": 3645,
+              "output": 4670,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -34965,7 +35251,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-09T16:54:42.914Z"
+        "triaged_at": "2026-12-09T16:54:42.914Z",
+        "relabelled_at": "2026-12-27T10:28:50.206Z"
       }
     },
     {
@@ -35219,6 +35506,20 @@
             "input": 6318,
             "output": 939,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "기사수정 2016-11-22 17:08 입력 2016-11-22 17:07 ... 한편, 27일 정식 공개에 앞서 오늘(22일) 티저 영상이 공개됐다.",
+            "explanation": "The article, timestamped November 22, 2016, states that the Sunny Girls' teaser video was released \"today (the 22nd)\" ahead of the song's official release on the 27th, which confirms the date and the teaser release. However, the source never names the song \"Taxi\" — it describes it only as a dance track produced by Double Sidekick for the Inkigayo Music Crush project — so the song title in the claim is not confirmed by this source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "기사수정 2016-11-22 17:08 입력 2016-11-22 17:07 … 한편, 27일 정식 공개에 앞서 오늘(22일) 티저 영상이 공개됐다.",
+            "usage": {
+              "input": 3941,
+              "output": 7301,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -35230,7 +35531,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-09T16:54:39.162Z"
+        "triaged_at": "2026-12-09T16:54:39.162Z",
+        "relabelled_at": "2026-12-27T10:29:00.467Z"
       }
     },
     {
@@ -35304,6 +35606,20 @@
             "input": 6465,
             "output": 957,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "낸시는 27일 SBS '인기가요'에서 다수의 걸그룹과 함께 한 인기가요 표 걸그룹 써니걸스에 합류해 무대를 선보였다. 낸시는 지난 10일 걸그룹 모모랜드로 데뷔 후 미니앨범 '웰컴 투 모모랜드(Welcome to MOMOLAND)'를 발표. 타이틀 곡 '짠쿵쾅'으로 활발한 활동을 이어가고 있다.",
+            "explanation": "The article (dated 2016-11-28) confirms that Nancy debuted in Momoland 'on the 10th' (i.e., November 10) and was actively promoting the title song '짠쿵쾅' (Jjan! Koong! Kwang!), while also performing with Sunny Girls on Inkigayo on the 27th, which supports the simultaneous-promotion framing. However, the source never names 'Taxi' as the Sunny Girls song she promoted, so that specific part of the claim is not backed by the cited text.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "낸시는 27일 SBS '인기가요'에서 다수의 걸그룹과 함께 한 인기가요 표 걸그룹 써니걸스에 합류해 무대를 선보였다. 낸시는 지난 10일 걸그룹 모모랜드로 데뷔 후 미니앨범 '웰컴 투 모모랜드(Welcome to MOMOLAND)'를 발표. 타이틀 곡 '짠쿵쾅'으로 활발한 활동을 이어가고 있다.",
+            "usage": {
+              "input": 3737,
+              "output": 6235,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -35315,7 +35631,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:45:03.378Z"
+        "triaged_at": "2026-11-19T11:45:03.378Z",
+        "relabelled_at": "2026-12-27T10:29:16.941Z"
       }
     },
     {
@@ -35993,6 +36310,20 @@
             "input": 4898,
             "output": 941,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "HINWEIS: Wir haben unseren Namen in Pangram Labs geändert! ... Heute stellen wir Checkfor.ai vor, ein Tool, mit dem sich KI-generierte Inhalte durch einfaches Kopieren und Einfügen erkennen lassen.",
+            "explanation": "The source plainly supports that the company initially operated as Checkfor.ai: the note says the name has since been changed to Pangram Labs, the post introduces Checkfor.ai, and it shows a screenshot of the 'ursprünglichen Checkfor.ai-Website'. However, the retrieved text contains no publication date for this announcement, so the specific date of 12 October 2023 is not backed by the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "HINWEIS: Wir haben unseren Namen in Pangram Labs geändert! … Heute stellen wir Checkfor.ai vor, ein Tool, mit dem sich KI-generierte Inhalte durch einfaches Kopieren und Einfügen erkennen lassen.",
+            "usage": {
+              "input": 1856,
+              "output": 1669,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -36004,7 +36335,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-20T08:08:55.850Z"
+        "triaged_at": "2026-11-20T08:08:55.850Z",
+        "relabelled_at": "2026-12-27T10:29:25.078Z"
       }
     },
     {
@@ -36169,6 +36501,20 @@
             "input": 8192,
             "output": 953,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "Spacecraft Mass: 2,080 kg (822 kg Mission Module)",
+            "explanation": "The claim states Voyager 1's mass as 721.9 kg (1,592 lb), but the cited NASA page gives a different figure for the spacecraft's mass: 2,080 kg (with an 822 kg mission module). The source thus provides a different number for the same quantity, contradicting the claim rather than supporting it.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Spacecraft Mass: 2,080 kg (822 kg Mission Module)",
+            "usage": {
+              "input": 4203,
+              "output": 896,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -36180,7 +36526,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:49:33.902Z"
+        "triaged_at": "2026-11-30T13:49:33.902Z",
+        "relabelled_at": "2026-12-27T10:29:28.909Z"
       }
     },
     {
@@ -36256,6 +36603,20 @@
             "input": 2962,
             "output": 716,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The process is based on the oil-food interaction at high temperatures, which cooks and dehydrates the food, leading to physical and chemical changes, such as starch gelatinization, protein denaturation, flavoring and color production via Maillard reaction.",
+            "explanation": "The abstract supports the general mechanism: oil-food interaction at high temperature cooks (heat transfer) and dehydrates (mass transfer) the food, causing physical and chemical changes. However, it only says 'high temperatures' and never states the specific 150–200 °C (302–392 °F) range given in the claim, so that detail is unbacked by the retrieved text.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "The process is based on the oil-food interaction at high temperatures, which cooks and dehydrates the food, leading to physical and chemical changes, such as starch gelatinization, protein denaturation, flavoring and color production via Maillard reaction.",
+            "usage": {
+              "input": 1078,
+              "output": 1326,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -36267,7 +36628,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:49:28.588Z"
+        "triaged_at": "2026-11-30T13:49:28.588Z",
+        "relabelled_at": "2026-12-27T10:29:38.188Z"
       }
     },
     {
@@ -36426,6 +36788,20 @@
             "input": 18580,
             "output": 976,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "on the imperial flag, the green represented the House of Braganza of Pedro I, the first Emperor of Brazil, while the yellow stood for the Habsburg Family of his wife",
+            "explanation": "The World Factbook confirms the core of the claim: green stood for the House of Braganza of Pedro I, and yellow for the Habsburg family of his wife (Maria Leopoldina). However, the source says nothing about the green referring to the personal standard of Pedro II of Portugal, so that element of the claim is not backed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "on the imperial flag, the green represented the House of Braganza of Pedro I, the first Emperor of Brazil, while the yellow stood for the Habsburg Family of his wife",
+            "usage": {
+              "input": 10877,
+              "output": 3231,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -36437,7 +36813,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-09T16:54:11.233Z"
+        "triaged_at": "2026-12-09T16:54:11.233Z",
+        "relabelled_at": "2026-12-27T10:29:59.948Z"
       }
     },
     {
@@ -36453,7 +36830,7 @@
       "ground_truth": "Source unavailable",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -36511,18 +36888,34 @@
             "input": 2603,
             "output": 262,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SOURCE UNAVAILABLE",
+            "reasonType": null,
+            "evidenceQuote": "",
+            "explanation": "The retrieved page is an Anubis bot-check / JavaScript challenge page with no actual content about Hugues Moutouh. It contains only the proof-of-work notice and instructions to enable JavaScript, so the cited content cannot be evaluated.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 899,
+              "output": 141,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Source unavailable",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:49:17.790Z"
+        "triaged_at": "2026-11-30T13:49:17.790Z",
+        "relabelled_at": "2026-12-27T10:29:49.041Z"
       }
     },
     {
