@@ -338,8 +338,8 @@ const FR_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'Ceci est une vérification expérimentale des sources de l’article par [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Les résultats sont à prendre avec précaution : tenez compte de ses [[:en:User:Alaexis/AI_Source_Verification#Limitations|limites]] et n’hésitez pas à laisser un retour sur [[:en:User_talk:Alaexis/AI_Source_Verification|la page de discussion de l’outil]].',
     'Revision checked: ': 'Révision vérifiée : ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! Verdict !! Source !! Citation !! Commentaires',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Affirmation !! Verdict !! Source !! Citation !! Commentaires',
     '{{tick}} Supported': '{{Oui-}} Confirmée',
     '{{bang}} Partially supported': 'Partiellement confirmée',
     '{{cross}} Not supported': '{{Non-}} Non confirmée',
@@ -786,8 +786,8 @@ const ES_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'Esta es una comprobación experimental de las fuentes del artículo hecha por [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Conviene tomarla con cautela y tener en cuenta sus [[:en:User:Alaexis/AI_Source_Verification#Limitations|limitaciones]]; los comentarios son bienvenidos en [[:en:User_talk:Alaexis/AI_Source_Verification|la página de discusión]].',
     'Revision checked: ': 'Revisión comprobada: ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! Veredicto !! Fuente !! Cita !! Comentarios',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Afirmación !! Veredicto !! Fuente !! Cita !! Comentarios',
     '{{tick}} Supported': '{{tick}} Respaldada',
     '{{bang}} Partially supported': '{{bang}} Parcialmente respaldada',
     '{{cross}} Not supported': '{{cross}} No respaldada',
@@ -1230,8 +1230,8 @@ const RU_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'Это экспериментальная проверка источников статьи инструментом [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Относитесь к результатам с осторожностью, учитывайте его [[:en:User:Alaexis/AI_Source_Verification#Limitations|ограничения]] и не стесняйтесь оставлять отзывы на [[:en:User_talk:Alaexis/AI_Source_Verification|странице обсуждения]].',
     'Revision checked: ': 'Проверенная версия: ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! Вердикт !! Источник !! Цитата !! Комментарии',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Утверждение !! Вердикт !! Источник !! Цитата !! Комментарии',
     '{{tick}} Supported': '{{tick}} Подтверждено',
     '{{bang}} Partially supported': '{{bang}} Частично подтверждено',
     '{{cross}} Not supported': '{{cross}} Не подтверждено',
@@ -1683,8 +1683,8 @@ const HE_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'זוהי בדיקה ניסיונית של מקורות הערך באמצעות [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. יש להתייחס אליה בזהירות ולהביא בחשבון את [[:en:User:Alaexis/AI_Source_Verification#Limitations|מגבלותיה]]. משוב יתקבל בברכה ב[[:en:User_talk:Alaexis/AI_Source_Verification|דף השיחה]].',
     'Revision checked: ': 'הגרסה שנבדקה: ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! קביעה !! מקור !! ציטוט !! הערות',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! טענה !! קביעה !! מקור !! ציטוט !! הערות',
     '{{tick}} Supported': '✓ נתמכת',
     '{{bang}} Partially supported': '⚠ נתמכת חלקית',
     '{{cross}} Not supported': '✗ לא נתמכת',
@@ -2098,8 +2098,8 @@ const NL_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'Dit is een experimentele controle van de artikelbronnen door [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Gebruik de resultaten met voorzichtigheid, houd rekening met de [[:en:User:Alaexis/AI_Source_Verification#Limitations|beperkingen]] en laat gerust feedback achter op de [[:en:User_talk:Alaexis/AI_Source_Verification|overlegpagina]].',
     'Revision checked: ': 'Gecontroleerde versie: ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! Oordeel !! Bron !! Citaat !! Opmerkingen',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Bewering !! Oordeel !! Bron !! Citaat !! Opmerkingen',
     '{{tick}} Supported': '{{tick}} Ondersteund',
     '{{bang}} Partially supported': '{{bang}} Gedeeltelijk ondersteund',
     '{{cross}} Not supported': '{{cross}} Niet ondersteund',
@@ -2532,8 +2532,8 @@ const PL_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'To eksperymentalne sprawdzenie źródeł artykułu wykonane przez [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Należy traktować je ostrożnie, pamiętając o jego [[:en:User:Alaexis/AI_Source_Verification#Limitations|ograniczeniach]]. Uwagi można zostawić na [[:en:User_talk:Alaexis/AI_Source_Verification|stronie dyskusji]].',
     'Revision checked: ': 'Sprawdzona wersja: ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! Ocena !! Źródło !! Cytat !! Komentarz',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Stwierdzenie !! Ocena !! Źródło !! Cytat !! Komentarz',
     '{{tick}} Supported': '✓ Potwierdzone',
     '{{bang}} Partially supported': '⚠ Częściowo potwierdzone',
     '{{cross}} Not supported': '✗ Niepotwierdzone',
@@ -2774,11 +2774,19 @@ function detectDockSide() {
 // Literal values only, no imports: inlined into main.js by
 // scripts/sync-main.js, and read by tests.
 
-const SCRIPT_VERSION = '4.0';
+const SCRIPT_VERSION = '4.1';
 
 const CHANGELOG_URL = 'https://github.com/alex-o-748/citation-checker-script/blob/main/CHANGELOG.md';
 
 const RELEASES = Object.freeze([
+    Object.freeze({
+        version: '4.1',
+        date: '2026-12-26',
+        prompt: 'v4',
+        provider: 'liftwing',
+        model: 'llm-qwen38-27b',
+        checks: Object.freeze({ lead: 'l1', severity: 's1', uncited: 'u2' }),
+    }),
     Object.freeze({
         version: '4.0',
         date: '2026-12-15',
@@ -12827,15 +12835,36 @@ function useToolforgeSourceFetcher() {
             return row;
         }
 
-        // Neutralizes the few characters that would break out of a wikitable
-        // cell or start a template. Quoted source text is arbitrary prose from
-        // the open web, so it cannot be trusted to be wikitext-safe.
+        // Neutralizes the characters that would break out of a wikitable cell
+        // or start a template, tag, link, bold/italics or signature. Claims and
+        // quoted source text are arbitrary prose (a claim about an inequality
+        // has a `<` in it), so they cannot be trusted to be wikitext-safe.
         escapeWikitableCell(str) {
             return String(str == null ? '' : str)
                 .replace(/\n/g, ' ')
                 .replace(/\|/g, '&#124;')
                 .replace(/\{/g, '&#123;')
-                .replace(/\}/g, '&#125;');
+                .replace(/\}/g, '&#125;')
+                .replace(/</g, '&lt;')
+                .replace(/\[/g, '&#91;')
+                .replace(/''/g, '&#39;&#39;')
+                .replace(/~~~/g, '&#126;&#126;&#126;');
+        }
+
+        // Where a report's citation number links to: the marker in the text
+        // (`cite_ref-…`, unique per use), so a source cited four times leads
+        // to the one claim the row is about. The footnote (`cite_note-…`),
+        // which all four share, only when the marker has no such id.
+        citationAnchor(refElement) {
+            if (!refElement) return null;
+            const marker = refElement.closest && refElement.closest('.reference');
+            if (marker && marker.id && marker.id.startsWith('cite_ref')) {
+                // MediaWiki percent-decodes link targets, so this keeps a ref
+                // name with brackets or a pipe from ending the link early.
+                return marker.id.replace(/[%[\]{}|<>]/g, encodeURIComponent);
+            }
+            const href = refElement.getAttribute('href');
+            return href && href.startsWith('#') ? href.substring(1) : null;
         }
 
         escapeHtml(str) {
@@ -12882,16 +12911,15 @@ function useToolforgeSourceFetcher() {
                 wikitext += `${this.t('Revision checked: ')}[[Special:PermanentLink/${revId}|${revId}]]\n\n`;
             }
             wikitext += `{| class="wikitable sortable"\n`;
-            wikitext += `|-\n${this.t('! # !! Verdict !! Source !! Quote !! Comments')}\n`;
+            wikitext += `|-\n${this.t('! # !! Claim !! Verdict !! Source !! Quote !! Comments')}\n`;
 
-            // Link a citation number to its footnote anchor on the analyzed
-            // revision, so clicks from the report jump to the original citation
+            // Link a citation number to its marker on the analyzed revision,
+            // so clicks from the report jump to the claim it was checked for
             // even after later edits have shifted numbering. HTML entities are
             // used for the square brackets so they don't confuse MediaWiki's
             // wikilink parser.
             const linkNum = (num, refElement) => {
-                const refHref = refElement && refElement.getAttribute('href');
-                const refAnchor = refHref && refHref.startsWith('#') ? refHref.substring(1) : null;
+                const refAnchor = this.citationAnchor(refElement);
                 return (revId && refAnchor)
                     ? `[[Special:PermanentLink/${revId}#${refAnchor}|&#91;${num}&#93;]]`
                     : `[${num}]`;
@@ -12936,7 +12964,7 @@ function useToolforgeSourceFetcher() {
                     citationCell = linkNum(r.citationNumber, r.refElement);
                     sourceStr = r.url ? `[${r.url} ${this.t('source')}]` : '—';
                 }
-                wikitext += `|-\n| ${citationCell} || ${verdictWiki} || ${sourceStr} || ${quoteCell} || ${commentsClean}\n`;
+                wikitext += `|-\n| ${citationCell} || ${this.escapeWikitableCell(r.claimText) || '—'} || ${verdictWiki} || ${sourceStr} || ${quoteCell} || ${commentsClean}\n`;
             }
 
             wikitext += `|}\n\n`;
