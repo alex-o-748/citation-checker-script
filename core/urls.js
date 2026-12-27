@@ -31,6 +31,20 @@ export function parseArchiveOrgUrl(url) {
     return { timestamp: match[1], originalUrl: match[2] };
 }
 
+// A Wayback calendar link: "/web/*/<url>" or "/web/2020*/<url>", the page that
+// lists a URL's captures, not a capture. It loads with a 200 and only Internet
+// Archive menus as text, so read as a source it ends in SOURCE UNAVAILABLE.
+// Userscripts and some templates add one beside each link in a footnote.
+const WAYBACK_CALENDAR_PATTERN = /^https?:\/\/web\.archive\.org\/web\/\d*\*\/(.*)$/i;
+
+// The page a calendar link lists captures of. Null when `href` is not a
+// calendar link, or lists every URL under a prefix ("example.com/*").
+function calendarOriginalUrl(href) {
+    const match = href.match(WAYBACK_CALENDAR_PATTERN);
+    if (!match || !match[1] || match[1].endsWith('*')) return null;
+    return /^https?:\/\//i.test(match[1]) ? match[1] : `http://${match[1]}`;
+}
+
 // Sub-referencing (WMDE Technical Wishes, <ref name="X" details="p. 23" />)
 // renders each sub-reference as its own footnote, nested inside the main
 // reference's list item. Identical in legacy-parser and Parsoid HTML:
@@ -80,9 +94,14 @@ export function extractHttpUrl(element) {
     // "verified" against a Wikipedia navigation page rather than a real source.
     // Also skip links inside nested sub-references: those are another
     // footnote's details (see subreferenceParent), not this one's source.
-    const links = Array.from(element.querySelectorAll('a[href^="http"]'))
+    const allLinks = Array.from(element.querySelectorAll('a[href^="http"]'))
         .filter(link => !isInternalWikiLink(link.href) && !inNestedSubreference(link, element));
-    if (links.length === 0) return null;
+    const links = allLinks.filter(link => !WAYBACK_CALENDAR_PATTERN.test(link.href));
+    if (links.length === 0) {
+        // Only calendar links, if any: they still name the page they are about.
+        return allLinks.map(link => calendarOriginalUrl(link.href))
+            .find(url => url && !isInternalWikiLink(url)) || null;
+    }
     // Prefer Internet Archive URLs — we fetch via the Wayback raw endpoint
     // (id_) which returns clean original content without toolbar framing.
     for (const link of links) {

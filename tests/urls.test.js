@@ -182,3 +182,27 @@ test('extractHttpUrl uses other archive services only as last resort', () => {
   const element = jsdom.window.document.getElementById('container');
   assert.equal(extractHttpUrl(element), 'https://example.com/page');
 });
+
+// A userscript that adds a "/web/*/" link after every external link sent each
+// check to the calendar page (talk page, White Confederacy [1], 2026-12-21).
+test('extractHttpUrl ignores Wayback calendar links', () => {
+  const first = html => extractHttpUrl(new JSDOM(`<li>${html}</li>`).window.document.querySelector('li'));
+  const live = 'https://doi.org/10.4324/123';
+  const snapshot = `https://web.archive.org/web/20250515222512/${live}`;
+  const a = href => `<a href="${href}">x</a>`;
+  for (const stamp of ['*', '2020*', '20200101000000*']) {
+    const calendar = `https://web.archive.org/web/${stamp}/${live}`;
+    assert.equal(first(a(live) + a(calendar)), live);
+    assert.equal(first(a(calendar) + a(live)), live);
+    assert.equal(first(a(live) + a(calendar) + a(snapshot)), snapshot);
+    assert.equal(first(a(calendar)), live, 'alone, it names the page it lists');
+  }
+  assert.equal(first(a('https://web.archive.org/web/*/example.com/page')), 'http://example.com/page');
+  assert.equal(first(a('https://web.archive.org/web/*/example.com/*')), null);
+});
+
+test('extractHttpUrl keeps a snapshot whose original URL contains an asterisk', () => {
+  const snapshot = 'https://web.archive.org/web/20250515222512/https://example.com/a*/b';
+  const doc = new JSDOM(`<li><a href="${snapshot}">x</a></li>`).window.document;
+  assert.equal(extractHttpUrl(doc.querySelector('li')), snapshot);
+});

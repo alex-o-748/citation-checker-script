@@ -44,6 +44,16 @@ the number in a revision's "permanent link" is its `REVISION`.
 
 ## Versions
 
+### 4.2 (2026-12-27)
+
+Verdicts: unchanged from 4.1.
+Pin: not recorded yet.
+
+A footnote that links to the Wayback Machine's list of captures
+(`web.archive.org/web/*/…`) is now checked against the source itself. The
+script used to open the list instead of the source and report the source as
+unavailable. Some userscripts add such a link after every source.
+
 ### 4.1 (2026-12-26)
 
 Verdicts: unchanged from 4.0.
