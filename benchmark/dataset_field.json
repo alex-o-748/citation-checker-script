@@ -3,14 +3,14 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-27T10:32:41.348Z",
+    "updated_at": "2026-12-28T11:45:32.499Z",
     "counts": {
       "rows": 454,
-      "scoreable": 230,
+      "scoreable": 235,
       "agreed": 188,
-      "majority": 28,
+      "majority": 33,
       "owner_decided": 15,
-      "needs_owner": 185,
+      "needs_owner": 180,
       "excluded": 39
     }
   },
@@ -32395,6 +32395,20 @@
             "input": 4368,
             "output": 1201,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "in a translation courtesy of Slate ’s L.V. Anderson and Rachael Levy ... are about openly declaring and displaying one’s love",
+            "explanation": "The source credits the French translation to Slate's L.V. Anderson and Rachael Levy, not to David Haglund, and Haglund's name appears nowhere in the retrieved text (no byline is shown). The article does state the lyrics are about openly declaring and displaying one's love, matching the quoted assertion, but the claim that Haglund himself translated the song is contradicted by the translators the source names.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "in a translation courtesy of Slate ’s L.V. Anderson and Rachael Levy … are about openly declaring and displaying one’s love",
+            "usage": {
+              "input": 1888,
+              "output": 8225,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -32406,7 +32420,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:47:04.871Z"
+        "triaged_at": "2026-11-19T11:47:04.871Z",
+        "relabelled_at": "2026-12-28T11:39:20.645Z"
       }
     },
     {
@@ -32918,6 +32933,20 @@
             "input": 2731,
             "output": 864,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The source is a Bristol Museum catalogue record for a wooden spinning top from Thebes dated to the Roman Period (30 BC–AD 395). It says nothing about spinning in cold weather to warm up, decorated stone discs, Hemaka's First Dynasty tomb at Saqqara, the Egyptian Museum in Cairo's interpretation, or an excavation at Karanis in the Faiyum. It therefore does not address any part of the claim, which concerns much earlier and different objects.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 897,
+              "output": 2976,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -32929,7 +32958,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-19T11:46:35.341Z"
+        "triaged_at": "2026-11-19T11:46:35.341Z",
+        "relabelled_at": "2026-12-28T11:38:57.001Z"
       }
     },
     {
@@ -35736,7 +35766,7 @@
       "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -35794,18 +35824,34 @@
             "input": 6415,
             "output": 875,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "동아닷컴 정희연 기자 ... 원래 하나의 그룹인 것처럼 위화감이 없이 완벽한 조화를 이뤘다",
+            "explanation": "The Sports Donga article, bylined to reporter Jeong Hui-yeon, describes Sunny Girls as a special unit whose members come from five different girl groups (WJSN, GFriend, Oh My Girl, Gugudan, Momoland) and says they 'achieved perfect harmony without any sense of incongruity, as if they were originally one group,' which backs the substance of the statement and its attribution to Jeong Hui-yeon of Sports Donga. However, the source never mentions Park A-ram or the Chosun Ilbo, so that part of the claim is not addressed by this citation.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "동아닷컴 정희연 기자 … 원래 하나의 그룹인 것처럼 위화감이 없이 완벽한 조화를 이뤘다",
+            "usage": {
+              "input": 3974,
+              "output": 6515,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-11-18T21:04:43.297Z"
+        "triaged_at": "2026-11-18T21:04:43.297Z",
+        "relabelled_at": "2026-12-28T11:39:26.360Z"
       }
     },
     {
@@ -37097,7 +37143,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -37155,18 +37201,34 @@
             "input": 7878,
             "output": 1272,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "২০০৯ সালে ময়মনসিংহ জেলার পুলিশ সুপার (এসপি) হিসেবে দায়িত্ব গ্রহণের মাত্র ১৭ দিনের মাথায় তৎকালীন রাষ্ট্রপতি জিল্লুর রহমানের হস্তক্ষেপে তাকে সেখান থেকে প্রত্যাহার (ক্লোজড) করা হয়। ... ২০২৪ সালের ৫ আগস্ট রাজনৈতিক পটপরিবর্তনের পর পুলিশের ঊর্ধ্বতন পর্যায়ে পদোন্নতি ও রদবদলের মধ্যে তিনি পুলিশ সুপার থেকে পদোন্নতি পান।",
+            "explanation": "The source states that in 2009, only 17 days after taking charge as Superintendent of Police of Mymensingh district, he was recalled from the post at the intervention of then President Zillur Rahman, matching the first sentence exactly. It then reports that after the political changeover of 5 August 2024 (the culmination of the July Uprising) he was promoted from Police Superintendent, and it later identifies him as one of five DIGs promoted to Additional IGP, confirming he attained Deputy Inspector General rank in that post-uprising promotion cycle.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "২০০৯ সালে ময়মনসিংহ জেলার পুলিশ সুপার (এসপি) হিসেবে দায়িত্ব গ্রহণের মাত্র ১৭ দিনের মাথায় তৎকালীন রাষ্ট্রপতি জিল্লুর রহমানের হস্তক্ষেপে তাকে সেখান থেকে প্রত্যাহার (ক্লোজড) করা হয়। … ২০২৪ সালের ৫ আগস্ট রাজনৈতিক পটপরিবর্তনের পর পুলিশের ঊর্ধ্বতন পর্যায়ে পদোন্নতি ও রদবদলের মধ্যে তিনি পুলিশ সুপার থেকে পদোন্নতি পান।",
+            "usage": {
+              "input": 6066,
+              "output": 10735,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED"
+            "the independent reading says PARTIALLY SUPPORTED, the editor SUPPORTED",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-10T18:22:57.534Z"
+        "triaged_at": "2026-12-10T18:22:57.534Z",
+        "relabelled_at": "2026-12-28T11:40:04.936Z"
       }
     },
     {
@@ -37240,6 +37302,20 @@
             "input": 3045,
             "output": 992,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Faruk Ahmed has assumed charge as the Additional Inspector General (Additional IGP) of Bangladesh Highway Police, a Police Headquarters press release said. ... Promoted to Additional IGP on June 4, 2026",
+            "explanation": "The source confirms that Faruk Ahmed was promoted to Additional IGP on June 4, 2026, and that he assumed charge as Additional IGP of Bangladesh Highway Police. However, only the promotion is dated June 4; the assumption of the Highway Police charge is reported as a current event in the July 7, 2026 article, so the claim that he took up the role of Highway Police chief on 4 June 2026 is not backed by the source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Faruk Ahmed has assumed charge as the Additional Inspector General (Additional IGP) of Bangladesh Highway Police, a Police Headquarters press release said. … Promoted to Additional IGP on June 4, 2026",
+            "usage": {
+              "input": 1054,
+              "output": 4319,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -37251,7 +37327,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-10T18:22:38.422Z"
+        "triaged_at": "2026-12-10T18:22:38.422Z",
+        "relabelled_at": "2026-12-28T11:39:47.996Z"
       }
     },
     {
@@ -37350,7 +37427,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -37410,18 +37487,34 @@
             "input": 14062,
             "output": 891,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "С декабря 1981 г. по ноябрь 1985 г. - доцент, младший научный сотрудник, старший научный сотрудник, заведующий кафедрой российской и зарубежной литературы Симферопольского университета им. Г. В. Фрунзе ... Симферопольский (ныне – Таврический национальный) университет, в котором работаю и по сей день",
+            "explanation": "The source's biographical dossier states that from December 1981 Kazarin served as доцент (associate professor) at the Department of Russian and Foreign Literature (кафедра российской и зарубежной литературы) of Simferopol University. The interview itself identifies this institution as the one now known as the Taurida National University (elsewhere called Таврический национальный университет им. Вернадского), so the claim's use of the current university name is a plain match.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "С декабря 1981 г. по ноябрь 1985 г. - доцент, младший научный сотрудник, старший научный сотрудник, заведующий кафедрой российской и зарубежной литературы Симферопольского университета им. Г. В. Фрунзе … Симферопольский (ныне – Таврический национальный) университет, в котором работаю и по сей день",
+            "usage": {
+              "input": 8624,
+              "output": 2448,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:49:21.213Z"
+        "triaged_at": "2026-11-30T13:49:21.213Z",
+        "relabelled_at": "2026-12-28T11:40:00.195Z"
       }
     },
     {
@@ -37670,6 +37763,20 @@
             "input": 8029,
             "output": 874,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Peter announced he was leaving Bullfrog (EA), but was obliged to finish the game. ... He was banned from coming into the office, so me, Simon and Dean Carter went and worked in Peter&rsquo;s house",
+            "explanation": "The source backs the aftermath of the departure: Molyneux announced he was leaving Bullfrog (EA) but had to finish Dungeon Keeper, he was banned from coming into the office, and colleagues worked with him in his house on the game. However, the source never mentions Rance, a resignation letter or email to EA CEO Larry Probst, or anyone pressing the send button, so those details of the claim are unsupported.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Peter announced he was leaving Bullfrog (EA), but was obliged to finish the game. … He was banned from coming into the office, so me, Simon and Dean Carter went and worked in Peter&rsquo;s house",
+            "usage": {
+              "input": 4395,
+              "output": 4121,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -37681,7 +37788,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-09T16:53:20.918Z"
+        "triaged_at": "2026-12-09T16:53:20.918Z",
+        "relabelled_at": "2026-12-28T11:40:31.657Z"
       }
     },
     {
@@ -37838,6 +37946,20 @@
             "input": 9841,
             "output": 628,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "B&W's long-awaited release in 2001 saw the development time vindicated with great reviews and enormous sales ... the founders instead turned to private investors in order to complete the games without going under",
+            "explanation": "The claim asserts that the game (Black & White) brought Lionhead no commercial success and that its drawn-out development, over-ambition and inflated budget left the studio on the verge of bankruptcy. The source says the opposite: B&W had 'enormous sales' and was 'a huge success', and it attributes the studio's later financial peril to the abandoned stock-market flotation and rapid staff expansion, not to the game's development. Only the detail that the founders turned to private investors to avoid going under is confirmed, while the claim's central assertion of commercial failure is directly contradicted.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "B&W's long-awaited release in 2001 saw the development time vindicated with great reviews and enormous sales … the founders instead turned to private investors in order to complete the games without going under",
+            "usage": {
+              "input": 5448,
+              "output": 7782,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -37849,7 +37971,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:48:56.716Z"
+        "triaged_at": "2026-11-30T13:48:56.716Z",
+        "relabelled_at": "2026-12-28T11:40:42.011Z"
       }
     },
     {
@@ -37925,6 +38048,20 @@
             "input": 3236,
             "output": 744,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved page is the abstract/landing page for the Journal of Geosciences article on the TESCAN Integrated Mineral Analyzer (TIMA-X). The abstract describes the TIMA-X system, its EDS capabilities and measurement modes, but nowhere mentions the MIRA or VEGA scanning electron microscope platforms. The claim about which SEM platforms TIMA used is therefore not addressed by this source text.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 1339,
+              "output": 479,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -37936,7 +38073,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-01T21:13:22.323Z"
+        "triaged_at": "2026-12-01T21:13:22.323Z",
+        "relabelled_at": "2026-12-28T11:40:34.659Z"
       }
     },
     {
@@ -38013,6 +38151,20 @@
             "input": 3572,
             "output": 829,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "For a back-scattered electrons (BSE) map combined with EDS data with spatial resolution of 10 µm, this represents the high-resolution measurement of c. 1 cm 2 of a thin section or a polished rock surface in 30 minutes.",
+            "explanation": "The retrieved page is the article's abstract, which supports the core idea that TIMA combines a BSE map with EDS data for automated mineralogy and modal mineralogy analysis. However, it does not state that BSE contrast reflects differences in average atomic number, nor does it mention a mineral classification scheme assigning phase identities, generation of a two-dimensional mineral map, or reprocessing of stored measurements after the classification scheme is revised. Those details are presumably in the full-text PDF, which was not retrieved.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "For a back-scattered electrons (BSE) map combined with EDS data with spatial resolution of 10 µm, this represents the high-resolution measurement of c. 1 cm 2 of a thin section or a polished rock surface in 30 minutes.",
+            "usage": {
+              "input": 1390,
+              "output": 3357,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -38024,7 +38176,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:48:50.222Z"
+        "triaged_at": "2026-11-30T13:48:50.222Z",
+        "relabelled_at": "2026-12-28T11:41:04.479Z"
       }
     },
     {
@@ -38183,6 +38336,20 @@
             "input": 8986,
             "output": 1123,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "В статье рассматриваются актуальные проблемы цифрового пиратства в современном информационном обществе ... включая незаконное распространение контента через файлообменные сети, стриминговые платформы и торрент-трекеры",
+            "explanation": "The source is an academic article entirely devoted to «цифровое пиратство» (digital piracy), which it consistently describes as infringement carried out over the internet — illegal distribution of content through file-sharing networks, streaming platforms and torrent trackers. This plain implication supports the claim that internet piracy is the same phenomenon as digital piracy, i.e. that the two terms refer to one concept.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "В статье рассматриваются актуальные проблемы цифрового пиратства в современном информационном обществе … включая незаконное распространение контента через файлообменные сети, стриминговые платформы и торрент-трекеры",
+            "usage": {
+              "input": 5096,
+              "output": 1349,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -38194,7 +38361,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-09T16:53:15.273Z"
+        "triaged_at": "2026-12-09T16:53:15.273Z",
+        "relabelled_at": "2026-12-28T11:40:52.641Z"
       }
     },
     {
@@ -38774,6 +38942,20 @@
             "input": 14956,
             "output": 1210,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "contradiction",
+            "evidenceQuote": "2019 : The Books of Earthsea: The Complete Illustrated Edition (by written by UKLG, illustrated by Charles Vess ) (Saga) &#0151; art book &#0151; nomination",
+            "explanation": "In the Hugo Awards section, the source lists The Books of Earthsea: The Complete Illustrated Edition (illustrated by Charles Vess) as a 2019 nomination, not a win; its most recent listed Hugo win is the 2018 award for No Time to Spare. The source does confirm the same volume won a 2019 Locus Award, but it directly contradicts the claim that she won a Hugo for it, and it says nothing about her death or the timing relative to it.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "2019 : The Books of Earthsea: The Complete Illustrated Edition (by written by UKLG, illustrated by Charles Vess ) (Saga) &#0151; art book &#0151; nomination",
+            "usage": {
+              "input": 9601,
+              "output": 1515,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -38786,7 +38968,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-11-30T13:48:37.717Z"
+        "triaged_at": "2026-11-30T13:48:37.717Z",
+        "relabelled_at": "2026-12-28T11:41:03.901Z"
       }
     },
     {
@@ -39285,6 +39468,20 @@
             "input": 4742,
             "output": 713,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Det var två år sedan Keisha lade upp sin första cover på Tiktok ... 20-åriga Keisha är artisten som tagit sig från flickrummet i Jumkil och covers på Tiktok, till Benjamin Ingrossos förband",
+            "explanation": "The article (a DN printout dated 2026-12-08, with the EP due 'Friday November 13', i.e. November 2026) states Keisha uploaded her first TikTok cover 'two years ago', which plainly points to 2024. It also describes her rise from TikTok covers to opening for Benjamin Ingrosso, supporting that her career began with uploading covers to TikTok.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "Det var två år sedan Keisha lade upp sin första cover på Tiktok",
+            "usage": {
+              "input": 1981,
+              "output": 3745,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -39296,7 +39493,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:33:52.201Z"
+        "triaged_at": "2026-12-08T14:33:52.201Z",
+        "relabelled_at": "2026-12-28T11:41:19.109Z"
       }
     },
     {
@@ -39395,7 +39593,7 @@
       "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -39455,18 +39653,34 @@
             "input": 9181,
             "output": 885,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Иван Евстатиев и Тодор Попов отиват на балотаж за кмет на Пазарджик ... Тодор Попов, който се явява като независим кандидат, издигнат от \"Коалиция за Пазарджик\", събира 1 535 гласа",
+            "explanation": "The source, dated 28 October 2007 (election day), confirms that Todor Popov ran in the 2007 local elections as an independent candidate nominated by the Coalition for Pazardzhik. However, it only reports preliminary results showing Popov heading to a runoff against Ivan Evstatiev; it does not state that he was elected mayor.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Иван Евстатиев и Тодор Попов отиват на балотаж за кмет на Пазарджик … Тодор Попов, който се явява като независим кандидат, издигнат от \"Коалиция за Пазарджик\", събира 1 535 гласа",
+            "usage": {
+              "input": 6216,
+              "output": 2186,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "adjudicator",
           "reasons": [
-            "the editor rejected the verdict without giving one"
+            "the editor rejected the verdict without giving one",
+            "a second reading (zai-org/GLM-5.3) agrees with the independent reading, against the tool"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:31:45.496Z"
+        "triaged_at": "2026-12-08T14:31:45.496Z",
+        "relabelled_at": "2026-12-28T11:41:34.049Z"
       }
     },
     {
@@ -39540,6 +39754,20 @@
             "input": 6906,
             "output": 907,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "بعد‌ها زمین آن به ساخت بخشی از بیمارستان فارابی، بزرگ‌ترین بیمارستان تخصصی چشم در خاورمیانه، اختصاص پیدا کرد",
+            "explanation": "The source confirms the core fact that the cabaret's land was later allocated to the construction of part of Farabi Hospital. However, it does not mention the year 1359, does not state that the land was donated (بخشیده شد), and does not say it was given along with other surrounding lands, so only part of the claim is backed.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "بعد‌ها زمین آن به ساخت بخشی از بیمارستان فارابی، بزرگ‌ترین بیمارستان تخصصی چشم در خاورمیانه، اختصاص پیدا کرد",
+            "usage": {
+              "input": 3177,
+              "output": 997,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -39551,7 +39779,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:31:50.353Z"
+        "triaged_at": "2026-12-08T14:31:50.353Z",
+        "relabelled_at": "2026-12-28T11:41:40.568Z"
       }
     },
     {
@@ -39710,6 +39939,20 @@
             "input": 4373,
             "output": 904,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Asiwaju Bola Tinubu, Presidential Candidate of the ruling All Progressives Congress (APC), has defended his choice of Senator Kashim Shettima as his running mate ... Prior to the unveiling of Shettima, the polity was heated up over single-faith ticket.",
+            "explanation": "The source confirms that Tinubu, the APC presidential candidate for the 2023 election, selected Senator Kashim Shettima as his running mate, and the references to a 'single-faith ticket' and 'Muslim-Muslim ticket' (with Tinubu saying he could not choose both a Christian and a Muslim) establish that both are Muslims. The controversy described, including CAN's rejection of the idea, supports the claim that this disregarded the established religious-diversity expectation.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "Asiwaju Bola Tinubu, Presidential Candidate of the ruling All Progressives Congress (APC), has defended his choice of Senator Kashim Shettima as his running mate … Prior to the unveiling of Shettima, the polity was heated up over single-faith ticket.",
+            "usage": {
+              "input": 1856,
+              "output": 568,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -39721,7 +39964,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:33:45.034Z"
+        "triaged_at": "2026-12-08T14:33:45.034Z",
+        "relabelled_at": "2026-12-28T11:42:13.758Z"
       }
     },
     {
@@ -39795,6 +40039,20 @@
             "input": 7171,
             "output": 589,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "\"Back in 2010, Markus (aka Notch) asked me if I could do some pixel paintings for his little weird indie hobby game 'Minecraft,'\" ... \"Many of them were created by Swedish artist Kristoffer Zetterstrand, who \"shrunk down\" photos of his oil paintings to produce the now iconic pixel art canvases.\"",
+            "explanation": "The source states that in 2010 Markus Persson (Notch) asked Zetterstrand to make pixel paintings for Minecraft, and that Zetterstrand, a Swedish artist, adapted photos of his own oil paintings into the pixel art canvases used as decorative paintings in the game. This matches every element of the claim: the year, Persson's request, the Swedish painter's identity, the adaptation of his oil paintings into pixel art, and their use as in-game decorative paintings.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "Back in 2010, Markus (aka Notch) asked me if I could do some pixel paintings for his little weird indie hobby game 'Minecraft,'\"",
+            "usage": {
+              "input": 3422,
+              "output": 1638,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -39806,7 +40064,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:31:24.329Z"
+        "triaged_at": "2026-12-08T14:31:24.329Z",
+        "relabelled_at": "2026-12-28T11:42:21.523Z"
       }
     },
     {
@@ -39963,6 +40222,20 @@
             "input": 3624,
             "output": 754,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "",
+            "explanation": "The retrieved portion of the Libération article traces the hotel's history (construction in 1640, purchase by Hubert de Givenchy in 1981, resale to Tapie's company in 1986) but never mentions a sale in 1923 or a comte de Beaufort. The specific claim attached to this citation is therefore not addressed by the source text.",
+            "quoteStatus": "empty",
+            "verifiedQuote": "",
+            "usage": {
+              "input": 1540,
+              "output": 673,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -39974,7 +40247,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-10T18:21:49.312Z"
+        "triaged_at": "2026-12-10T18:21:49.312Z",
+        "relabelled_at": "2026-12-28T11:42:25.192Z"
       }
     },
     {
@@ -40048,6 +40322,20 @@
             "input": 4430,
             "output": 675,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "En 1713, l&rsquo;architecte Germain Boffrand fait l&rsquo;acquisition d&rsquo;un long terrain ... L&rsquo;h&ocirc;tel du n&deg;80 est acquis par Charles Colbert , comte de Seignelay , petit-fils du grand Colbert.",
+            "explanation": "The source confirms that the hôtel was acquired by Charles Colbert, comte de Seignelay, grandson of the great Colbert, and the building is consistently called the 'hôtel de Seignelay', implying he gave it his name. However, the source gives no date for this acquisition — the only date mentioned is 1713, for Boffrand's purchase of the land — so the specific year 1718 in the claim is not addressed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "En 1713, l&rsquo;architecte Germain Boffrand fait l&rsquo;acquisition d&rsquo;un long terrain … L&rsquo;h&ocirc;tel du n&deg;80 est acquis par Charles Colbert , comte de Seignelay , petit-fils du grand Colbert.",
+            "usage": {
+              "input": 1973,
+              "output": 1422,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -40059,7 +40347,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-10T18:22:20.414Z"
+        "triaged_at": "2026-12-10T18:22:20.414Z",
+        "relabelled_at": "2026-12-28T11:42:33.932Z"
       }
     },
     {
@@ -40301,6 +40590,20 @@
             "input": 4139,
             "output": 892,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "If completed, the canal would connect Duckport Landing on the Mississippi River with Walnut Bayou, and enable the Federals to reach New Carthage by flatboat. ... worked under the direction of Col. George G. Pride, a volunteer aide-de-camp on the army's engineering staff",
+            "explanation": "The source confirms most of the claim: Union forces broke ground on the Duckport Canal in 1863 during the Vicksburg operations, cutting a canal from the river to Cooper's Plantation on Walnut Bayou so troops and supplies could reach New Carthage by flatboat. However, it never mentions Major General Ulysses S. Grant or states that the project was carried out on his orders; it instead credits Col. George G. Pride with directing the work. The claim's assertion about Grant is therefore not backed by this source.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "If completed, the canal would connect Duckport Landing on the Mississippi River with Walnut Bayou, and enable the Federals to reach New Carthage by flatboat. … worked under the direction of Col. George G. Pride, a volunteer aide-de-camp on the army's engineering staff",
+            "usage": {
+              "input": 1475,
+              "output": 2888,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -40312,7 +40615,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-11T19:42:12.158Z"
+        "triaged_at": "2026-12-11T19:42:12.158Z",
+        "relabelled_at": "2026-12-28T11:42:48.510Z"
       }
     },
     {
@@ -40469,6 +40773,20 @@
             "input": 3791,
             "output": 516,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "all you need to do is walk nearby and they will appear in your inventory unless it is already full ... There are a lot of basic items that you can craft without a crafting table, like blocks for building, tools for mining, and armor for safety",
+            "explanation": "The source says collected resources appear in the inventory \"unless it is already full\", which plainly implies limited capacity, and it describes placing supplies in the crafting grid (\"Place the supplies you want in the grid... Select the 'Craft' option\"). It also explicitly lists tools, armor, and other items as things obtained through crafting, covering all parts of the claim.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "all you need to do is walk nearby and they will appear in your inventory unless it is already full",
+            "usage": {
+              "input": 1615,
+              "output": 1436,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -40480,7 +40798,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-12T18:21:48.478Z"
+        "triaged_at": "2026-12-12T18:21:48.478Z",
+        "relabelled_at": "2026-12-28T11:42:54.636Z"
       }
     },
     {
@@ -40554,6 +40873,20 @@
             "input": 3729,
             "output": 579,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "they will appear in your inventory unless it is already full ... There are a lot of basic items that you can craft without a crafting table, like blocks for building, tools for mining, and armor for safety (and style!)",
+            "explanation": "The article states that collected resources appear in the inventory 'unless it is already full', which covers both storage in an inventory and its limited capacity. It describes placing supplies in the crafting grid ('Place the supplies you want in the grid') to craft items, and explicitly lists tools and armor among the things you can craft, matching the claim's strumenti, armature e altri oggetti.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "they will appear in your inventory unless it is already full",
+            "usage": {
+              "input": 1615,
+              "output": 4262,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -40565,7 +40898,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-12T18:21:43.246Z"
+        "triaged_at": "2026-12-12T18:21:43.246Z",
+        "relabelled_at": "2026-12-28T11:43:18.635Z"
       }
     },
     {
@@ -40581,7 +40915,7 @@
       "ground_truth": "Supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -40639,18 +40973,34 @@
             "input": 39381,
             "output": 569,
             "calls": 1
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The cur- rent National Vegetation Map, first published in 2006 (Mu- cina & Rutherford 2006) and updated in 2018 ... includes 459 unique vegetation types of which 35 terrestrial and six azonal types occur in the North West province (NW). A beta release of the next version was released in 2024",
+            "explanation": "The source directly states that the National Vegetation Map was first published in 2006, updated in 2018, includes 459 unique vegetation types, and that a beta release of the next version came out in 2024. Gold Reef Mountain Bushveld is listed as one of the map's vegetation types (e.g., SVcb9 in Table 8 and entry 29 in the identification key), and the source's references attribute both the 2006 map and the 2024 beta dataset to the South African National Biodiversity Institute (SANBI).",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "The cur- rent National Vegetation Map, first published in 2006 (Mu- cina & Rutherford 2006) and updated in 2018 … includes 459 unique vegetation types of which 35 terrestrial and six azonal types occur in the North West province (NW). A beta release of the next version was released in 2024",
+            "usage": {
+              "input": 26051,
+              "output": 8346,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading's evidence was not found in the source (partial)"
+            "the independent reading's evidence was not found in the source (partial)",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-12T18:22:03.371Z"
+        "triaged_at": "2026-12-12T18:22:03.371Z",
+        "relabelled_at": "2026-12-28T11:43:55.908Z"
       }
     },
     {
@@ -40892,6 +41242,20 @@
             "input": 40778,
             "output": 815,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Five species (44%) within this group of endemic species are associated with dystrophic quartzite geology of the Magaliesberg and Swartruggens regions, which is as- signed to the Gold Reef Mountain Bushveld vegetation type (Table 1).",
+            "explanation": "The retrieved text supports the location part of the claim: it states that the quartzite geology of the Magaliesberg and Swartruggens regions is assigned to the Gold Reef Mountain Bushveld vegetation type, plainly implying the type occurs there. However, nowhere in the retrieved portion is the altitude range of 1200 to 1750 meters stated for this vegetation type; the detailed vegetation type description containing altitude information was cut off before being retrieved.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Five species (44%) within this group of endemic species are associated with dystrophic quartzite geology of the Magaliesberg and Swartruggens regions, which is as- signed to the Gold Reef Mountain Bushveld vegetation type (Table 1).",
+            "usage": {
+              "input": 26030,
+              "output": 4678,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -40903,7 +41267,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-12T18:21:33.299Z"
+        "triaged_at": "2026-12-12T18:21:33.299Z",
+        "relabelled_at": "2026-12-28T11:43:56.727Z"
       }
     },
     {
@@ -40977,6 +41342,20 @@
             "input": 5528,
             "output": 1152,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "The Savanna biome covers the Central Bushveld Bioregion, to which seven of the vegetation-types of the Biosphere belong ... throughout (Gold Reef Mountain Bushveld, Gauteng Shale Mountain Bushveld and Andesite Mountain Bushveld VT)",
+            "explanation": "The source confirms the second sentence: seven of the biosphere's vegetation types belong to the Central Bushveld Bioregion, and it names Gold Reef Mountain Bushveld together with Marikana Thornveld, Norite Koppies Bushveld, Moot Plains Bushveld, Zeerust Thornveld, Gauteng Shale Mountain Bushveld and Andesite Mountain Bushveld, exactly matching the claim's list. However, the source never mentions 'Bankenveld' and never describes Gold Reef Mountain Bushveld as the 'typical' or 'climax' vegetation type, so the first sentence is not addressed.",
+            "quoteStatus": "normalized",
+            "verifiedQuote": "The Savanna biome covers the Central Bushveld Bioregion, to which seven of the vegetation-types of the Biosphere belong … throughout (Gold Reef Mountain Bushveld, Gauteng Shale Mountain Bushveld and Andesite Mountain Bushveld VT)",
+            "usage": {
+              "input": 2359,
+              "output": 10530,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -40988,7 +41367,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-12T18:21:37.183Z"
+        "triaged_at": "2026-12-12T18:21:37.183Z",
+        "relabelled_at": "2026-12-28T11:44:21.943Z"
       }
     },
     {
@@ -41062,6 +41442,20 @@
             "input": 9280,
             "output": 931,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "Miyamoto Nobuko is playing a detestable old woman, whereas Ashida Mana is going to act as her suffering granddaughter.",
+            "explanation": "The source confirms that Ashida Mana is part of the cast of \"Hankyu Densha\" and describes her role as the suffering granddaughter of Miyamoto Nobuko's character. However, it never states the character's name \"Ami Hagiwara\", so the specific role named in the claim is not backed by the source.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "Miyamoto Nobuko is playing a detestable old woman, whereas Ashida Mana is going to act as her suffering granddaughter.",
+            "usage": {
+              "input": 5402,
+              "output": 1449,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -41073,7 +41467,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-13T17:52:49.407Z"
+        "triaged_at": "2026-12-13T17:52:49.407Z",
+        "relabelled_at": "2026-12-28T11:44:05.344Z"
       }
     },
     {
