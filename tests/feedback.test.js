@@ -470,6 +470,28 @@ test('buildTalkSectionBody keeps a claim containing wiki markup inert', () => {
   assert.match(body, /<nowiki>== Injected heading == \{\{db-g3\}\}<\/nowiki>/);
 });
 
+test('removing a nested tag cannot end the literal text of a claim or model reasoning', () => {
+  const text = 'Example </no<nowiki>wiki> [[reference]]';
+  const body = buildTalkSectionBody({ claimText: text, comments: text });
+  assert.equal(body.match(/<\/nowiki>/gi).length, 2);
+  assert.equal(body.match(/\[\[reference\]\]<\/nowiki>/g).length, 2);
+});
+
+test('the prefilled comment keeps wiki markup in citation labels and model verdicts literal', () => {
+  const url = buildCommentUrl({
+    ...CONTEXT, citationNumber: '12 [[note]]', verdict: 'See {{example}}',
+  });
+  const body = new URL(url).searchParams.get('preloadparams[]');
+  assert.ok(body.includes('<nowiki>12 [[note]]</nowiki>'));
+  assert.ok(body.includes('<nowiki>See {{example}}</nowiki>'));
+});
+
+test('the feedback heading and its comment use the same plain check ID', () => {
+  const params = new URL(buildCommentUrl({ ...CONTEXT, checkId: 'a(b)c>' })).searchParams;
+  assert.match(params.get('preloadtitle'), /check abc$/);
+  assert.match(params.get('preloadparams[]'), /<!-- source-verifier check: abc -->$/);
+});
+
 test('buildTalkSectionBody omits lines it has no data for', () => {
   const body = buildTalkSectionBody({ checkId: 'abc' });
   assert.equal(body.includes("'''Source:'''"), false);

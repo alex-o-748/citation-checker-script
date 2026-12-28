@@ -395,6 +395,23 @@ test('callProviderAPI throws on unknown provider', async () => {
   );
 });
 
+test('callGeminiAPI sends the key in the header and keeps it out of the URL', async () => {
+  const mock = withMockFetch(async () => ({
+    ok: true,
+    json: async () => ({ candidates: [{ content: { parts: [{ text: 'OK' }] } }] }),
+  }));
+  try {
+    await callGeminiAPI({
+      apiKey: 'test-key', model: 'gemini-2.5-flash', systemPrompt: 's', userContent: 'u',
+    });
+    const { url, opts } = mock.calls[0];
+    assert.equal(new URL(url).searchParams.has('key'), false);
+    assert.equal(opts.headers['x-goog-api-key'], 'test-key');
+  } finally {
+    mock.restore();
+  }
+});
+
 test('callGeminiAPI requests JSON-only output via responseMimeType', async () => {
   // Issue #75: Gemini occasionally emits prose, markdown-fenced JSON, or
   // truncated JSON which the verdict parser then fails to read. Setting

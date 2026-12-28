@@ -202,7 +202,7 @@ export async function callClaudeAPI({ apiKey, model, systemPrompt, userContent, 
 }
 
 export async function callGeminiAPI({ apiKey, model, systemPrompt, userContent, maxTokens = 2048, temperature = 0.1, useStructuredPrompt = true }) {
-    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
     // useStructuredPrompt:true (default) uses Gemini's proper systemInstruction
     // + contents shape; the userscript and CLI have always used this.
@@ -228,9 +228,11 @@ export async function callGeminiAPI({ apiKey, model, systemPrompt, userContent, 
         responseMimeType: 'application/json'
     };
 
+    const headers = { 'Content-Type': 'application/json' };
+    if (apiKey) headers['x-goog-api-key'] = apiKey;
     const response = await fetch(API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(requestBody)
     });
 
