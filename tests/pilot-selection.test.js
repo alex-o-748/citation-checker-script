@@ -601,3 +601,9 @@ test('BLP membership is a quota only — it does not touch the score', () => {
     const base = { sustainedEditCount: 10, activeBuckets: 6, bucketCount: 6, distinctEditors: 20 };
     assert.equal(scoreCandidate({ ...base, isBlp: true }), scoreCandidate(base));
 });
+
+test('maxCitations drops an article with more citations, and is unlimited by default', () => {
+    assert.equal(contentRejection({ citationCount: 500 }, { maxCitations: 500 }), null);
+    assert.equal(contentRejection({ citationCount: 501 }, { maxCitations: 500 }), 'too-many-citations');
+    assert.equal(contentRejection({ citationCount: 6000 }), null);
+});

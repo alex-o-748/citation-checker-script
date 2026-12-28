@@ -4866,6 +4866,22 @@ function refNameForFootnote(refId, doc) {
     return mainRef ? refNameFromNoteId(mainRef.id) : null;
 }
 
+const DOCUMENT_FRAGMENT_NODE = 11;
+
+// getElementById over an index built once. A Document keeps such an index
+// itself; under JSDOM a DocumentFragment doesn't, and walks the whole article
+// on every call. Extraction makes about four calls per citation, so a list
+// article took a minute at 742 citations and, at 6,019, ran the 2 GiB nightly
+// pick out of memory (2026-12-26). The first element with an id wins, as in
+// getElementById.
+function indexById(fragment) {
+    const byId = new Map();
+    for (const el of fragment.querySelectorAll('[id]')) {
+        if (!byId.has(el.id)) byId.set(el.id, el);
+    }
+    return { getElementById: id => byId.get(id) ?? null };
+}
+
 function collectCitations(root, { minClaimLength = MIN_CLAIM_LENGTH, claimScope = 'paragraph', splitLastSentence } = {}) {
     if (!root) return [];
     // Document and DocumentFragment both answer getElementById directly and
@@ -4874,7 +4890,31 @@ function collectCitations(root, { minClaimLength = MIN_CLAIM_LENGTH, claimScope 
     // so getElementById on it never finds anything even though the id exists
     // right there in the fragment. A plain Element has no getElementById of
     // its own, so that case still needs its owning document.
-    const doc = typeof root.getElementById === 'function' ? root : root.ownerDocument;
+    const doc = root.nodeType === DOCUMENT_FRAGMENT_NODE ? indexById(root)
+        : typeof root.getElementById === 'function' ? root : root.ownerDocument;
+
+    // What a footnote says doesn't depend on which marker points at it, and
+    // reading it means cloning it, backlinks included. So once per footnote:
+    // one cited 2,000 times carries 2,000 backlinks.
+    const footnotes = new Map();
+    const readFootnote = (refElement, refId) => {
+        let read = footnotes.get(refId);
+        if (!read) {
+            read = {
+                refName: refNameForFootnote(refId, doc),
+                url: extractReferenceUrl(refElement, doc),
+                pageNum: extractPageNumber(refElement, doc),
+                // The footnote as the editor reads it (title, publication,
+                // author, date), for the verification prompt: without it the
+                // model can't tell a claim "in the Handelszeitung" is sourced
+                // to handelszeitung.ch, or that "on Thursday" is the article's
+                // own dateline. Null when the footnote can't be found.
+                referenceText: extractReferenceText(refElement, doc),
+            };
+            footnotes.set(refId, read);
+        }
+        return read;
+    };
 
     const citations = [];
     for (const refElement of root.querySelectorAll('.reference a')) {
@@ -4883,20 +4923,17 @@ function collectCitations(root, { minClaimLength = MIN_CLAIM_LENGTH, claimScope 
 
         const claimText = extractClaimText(refElement, { scope: claimScope, splitLastSentence });
 
+        const { refName, url, pageNum, referenceText } = readFootnote(refElement, refId);
+
         citations.push({
             refElement,
             refId,
-            refName: refNameForFootnote(refId, doc),
+            refName,
             citationNumber: refElement.textContent.replace(/[\[\]]/g, '').trim(),
             claimText,
-            url: extractReferenceUrl(refElement, doc),
-            pageNum: extractPageNumber(refElement, doc),
-            // The footnote as the editor reads it (title, publication,
-            // author, date), for the verification prompt: without it the
-            // model can't tell a claim "in the Handelszeitung" is sourced to
-            // handelszeitung.ch, or that "on Thursday" is the article's own
-            // dateline. Null when the footnote can't be found.
-            referenceText: extractReferenceText(refElement, doc),
+            url,
+            pageNum,
+            referenceText,
             // A citation whose preceding text is too short to be a claim is
             // kept and flagged, not dropped: it used to be silently skipped
             // here, which made it invisible in both the userscript report and

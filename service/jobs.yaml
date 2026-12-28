@@ -66,7 +66,11 @@
   # (fact-hunt/README.md) reads at 04:23 the same morning. That is the rule
   # service/cards/confirmed-enwiki.json was made with. If /hf stops answering,
   # the run exits 7 and adds nothing: resume it.
-  # The pick leaves out every enwiki article already in ToolsDB.
+  # The pick leaves out every enwiki article already in ToolsDB, and
+  # (--skip-protected) every article not open to everyone's edits, since Fact
+  # Hunt never deals a card from one: 3 of the first run's 5 were protected.
+  # --max-citations=500: a film list with 3,118 was picked in testing, more than
+  # twice the first run's five articles together.
   # Starts at 00:07 to be done before the build, and before ruwiki-sweep on
   # Mondays. The lock goes stale after 20 hours, not 72, so a killed run costs
   # one day.
@@ -74,6 +78,7 @@
     node citation-checker-script/service/run-periodic.js --wiki enwiki --max 5
     --recheck=glm:huggingface:zai-org/GLM-5.3
     --confirm-cards=fact-hunt/confirmed-added-enwiki.json --stale-lock-hours=20
+    --pick-arg=--skip-protected --pick-arg=--max-citations=500
     --sweep-arg=--concurrency=16 --sweep-arg=--delay-ms=0
   image: node18
   schedule: "7 0 * * *"   # every day, 00:07 UTC

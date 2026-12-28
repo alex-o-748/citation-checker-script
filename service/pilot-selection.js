@@ -483,8 +483,9 @@ export function passesActivityFilter(candidate, options) {
 }
 
 /**
- * Stage-2 rejection: it has citations to check, enough of them are fetchable,
- * and enough are attached to prose rather than to table cells. Split out from
+ * Stage-2 rejection: it has citations to check, no more than the run can take
+ * (maxCitations, unlimited unless given), enough of them are fetchable, and
+ * enough are attached to prose rather than to table cells. Split out from
  * finalizeRanking() so the runner can apply it per article as it goes and stop
  * once it has enough survivors, rather than fetching the whole shortlist
  * first.
@@ -496,8 +497,10 @@ export function passesActivityFilter(candidate, options) {
 export function contentRejection(candidate, {
     offlineRatioCeiling = DEFAULT_OFFLINE_RATIO_CEILING,
     tableRatioCeiling = DEFAULT_TABLE_RATIO_CEILING,
+    maxCitations = Infinity,
 } = {}) {
     if ((candidate.citationCount ?? 0) <= 0) return 'no-citations';
+    if (candidate.citationCount > maxCitations) return 'too-many-citations';
     if (typeof candidate.offlineRatio === 'number' && candidate.offlineRatio > offlineRatioCeiling) {
         return 'offline-sources';
     }
@@ -578,6 +581,7 @@ export function finalizeRanking(candidates, {
     blpQuota = 0,
     offlineRatioCeiling = DEFAULT_OFFLINE_RATIO_CEILING,
     tableRatioCeiling = DEFAULT_TABLE_RATIO_CEILING,
+    maxCitations = Infinity,
     minActiveBuckets = DEFAULT_MIN_ACTIVE_BUCKETS,
     maxIdleDays = DEFAULT_MAX_IDLE_DAYS,
     allowEventTitles = false,
@@ -585,7 +589,7 @@ export function finalizeRanking(candidates, {
     thresholds = DEFAULT_THRESHOLDS,
 } = {}) {
     const scored = candidates
-        .filter(c => passesContentFilter(c, { offlineRatioCeiling, tableRatioCeiling }))
+        .filter(c => passesContentFilter(c, { offlineRatioCeiling, tableRatioCeiling, maxCitations }))
         .filter(c => passesActivityFilter(c, { minActiveBuckets, maxIdleDays, allowEventTitles }))
         .map(c => ({ ...c, score: scoreCandidate(c, weights, thresholds), tier: tierOf(c, thresholds) }))
         .sort((a, b) => b.score - a.score);
