@@ -154,6 +154,7 @@ export const COMMENT_LANGUAGE_NAMES = {
     he: 'Hebrew (עברית)',
     nl: 'Dutch (Nederlands)',
     pl: 'Polish (polski)',
+    fa: 'Persian (فارسی)',
 };
 
 // Appends a language directive to an already-built system prompt rather than
