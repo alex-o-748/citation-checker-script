@@ -3109,6 +3109,475 @@ export const FA_MESSAGES = {
     'This report could not be saved in the browser.': 'ذخیرهٔ این گزارش در مرورگر ممکن نشد.',
 };
 
+// Italian
+export const IT_MESSAGES = {
+    // Sidebar structure
+    'Selected Claim': 'Affermazione selezionata',
+    'Click on a reference number [1] next to a claim to verify it against its source.':
+        'Fai clic su un numero di nota [1] accanto a un\'affermazione per verificarla rispetto alla sua fonte.',
+    'Source Content': 'Contenuto della fonte',
+    'No source loaded yet.': 'Nessuna fonte ancora caricata.',
+    'Verification Result': 'Risultato della verifica',
+
+    // Buttons and inputs
+    'Close': 'Chiudi',
+    'Set API Key': 'Imposta la chiave API',
+    'Verify Claim': 'Verifica l\'affermazione',
+    'Verifying...': 'Verifica in corso...',
+    'Change Key': 'Modifica la chiave',
+    'Remove API Key': 'Rimuovi la chiave API',
+    'Paste the source text here...': 'Incolla qui il testo della fonte...',
+    'Load Text': 'Carica il testo',
+    'Cancel': 'Annulla',
+    'Paste source text manually': 'Incolla manualmente il testo della fonte',
+    'Replace the fetched source content with text you paste in (e.g., the full article from The Wikipedia Library)':
+        'Sostituisci il contenuto della fonte recuperato con il testo che incolli (ad es. l\'intero articolo dalla Biblioteca di Wikipedia)',
+    'Verify All Citations': 'Verifica tutte le citazioni',
+    'Stop': 'Interrompi',
+    'Back to Report': 'Torna al rapporto',
+    'Save': 'Salva',
+    'Give feedback': 'Invia un feedback',
+
+    // Feedback controls
+    'Was this right?': 'È corretto?',
+    'Yes': 'Sì',
+    'No': 'No',
+    'This verdict looks right': 'Questo verdetto sembra corretto',
+    'This verdict looks wrong': 'Questo verdetto sembra errato',
+    'What should it have been?': 'Quale avrebbe dovuto essere il verdetto?',
+    'Thanks — recorded.': 'Grazie, registrato.',
+    'Could not record that, sorry.': 'Non è stato possibile registrarlo.',
+    'Comment': 'Commenta',
+    'Edit Section': 'Modifica la sezione',
+
+    // Provider info
+    '✓ Using your {name} API key': '✓ Uso della tua chiave API {name}',
+    '✓ Free to use. Optional: ': '✓ Utilizzo gratuito. Facoltativo: ',
+    'add your {name} API key': 'aggiungi la tua chiave API {name}',
+    '✓ Free to use': '✓ Utilizzo gratuito',
+    'API key configured for {name}': 'Chiave API configurata per {name}',
+    'API key required for {name}': 'Chiave API richiesta per {name}',
+    'Version {version}': 'Versione {version}',
+    'Changes and older versions': 'Modifiche e versioni precedenti',
+    'Results are logged for research. Your username is not recorded.':
+        'I risultati vengono registrati a fini di ricerca. Il tuo nome utente non viene registrato.',
+    'Claim scope': 'Ambito dell\'affermazione',
+    'Full claim': 'Affermazione completa',
+    'Last sentence only': 'Solo l\'ultima frase',
+    '"Last sentence only" avoids flagging a multi-sentence claim as unsupported just because an earlier sentence lacks a citation.':
+        '«Solo l\'ultima frase» evita di segnalare come non verificata un\'affermazione composta da più frasi solo perché manca una fonte per una frase precedente.',
+    'Rank problems by severity': 'Ordina i problemi per gravità',
+
+    // Lead check (core/lead-check.js)
+    'Verify All also checks each sentence of the lead against the rest of the article, since a lead statement may be sourced in the body instead. A lead citation found to support only part of its claim is then set aside rather than counted as a problem. A few extra model calls per article.':
+        '«Verifica tutte le citazioni» confronta anche ogni frase dell\'incipit con il resto dell\'articolo, perché un\'affermazione dell\'incipit può essere supportata nel corpo dell\'articolo. Una citazione dell\'incipit che risulta supportare solo una parte dell\'affermazione viene quindi accantonata invece di essere conteggiata come problema. Alcune chiamate aggiuntive al modello per articolo.',
+    'Check the lead against the body':
+        'Confronta l\'incipit con il corpo dell\'articolo',
+    'This citation is in the lead, where a statement can be supported by the article body instead of its own citation. This verdict may only mean the source backs part of the sentence. Verify All Citations also checks the lead against the body.':
+        'Questa citazione si trova nell\'incipit, dove un\'affermazione può essere supportata dal corpo dell\'articolo invece che dalla propria citazione. Questo verdetto può significare soltanto che la fonte supporta una parte della frase. «Verifica tutte le citazioni» confronta anche l\'incipit con il corpo dell\'articolo.',
+    'Set aside: lead': 'Accantonata: incipit',
+    'In the lead, a statement can be supported by the article body instead of its own citation, so a lead citation that backs only part of its claim, or none of it, is not counted as a problem. The lead check above covers what the body says. These are worth a look when the claim is contentious.':
+        'Nell\'incipit, un\'affermazione può essere supportata dal corpo dell\'articolo invece che dalla propria citazione, quindi una citazione dell\'incipit che supporta solo una parte dell\'affermazione, o nessuna parte, non viene conteggiata come problema. Il controllo dell\'incipit qui sopra copre quanto riportato nel corpo dell\'articolo. Vale la pena esaminarle quando l\'affermazione è controversa.',
+    '{covered} of {total} lead sentences are covered in the body.':
+        '{covered} frasi dell\'incipit su {total} sono coperte dal corpo dell\'articolo.',
+    'The body is long, so only the sections closest to the lead were sent. A sentence reported as not covered may be in a section that was left out.':
+        'Il corpo dell\'articolo è lungo, quindi sono state inviate solo le sezioni più vicine all\'incipit. Una frase indicata come non coperta potrebbe trovarsi in una sezione esclusa.',
+    'Covered in the body ({count})':
+        'Coperte nel corpo dell\'articolo ({count})',
+    'Lead vs body':
+        'Incipit e corpo dell\'articolo',
+    'Contradicts the body':
+        'Contraddice il corpo dell\'articolo',
+    'Not covered in the body':
+        'Non coperta dal corpo dell\'articolo',
+    'From the body':
+        'Dal corpo dell\'articolo',
+    'Section: {section}': 'Sezione: {section}',
+    'Checking the lead against the body':
+        'Confronto dell\'incipit con il corpo dell\'articolo',
+    '! Lead sentence !! Finding !! Quote from the body !! Comments':
+        '! Frase dell\'incipit !! Risultato !! Citazione dal corpo dell\'articolo !! Commenti',
+    'Lead sentence: {text}': 'Frase dell\'incipit: {text}',
+    'This article has no body to check the lead against.':
+        'Questo articolo non ha un corpo con cui confrontare l\'incipit.',
+    '{count} lead citation set aside':
+        '{count} citazione dell\'incipit accantonata',
+    '{count} lead citations set aside':
+        '{count} citazioni dell\'incipit accantonate',
+
+    'Citations': 'Citazioni',
+    'Details': 'Dettagli',
+    'Edit section': 'Modifica la sezione',
+    'Back': 'Indietro',
+    'Copy report': 'Copia il rapporto',
+    'Wikitext': 'Wikitesto',
+    'Plain text': 'Testo semplice',
+    '{count} hidden by filter': '{count} nascoste dal filtro',
+    'runs after the citations': 'viene eseguito dopo le citazioni',
+    'checking, {done} of {total}': 'verifica, {done} di {total}',
+    '{covered} of {total} sentences covered':
+        '{covered} frasi su {total} coperte',
+    'not checked (stopped)': 'non verificato (interrotto)',
+    '{count} lead sentence could not be checked.':
+        'Non è stato possibile verificare {count} frase dell\'incipit.',
+    '{count} lead sentences could not be checked.':
+        'Non è stato possibile verificare {count} frasi dell\'incipit.',
+    '{count} lead citation was set aside: its source backs only part of its claim, which in the lead the body may cover.':
+        '{count} citazione dell\'incipit è stata accantonata: la sua fonte supporta solo una parte dell\'affermazione, che nell\'incipit potrebbe essere coperta dal corpo dell\'articolo.',
+    '{count} lead citations were set aside: their sources back only part of their claims, which in the lead the body may cover.':
+        '{count} citazioni dell\'incipit sono state accantonate: le loro fonti supportano solo una parte delle affermazioni, che nell\'incipit potrebbe essere coperta dal corpo dell\'articolo.',
+
+    // Uncited-text check (core/uncited-check.js)
+    'Check uncited text against general knowledge':
+        'Verifica il testo senza citazioni rispetto alle conoscenze generali',
+    'With a free provider this check runs on {model}; with a provider that uses an API key of its own, on that provider\'s model.':
+        'Con un fornitore gratuito questa verifica usa {model}; con un fornitore che usa una propria chiave API, usa il modello di quel fornitore.',
+    'Verify All also checks the sentences that have no citation against the model\'s general knowledge, and lists up to three that look wrong, so a source can be found for them. The model can be wrong about a correct sentence, so this is a prompt to look, not a finding. A few extra model calls per article.':
+        '«Verifica tutte le citazioni» controlla anche le frasi senza citazione rispetto alle conoscenze generali del modello e ne elenca fino a tre che sembrano errate, così da poter trovare una fonte. Il modello può sbagliarsi su una frase corretta: questo è uno stimolo a verificare, non una conclusione. Alcune chiamate aggiuntive al modello per articolo.',
+    'Uncited text': 'Testo senza citazione',
+    '{count} of {total} sentences may be wrong':
+        '{count} frasi su {total} potrebbero essere errate',
+    'nothing found in {total} sentences':
+        'nessun problema trovato in {total} frasi',
+    'no uncited sentences to check':
+        'nessuna frase senza citazione da verificare',
+    'could not read the article text':
+        'non è stato possibile leggere il testo dell\'articolo',
+    'nothing found in {checked} of {total} sentences':
+        'nessun problema trovato in {checked} delle {total} frasi',
+    'Checked with {model}, against its general knowledge rather than a source. A finding is a reason to look for a source before changing anything.':
+        'Verificato con {model}, in base alle sue conoscenze generali anziché a una fonte. Una segnalazione è un motivo per cercare una fonte prima di modificare qualcosa.',
+    'Only the first {count} of {total} sentences with no citation were checked.':
+        'Sono state verificate solo le prime {count} delle {total} frasi senza citazione.',
+    'Stopped after {done} of {total} sentences.':
+        'Interrotto dopo {done} frasi su {total}.',
+    '{count} sentence with no citation could not be checked.':
+        'Non è stato possibile verificare {count} frase senza citazione.',
+    '{count} sentences with no citation could not be checked.':
+        'Non è stato possibile verificare {count} frasi senza citazione.',
+    'Doubted: “{text}”':
+        'Messa in dubbio: «{text}»',
+    'No citation, may be wrong':
+        'Senza citazione, potrebbe essere errata',
+    'Run only this check on this article':
+        'Esegui solo questa verifica su questo articolo',
+    'A check is already running.':
+        'È già in corso una verifica.',
+    'Paragraphs read: {paragraphs}; sentences: {sentences} ({cited} with a citation, {uncited} without).':
+        'Paragrafi letti: {paragraphs}; frasi: {sentences} ({cited} con citazione, {uncited} senza).',
+    'Left out: {short} too short, {leadIns} introducing a list or quotation.':
+        'Escluse: {short} troppo corte, {leadIns} che introducono un elenco o una citazione.',
+    'Model calls: {calls} ({failed} failed); sentences flagged: {flagged}, shown: {shown}.':
+        'Chiamate al modello: {calls} ({failed} non riuscite); frasi segnalate: {flagged}, mostrate: {shown}.',
+    'Sentences checked ({count})':
+        'Frasi verificate ({count})',
+    'Checking uncited text':
+        'Verifica del testo senza citazione',
+    'Check flagged citations against general knowledge':
+        'Verifica le citazioni segnalate rispetto alle conoscenze generali',
+    'Verify All also asks the model, without showing it the source, whether it has a reason to believe each flagged claim is wrong. Those it doubts get a small "?", with its reason in the details, and come first among equally serious problems under "Most serious first". The others are left as they are: not being doubted does not make a claim true. A few extra model calls per article.':
+        '«Verifica tutte le citazioni» chiede anche al modello, senza mostrargli la fonte, se ha motivo di ritenere errata ciascuna affermazione segnalata. Quelle che mette in dubbio ricevono un piccolo «?», con la motivazione nei dettagli, e vengono prima tra i problemi di pari gravità nell\'ordine «Prima i più gravi». Le altre restano come sono: il fatto che il modello non le metta in dubbio non le rende vere. Alcune chiamate aggiuntive al modello per articolo.',
+    'Checking flagged claims against general knowledge':
+        'Verifica delle affermazioni segnalate rispetto alle conoscenze generali',
+    'Without reading the source, the model believes: {comment}':
+        'Senza leggere la fonte, il modello ritiene: {comment}',
+    'Without reading the source, the model doubts this claim':
+        'Senza leggere la fonte, il modello mette in dubbio questa affermazione',
+    'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
+        'Esegue un\'ulteriore verifica su ciascuna citazione segnalata per distinguere un fatto chiave contraddetto da un dettaglio minore mancante. Richiede una chiamata aggiuntiva al modello per ogni citazione segnalata.',
+    'Checking severity…': 'Valutazione della gravità...',
+    'Checking severity of [{num}]': 'Valutazione della gravità di [{num}]',
+    'Severity': 'Gravità',
+    'Key fact contradicted': 'Fatto chiave contraddetto',
+    'Detail contradicted': 'Dettaglio contraddetto',
+    'Key fact not in source': 'Fatto chiave assente nella fonte',
+    'Only a minor detail missing': 'Manca solo un dettaglio minore',
+    'Unclear: source only partly read': 'Incerto: la fonte è stata letta solo in parte',
+    'Unclear: not every cited source was read': 'Incerto: non sono state lette tutte le fonti citate',
+    'Second check found it supported': 'La seconda verifica lo ha trovato supportato',
+    'Not ranked': 'Non classificato',
+    'Contradicted': 'Contraddetto',
+    'Not in source': 'Assente dalla fonte',
+    '(minor)': '(minore)',
+    'Order': 'Ordine',
+    'Article order': 'Ordine dell\'articolo',
+    'Most serious first': 'Prima i più gravi',
+
+    // Verifier tab + first-run notification
+    'Verify': 'Verifica',
+    'Verify claims against sources': 'Verifica le affermazioni rispetto alle fonti',
+    'Source Verifier': 'Source Verifier',
+    'Source Verifier installed — click the ':
+        'Source Verifier installato: fai clic sulla scheda ',
+    ' tab to get started.': ' per iniziare.',
+
+    // Source display
+    '✓ PDF content extracted{pageInfo}':
+        '✓ Contenuto del PDF estratto{pageInfo}',
+    ' (page {page} of {total})': ' (pagina {page} di {total})',
+    ' ({pages} pages)': ' ({pages} pagine)',
+    '✓ Content fetched successfully': '✓ Contenuto recuperato correttamente',
+    'Content will be fetched by AI during verification.':
+        'Il contenuto verrà recuperato dall\'IA durante la verifica.',
+    '⚠ The source is long and can only be checked partially.':
+        '⚠ La fonte è lunga e può essere verificata solo parzialmente.',
+    'Source URL:': 'URL della fonte:',
+    'No URL found. Please paste the source text below:':
+        'Nessun URL trovato. Incolla il testo della fonte qui sotto:',
+    'Manual Source Text:': 'Testo della fonte inserito manualmente:',
+    'No source loaded.': 'Nessuna fonte caricata.',
+    'Click "Verify Claim" to verify the selected claim against the source.':
+        'Fai clic su «Verifica l\'affermazione» per verificare l\'affermazione selezionata rispetto alla fonte.',
+    'Part of a group of {count} citations: {numbers}':
+        'Fa parte di un gruppo di {count} citazioni: {numbers}',
+
+    // Verdicts (full, shown for a single verification)
+    'SUPPORTED': 'CONFERMATA',
+    'PARTIALLY SUPPORTED': 'PARZIALMENTE CONFERMATA',
+    'NOT SUPPORTED': 'NON CONFERMATA',
+    'SOURCE UNAVAILABLE': 'FONTE NON DISPONIBILE',
+    'ERROR': 'ERRORE',
+
+    // Verdicts (short, shown on report cards/chips)
+    'Supported': 'Confermata',
+    'Partial': 'Parziale',
+    'Not Supported': 'Non confermata',
+    'Unavailable': 'Non disponibile',
+
+    // Reason tag on a 'not supported' verdict
+    'Contradiction': 'Contraddizione',
+    'Omission': 'Omissione',
+
+    // Report progress
+    'Checking citation [{num}]': 'Verifica della citazione [{num}]',
+    'Fetching source for [{num}]': 'Recupero della fonte per [{num}]',
+    'Verifying citation [{num}]': 'Verifica della citazione [{num}]',
+    'Rate limited, retrying in {secs}s...':
+        'Limite di richieste raggiunto, nuovo tentativo tra {secs} s...',
+    'Checking combined sources {token}':
+        'Verifica delle fonti combinate {token}',
+    'Cancelled after {done} of {total} citations':
+        'Annullato dopo {done} di {total} citazioni',
+    'Cancelled after {done} of {total} citation':
+        'Annullato dopo {done} di {total} citazione',
+    ' · ~{duration} remaining': ' · ~{duration} rimanenti',
+
+    // Report summary
+    'supported': 'confermate',
+    'partial': 'parziali',
+    'not supported': 'non confermate',
+    'unavailable': 'non disponibili',
+    'errors': 'errori',
+    'skipped': 'saltate',
+    'Skipped': 'Saltata',
+    'Show {label} citations': 'Mostra le citazioni {label}',
+    'Hide {label} citations': 'Nascondi le citazioni {label}',
+    '{count} citations checked': '{count} citazioni verificate',
+    '{count} citation checked': '{count} citazione verificata',
+    '{citations} citations across {claims} claims':
+        '{citations} citazioni su {claims} affermazioni',
+    '{citations} citations across {claims} claim':
+        '{citations} citazioni su {claims} affermazione',
+    ' · {input} input + {output} output tokens':
+        ' · {input} token di input + {output} di output',
+    'Revision: ': 'Revisione: ',
+
+    // Report cards / groups
+    '⚠ Source is long, only partially checked.':
+        '⚠ La fonte è lunga e verificata solo parzialmente.',
+    '⚠ Combined sources are long, only partially checked.':
+        '⚠ Le fonti combinate sono lunghe e verificate solo parzialmente.',
+    'Checking combined sources…': 'Verifica delle fonti combinate...',
+    'All citations are hidden by the current filters. Click a filter above to show them.':
+        'Tutte le citazioni sono nascoste dai filtri attuali. Fai clic su un filtro qui sopra per mostrarle.',
+
+    // Notifications / dialogs
+    'Report copied to clipboard!': 'Rapporto copiato negli appunti!',
+    'No citations found on this page.':
+        'Nessuna citazione trovata in questa pagina.',
+    'Are you sure you want to remove the stored API key?':
+        'Vuoi davvero rimuovere la chiave API memorizzata?',
+    'Enter your {name} API Key...':
+        'Inserisci la tua chiave API {name}...',
+    'Set {name} API Key':
+        'Imposta la chiave API {name}',
+    'Enter your {name} API Key to enable source verification:':
+        'Inserisci la tua chiave API {name} per abilitare la verifica delle fonti:',
+    'Estimated time: ~{minutes} minutes.\n\nContinue?':
+        'Tempo stimato: ~{minutes} minuti.\n\nContinuare?',
+    'Estimated time: ~{minutes} minute.\n\nContinue?':
+        'Tempo stimato: ~{minutes} minuto.\n\nContinuare?',
+
+    // Generated result comments
+    'No URL found in reference':
+        'Nessun URL trovato nella nota',
+    'None of the grouped sources could be retrieved.':
+        'Non è stato possibile recuperare nessuna delle fonti raggruppate.',
+    'Could not fetch source content':
+        'Non è stato possibile recuperare il contenuto della fonte',
+
+    // Exported reports (wikitext + plain text)
+    'Citation verification report': 'Rapporto di verifica delle citazioni',
+    'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
+        'Questa è una verifica sperimentale delle fonti dell\'articolo effettuata da [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]]. Usala con cautela, tieni presenti le sue [[:en:User:Alaexis/AI_Source_Verification#Limitations|limitazioni]] e lascia pure un feedback nella [[:en:User_talk:Alaexis/AI_Source_Verification|pagina di discussione]].',
+    'Revision checked: ': 'Revisione verificata: ',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! Affermazione !! Verdetto !! Fonte !! Citazione !! Commenti',
+    '{{tick}} Supported': '{{tick}} Confermata',
+    '{{bang}} Partially supported': '{{bang}} Parzialmente confermata',
+    '{{cross}} Not supported': '{{cross}} Non confermata',
+    '{{hmmm}} Source unavailable': '{{hmmm}} Fonte non disponibile',
+    "''(Combined sources are long, only partially checked.)''":
+        "''(Le fonti combinate sono lunghe e verificate solo parzialmente.)''",
+    "''(Source is long, only partially checked.)''":
+        "''(La fonte è lunga e verificata solo parzialmente.)''",
+    '(combined)': '(combinate)',
+    // Link text for the source column of the wikitext table: [url source]
+    'source': 'fonte',
+    "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
+        "'''Riepilogo:''' {supported} confermate, {partial} parzialmente confermate, {notSupported} non confermate, {unavailable} fonti non disponibili su {claims}.",
+    'Not checked: {count} (claim too short, or the check failed).':
+        'Non verificate: {count} (affermazione troppo breve oppure la verifica non è riuscita).',
+    '{count} citations': '{count} citazioni',
+    '{count} citation': '{count} citazione',
+    '{claims} claims ({citations} citations)':
+        '{claims} affermazioni ({citations} citazioni)',
+    '{claims} claim ({citations} citations)':
+        '{claims} affermazione ({citations} citazioni)',
+    'a PublicAI-hosted open-source LLM':
+        'un LLM open source ospitato da PublicAI',
+    'a HuggingFace-hosted open-source LLM ({model})':
+        'un LLM open source ospitato da HuggingFace ({model})',
+    'a Wikimedia Lift Wing-hosted open-source LLM ({model})':
+        'un LLM open source ospitato da Wikimedia Lift Wing ({model})',
+    'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] {version} using {model} on ~~~~~.':
+        'Generato da [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] {version} usando {model} il ~~~~~.',
+    ' Tokens used: {input} input, {output} output.':
+        ' Token utilizzati: {input} di input + {output} di output.',
+    'Citation Verification Report: {title}':
+        'Rapporto di verifica delle citazioni: {title}',
+    'Provider: {name}': 'Fornitore: {name}',
+    'Revision: {rev}': 'Revisione: {rev}',
+    'Claim: {text}': 'Affermazione: {text}',
+    'Sources: {urls}': 'Fonti: {urls}',
+    'Source: {url}': 'Fonte: {url}',
+    'Quote: "{text}"': 'Citazione: «{text}»',
+    'Comments: {text}': 'Commenti: {text}',
+    'From the source': 'Dalla fonte',
+    'Note: Combined sources are long, only partially checked.':
+        'Nota: le fonti combinate sono lunghe e verificate solo parzialmente.',
+    'Note: Source is long, only partially checked.':
+        'Nota: la fonte è lunga e verificata solo parzialmente.',
+    'Tokens used: {input} input, {output} output':
+        'Token utilizzati: {input} di input + {output} di output',
+
+    // Sidebar chrome and the state-driven panel
+    'Settings': 'Impostazioni',
+    'Done': 'Fatto',
+    'Open settings': 'Apri le impostazioni',
+    'Upload PDF': 'Carica un PDF',
+    'or paste the text below': 'oppure incolla il testo qui sotto',
+    'Click any citation number in the article to check whether its source actually supports the claim.':
+        'Fai clic su qualsiasi numero di citazione nell\'articolo per verificare se la relativa fonte supporta effettivamente l\'affermazione.',
+    'Ready · free, no setup needed':
+        'Pronto · gratuito, non è necessaria alcuna configurazione',
+    'Ready · using your API key':
+        'Pronto · con la tua chiave API',
+    'Add an API key in settings to start':
+        'Aggiungi una chiave API nelle impostazioni per iniziare',
+    'Checking citations…': 'Verifica delle citazioni...',
+    'Model: {model}': 'Modello: {model}',
+
+    // Verdict framing: the assessment is attributed, and each verdict says
+    // what the editor should do next.
+    'AI assessment': 'Valutazione dell\'IA',
+    'Read the source before changing the article — this is a machine reading, not a fact.':
+        'Leggi la fonte prima di modificare l\'articolo: si tratta di una lettura automatica, non di un fatto.',
+    'Spot-check the source yourself — this is a machine reading, not a fact.':
+        'Controlla personalmente la fonte: si tratta di una lettura automatica, non di un fatto.',
+    'The tool could not read this source. Try pasting the text or uploading a PDF.':
+        'Lo strumento non è riuscito a leggere questa fonte. Prova a incollare il testo o a caricare un PDF.',
+    'How accurate is this?': 'Quanto è affidabile?',
+    'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
+        'Su 186 citazioni valutate da esseri umani, una segnalazione di «non confermata» è stata confermata da un revisore in circa due terzi dei casi. Considera ogni verdetto come un motivo per leggere la fonte, non come una conclusione.',
+
+    // Status strip
+    'Could not extract claim text':
+        'Non è stato possibile estrarre il testo dell\'affermazione',
+    'Skipped (claim too short to check)':
+        'Saltata (affermazione troppo breve per essere verificata)',
+    'Skipped: the text before this citation ("{claim}") is too short to check as a claim.':
+        'Saltata: il testo che precede questa citazione («{claim}») è troppo breve per essere verificato come affermazione.',
+    'The text before this citation is too short to check as a claim.':
+        'Il testo che precede questa citazione è troppo breve per essere verificato come affermazione.',
+    'No URL found in reference. Please paste the source text below.':
+        'Nessun URL trovato nella nota. Incolla il testo della fonte qui sotto.',
+    'Google Books sources cannot be fetched. Please paste the source text below.':
+        'Le fonti di Google Books non possono essere recuperate. Incolla il testo della fonte qui sotto.',
+    'Fetching source content...': 'Recupero del contenuto della fonte...',
+    'Could not fetch source{status}{reason}. Please paste the source text below.':
+        'Non è stato possibile recuperare la fonte{status}{reason}. Incolla il testo della fonte qui sotto.',
+    'Source fetched. Ready to verify.':
+        'Fonte recuperata. Pronta per la verifica.',
+    'Ready to verify claim against source':
+        'Pronto a verificare l\'affermazione rispetto alla fonte',
+    'Error: {message}': 'Errore: {message}',
+    'Please enter some source text':
+        'Inserisci il testo della fonte',
+    'Source text loaded (trimmed to {count} characters). Ready to verify.':
+        'Testo della fonte caricato (ridotto a {count} caratteri). Pronto per la verifica.',
+    'Source text loaded. Ready to verify.':
+        'Testo della fonte caricato. Pronto per la verifica.',
+    'Cancelled': 'Annullato',
+    'Please choose a PDF file.': 'Scegli un file PDF.',
+    'Reading {name}…': 'Lettura di {name}...',
+    'This PDF has no selectable text (it looks scanned). Please paste the relevant passage instead.':
+        'Questo PDF non contiene testo selezionabile (sembra scansionato). Incolla invece il passaggio pertinente.',
+    'Loaded text from {name}. Ready to verify.':
+        'Testo caricato da {name}. Pronto per la verifica.',
+    'Could not read that PDF: {message}. Try pasting the text instead.':
+        'Non è stato possibile leggere quel PDF: {message}. Prova invece a incollare il testo.',
+    'Switched to {name}': 'Passato a {name}',
+    'Paste replacement source text below, then click Load Text.':
+        'Incolla qui sotto il testo sostitutivo della fonte, quindi fai clic su «Carica il testo».',
+    'This provider does not require an API key.':
+        'Questo fornitore non richiede una chiave API.',
+    'API key set successfully!': 'Chiave API impostata correttamente!',
+    'This provider does not use a stored API key.':
+        'Questo fornitore non utilizza una chiave API memorizzata.',
+    'API key removed successfully!': 'Chiave API rimossa correttamente!',
+    'Missing API key (for this provider), claim, or source content':
+        'Manca la chiave API (per questo fornitore), l\'affermazione o il contenuto della fonte',
+    'Verifying claim against source...':
+        'Verifica dell\'affermazione rispetto alla fonte...',
+    'Verification complete!': 'Verifica completata!',
+
+    // Pre-filled wiki edit summary
+    'source does not support claim (checked with [[User:Alaexis/AI_Source_Verification|Source Verifier]])':
+        'la fonte non supporta l\'affermazione (verificato con [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]])',
+
+    // Saved reports (core/saved-reports.js): the main view's list
+    'Previous reports': 'Rapporti precedenti',
+    'Saved in this browser only. Nothing is stored on the wiki.':
+        'Salvati solo in questo browser. Nulla viene memorizzato sulla wiki.',
+    '{time} · this revision': '{time} · questa revisione',
+    '{time} · revision {rev}': '{time} · revisione {rev}',
+    '{count} citation checked, {flagged} flagged':
+        '{count} citazione verificata, segnalazioni: {flagged}',
+    '{count} citations checked, {flagged} flagged':
+        '{count} citazioni verificate, segnalazioni: {flagged}',
+    '{done} of {total} citations checked, {flagged} flagged':
+        '{done} di {total} citazioni verificate, segnalazioni: {flagged}',
+    'Interrupted': 'Interrotto',
+    'In progress in another tab': 'In corso in un\'altra scheda',
+    'Interrupted after {done} of {total} citation':
+        'Interrotto dopo {done} di {total} citazione',
+    'Interrupted after {done} of {total} citations':
+        'Interrotto dopo {done} di {total} citazioni',
+    'This report could not be saved in the browser.':
+        'Non è stato possibile salvare questo rapporto nel browser.',
+};
+
 // Registered UI languages, keyed by the MediaWiki language-code prefix that
 // selects them. English is the absence of a table, not an entry here.
 export const MESSAGES = {
@@ -3118,7 +3587,8 @@ export const MESSAGES = {
     he: HE_MESSAGES,
     nl: NL_MESSAGES,
     pl: PL_MESSAGES,
-    fa: FA_MESSAGES
+    fa: FA_MESSAGES,
+    it: IT_MESSAGES
 };
 
 // UI languages written right to left. The sidebar's `dir` follows the UI
@@ -3136,7 +3606,8 @@ export const PROMPT_LANGUAGES = {
     he: 'Hebrew (עברית)',
     nl: 'Dutch (Nederlands)',
     pl: 'Polish (polski)',
-    fa: 'Persian (فارسی)'
+    fa: 'Persian (فارسی)',
+    it: 'Italian (italiano)'
 };
 
 // Pick the UI language from the wiki's content language, falling back to the
