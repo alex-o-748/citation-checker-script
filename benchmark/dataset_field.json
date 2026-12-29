@@ -3,14 +3,14 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-28T11:45:32.499Z",
+    "updated_at": "2026-12-29T11:09:23.200Z",
     "counts": {
       "rows": 454,
-      "scoreable": 235,
+      "scoreable": 236,
       "agreed": 188,
-      "majority": 33,
+      "majority": 34,
       "owner_decided": 15,
-      "needs_owner": 180,
+      "needs_owner": 179,
       "excluded": 39
     }
   },
@@ -39796,7 +39796,7 @@
       "ground_truth": "Partially supported",
       "dataset_version": "field",
       "extraction_status": "complete",
-      "needs_manual_review": true,
+      "needs_manual_review": false,
       "excluded_reason": null,
       "provenance": {
         "from": "editor feedback on a logged check (Neon: feedback + verification_logs)",
@@ -39854,18 +39854,34 @@
             "input": 4141,
             "output": 1132,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "PARTIALLY SUPPORTED",
+            "reasonType": null,
+            "evidenceQuote": "There is also a composite maqām known as Delka&scaron;īda, invented in the 19th century by Ottoman musicians but unrelated to those under the Persian and Azeri homonyms. Nevertheless, an Arabic form of this mode sometimes exhibits some affinities (d&rsquo;Erlanger, pp. 124-25).",
+            "explanation": "The Iranica entry (signed Jean During, the French ethnomusicologist presumably referred to) does state that Delkašīda sometimes shows affinities with the Persian/Azeri Delkaš, matching the claim's core of occasional similarity. However, the source hedges this: it says the maqam Delkašīda itself is 'unrelated' to the Persian and Azeri homonyms, and attributes the affinities only to 'an Arabic form of this mode', whereas the claim presents the similarity as a general property of the maqam Delkashideh.",
+            "quoteStatus": "exact",
+            "verifiedQuote": "There is also a composite maqām known as Delka&scaron;īda, invented in the 19th century by Ottoman musicians but unrelated to those under the Persian and Azeri homonyms. Nevertheless, an Arabic form of this mode sometimes exhibits some affinities (d&rsquo;Erlanger, pp. 124-25).",
+            "usage": {
+              "input": 1778,
+              "output": 12384,
+              "calls": 1
+            }
           }
         },
         "label": {
-          "status": "needs_owner",
+          "status": "majority",
           "proposed_ground_truth": "Partially supported",
           "suggested_by": "editor",
           "reasons": [
-            "the independent reading's evidence was not found in the source (not-found)"
+            "the independent reading's evidence was not found in the source (not-found)",
+            "a second reading (zai-org/GLM-5.3) agrees with the editor"
           ],
           "held": false
         },
-        "triaged_at": "2026-12-08T14:31:34.958Z"
+        "triaged_at": "2026-12-08T14:31:34.958Z",
+        "relabelled_at": "2026-12-29T11:07:15.932Z"
       }
     },
     {
