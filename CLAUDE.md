@@ -1018,7 +1018,7 @@ Every merge to `main` reaches every user through USync, so editors can pin a nam
 
 ### UI localization — every user-facing string goes through `this.t()`
 
-The sidebar UI is localized (currently French, Spanish, Russian, Hebrew, Dutch, Polish and Persian); the LLM prompts in `core/prompts.js` stay English, because the few-shot examples are tuned against the benchmark. The message tables and detection functions below live in `core/i18n.js` (inlined into `main.js` by `scripts/sync-main.js` like every other `core/` module):
+The sidebar UI is localized (currently French, Spanish, Russian, Hebrew, Dutch, Polish, Persian and Italian); the LLM prompts in `core/prompts.js` stay English, because the few-shot examples are tuned against the benchmark. The message tables and detection functions below live in `core/i18n.js` (inlined into `main.js` by `scripts/sync-main.js` like every other `core/` module):
 
 | Piece | Holds |
 |-------|-------|
