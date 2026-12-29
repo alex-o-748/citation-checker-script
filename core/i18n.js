@@ -2978,8 +2978,8 @@ export const FA_MESSAGES = {
     'This is an experimental check of the article sources by [[User:Alaexis/AI_Source_Verification|Source Verifier]]. Treat it with caution, be aware of its [[User:Alaexis/AI_Source_Verification#Limitations|limitations]] and feel free to leave feedback at [[User_talk:Alaexis/AI_Source_Verification|the talk page]].':
         'این یک بررسی آزمایشی از منبع‌های مقاله توسط [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] است. با احتیاط به آن نگاه کنید، از [[:en:User:Alaexis/AI_Source_Verification#Limitations|محدودیت‌های]] آن آگاه باشید و در صورت تمایل بازخورد خود را در [[:en:User_talk:Alaexis/AI_Source_Verification|صفحهٔ بحث]] بنویسید.',
     'Revision checked: ': 'نسخهٔ بررسی‌شده: ',
-    '! # !! Verdict !! Source !! Quote !! Comments':
-        '! # !! نتیجه !! منبع !! نقل‌قول !! نظرها',
+    '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
+        '! # !! ادعا !! نتیجه !! منبع !! نقل‌قول !! نظرها',
     '{{tick}} Supported': '{{tick}} تأییدشده',
     '{{bang}} Partially supported': '{{bang}} تاحدی تأییدشده',
     '{{cross}} Not supported': '{{cross}} تأییدنشده',
@@ -3109,7 +3109,8 @@ export const FA_MESSAGES = {
     'This report could not be saved in the browser.': 'ذخیرهٔ این گزارش در مرورگر ممکن نشد.',
 };
 
-// Italian
+// Italian. The wikitext report uses plain glyphs, as Hebrew and Polish do:
+// it.wikipedia lacks the {{bang}} and {{hmmm}} templates.
 export const IT_MESSAGES = {
     // Sidebar structure
     'Selected Claim': 'Affermazione selezionata',
@@ -3423,10 +3424,10 @@ export const IT_MESSAGES = {
     'Revision checked: ': 'Revisione verificata: ',
     '! # !! Claim !! Verdict !! Source !! Quote !! Comments':
         '! # !! Affermazione !! Verdetto !! Fonte !! Citazione !! Commenti',
-    '{{tick}} Supported': '{{tick}} Confermata',
-    '{{bang}} Partially supported': '{{bang}} Parzialmente confermata',
-    '{{cross}} Not supported': '{{cross}} Non confermata',
-    '{{hmmm}} Source unavailable': '{{hmmm}} Fonte non disponibile',
+    '{{tick}} Supported': '✓ Confermata',
+    '{{bang}} Partially supported': '⚠ Parzialmente confermata',
+    '{{cross}} Not supported': '✗ Non confermata',
+    '{{hmmm}} Source unavailable': '? Fonte non disponibile',
     "''(Combined sources are long, only partially checked.)''":
         "''(Le fonti combinate sono lunghe e verificate solo parzialmente.)''",
     "''(Source is long, only partially checked.)''":

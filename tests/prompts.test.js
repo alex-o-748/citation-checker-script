@@ -270,8 +270,8 @@ test('withCommentLanguage always exempts source_quote and pins the English verdi
   assert.match(out, /SUPPORTED, PARTIALLY SUPPORTED, NOT SUPPORTED, SOURCE UNAVAILABLE, contradiction, omission/);
 });
 
-test('COMMENT_LANGUAGE_NAMES covers fr, es, ru, he, nl, pl, and fa', () => {
-  assert.deepEqual(Object.keys(COMMENT_LANGUAGE_NAMES).sort(), ['es', 'fa', 'fr', 'he', 'nl', 'pl', 'ru']);
+test('COMMENT_LANGUAGE_NAMES covers fr, es, ru, he, nl, pl, fa, and it', () => {
+  assert.deepEqual(Object.keys(COMMENT_LANGUAGE_NAMES).sort(), ['es', 'fa', 'fr', 'he', 'it', 'nl', 'pl', 'ru']);
 });
 
 // --- Cross-check against main.js's own copy ---

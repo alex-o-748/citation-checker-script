@@ -253,6 +253,7 @@ test('detectUiLang picks the wiki content language', () => {
   assert.equal(loadI18n(wikiWithLang('fr', 'en')).detectUiLang(), 'fr');
   assert.equal(loadI18n(wikiWithLang('nl', 'en')).detectUiLang(), 'nl');
   assert.equal(loadI18n(wikiWithLang('pl', 'en')).detectUiLang(), 'pl');
+  assert.equal(loadI18n(wikiWithLang('it', 'en')).detectUiLang(), 'it');
   assert.equal(loadI18n(wikiWithLang('en', 'es')).detectUiLang(), 'en');
   assert.equal(loadI18n(wikiWithLang('de', 'de')).detectUiLang(), 'en');
 });
@@ -290,6 +291,9 @@ test('t() translates, falls back to English, and interpolates', () => {
   const pl = new Harness('pl');
   assert.equal(pl.t('Verify All Citations'), 'Sprawdź wszystkie przypisy');
   assert.equal(pl.t('Provider: {name}', { name: 'Claude' }), 'Dostawca: Claude');
+
+  const it = new Harness('it');
+  assert.equal(it.t('Verify Claim'), 'Verifica l\'affermazione');
 
   const en = new Harness('en');
   assert.equal(en.t('Verify Claim'), 'Verify Claim');
