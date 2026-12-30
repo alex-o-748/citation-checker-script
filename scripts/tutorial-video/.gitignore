@@ -1,0 +1,7 @@
+cache/
+apicache/
+frames/
+frames.json
+list.txt
+*.webm
+*.mp4
