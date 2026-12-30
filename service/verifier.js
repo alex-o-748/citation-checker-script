@@ -68,7 +68,11 @@ export function isAuthOrBillingError(error) {
 // (docs/design-plans/2026-08-10-track-c-orchestration-extraction.md) would
 // use for makeVerifiers(). Runners construct one of these per provider and
 // pass it in.
-export function makeModelCaller({ provider, apiKey, model, workerBase }) {
+//
+// `routerKey` defaults to LLM_ROUTER_KEY, so every runner built on this (the
+// sweep, rechecks, replay) is exempt from tf-llm-router's anonymous limit
+// when the envvar is set. core/providers.js sends it to the router only.
+export function makeModelCaller({ provider, apiKey, model, workerBase, routerKey = process.env.LLM_ROUTER_KEY }) {
     if (!provider) throw new TypeError('makeModelCaller requires a provider name');
     // `kind: 'group'` raises the output budget for a collective check
     // (core/providers.js's groupMaxTokens()), and `kind: 'lead'` /
@@ -82,6 +86,7 @@ export function makeModelCaller({ provider, apiKey, model, workerBase }) {
         userContent,
         ...(['group', 'lead', 'uncited', 'knowledge'].includes(kind) && groupMaxTokens(provider) ? { maxTokens: groupMaxTokens(provider) } : {}),
         ...(workerBase ? { workerBase } : {}),
+        ...(routerKey ? { routerKey } : {}),
     });
 }
 

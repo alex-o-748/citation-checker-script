@@ -34,6 +34,25 @@ test('verifyRequest delegates to the shared pipeline and preserves its public ve
   } });
 });
 
+test('verifyRequest passes LLM_ROUTER_KEY to the model call, and nothing when it is unset', async () => {
+  const originalKey = process.env.LLM_ROUTER_KEY;
+  const seen = [];
+  const callProvider = async (_provider, options) => {
+    seen.push(options.routerKey);
+    return { text: JSON.stringify(MODEL_RESPONSE), usage: null };
+  };
+  try {
+    process.env.LLM_ROUTER_KEY = 'api-key';
+    await verifyRequest({ claim: 'The bridge opened in 1998.', source_content: 'The bridge opened in 1998.' }, { callProvider });
+    delete process.env.LLM_ROUTER_KEY;
+    await verifyRequest({ claim: 'The bridge opened in 1998.', source_content: 'The bridge opened in 1998.' }, { callProvider });
+    assert.deepEqual(seen, ['api-key', undefined]);
+  } finally {
+    if (originalKey === undefined) delete process.env.LLM_ROUTER_KEY;
+    else process.env.LLM_ROUTER_KEY = originalKey;
+  }
+});
+
 test('verifyRequest accepts source text without fetching a URL', async () => {
   const result = await verifyRequest({ claim: 'The bridge opened in 1998.', source_content: 'The bridge opened in 1998.' }, {
     fetchSource: async () => assert.fail('source_content must skip fetching'),

@@ -111,7 +111,7 @@ const COLUMNS = [
 // newline, doubling any internal quote. claim_text / rationale / source_quote
 // are arbitrary web and model prose — exactly the kind of text CLAUDE.md
 // warns is never safe to write raw into a structured format.
-function csvCell(value) {
+export function csvCell(value) {
     if (value === null || value === undefined) return '';
     const s = String(value);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;

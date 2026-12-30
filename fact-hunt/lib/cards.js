@@ -3,7 +3,7 @@
 
 import { readFileSync, statSync } from 'node:fs';
 import { tokenize, tapMatches } from './tokens.js';
-import { articleUrl, articleLink, sourceLink, editUrl, fixSummary, talkUrl, talkNote, talkTitle } from './wiki.js';
+import { articleUrl, articleLink, sourceLink, sourceSaved, editUrl, fixSummary, tagSummary, tagText, SOURCE_TAG, talkUrl, talkNote, talkTitle } from './wiki.js';
 
 // Mirrors service/cards/wiki.js's TOPIC_GROUPS (ids and labels only). A test
 // keeps the two in step.
@@ -62,6 +62,7 @@ export function publicCard(card, { warmUp = false } = {}) {
         sourceLabel: card.sourceLabel,
         sourceUrl: card.sourceUrl,
         sourceLink: sourceLink(card),
+        sourceSaved: sourceSaved(card),
         topics: card.topics || [],
         monthlyViews: card.monthlyViews ?? null,
         warmUp,
@@ -69,7 +70,9 @@ export function publicCard(card, { warmUp = false } = {}) {
 }
 
 /** What the page gets after an answer: where the disagreement is, and what to do. */
-export function reveal(card, { projectPage = null, fixEnabled = true } = {}) {
+export function reveal(card, { projectPage = null, fixEnabled = true, now = new Date() } = {}) {
+    const forFix = fixSummary(card, { projectPage });
+    const forTag = tagSummary(card, { projectPage });
     const from = card.claim.text.slice(card.claim.span.start, card.claim.span.end);
     const to = card.quote.text.slice(card.quote.span.start, card.quote.span.end);
     return {
@@ -78,9 +81,12 @@ export function reveal(card, { projectPage = null, fixEnabled = true } = {}) {
         from,
         to,
         fixEnabled,
+        // Where to look in the editor: index 0 is the introduction, null unknown.
+        section: { index: card.section?.index ?? null, title: card.section?.title ?? null },
         // No replacement text: the person writes the correction (see app.js's
         // flaggedSentence()).
-        fix: { editUrl: editUrl(card, { projectPage }), findText: card.findText, summary: fixSummary(card, { projectPage }) },
+        fix: { editUrl: editUrl(card, forFix), findText: card.findText, summary: forFix },
+        tag: { editUrl: editUrl(card, forTag), findText: card.findText, summary: forTag, text: tagText({ now }), shownAs: SOURCE_TAG.shownAs },
         ask: { talkUrl: talkUrl(card), title: talkTitle(card), note: talkNote(card) },
     };
 }

@@ -126,7 +126,7 @@ test('summarizeFieldRows and a write/load round trip', () => {
         row(makeCase({ check_id: 'owner001' }), NEEDS_OWNER),
         row(makeCase({ check_id: 'excl0001' }), { ...NEEDS_OWNER, excludedReason: 'retrieved text is not the cited source (independent reading)' }),
     ];
-    assert.deepEqual(summarizeFieldRows(rows), { rows: 3, scoreable: 1, agreed: 1, owner_decided: 0, needs_owner: 2, excluded: 1 });
+    assert.deepEqual(summarizeFieldRows(rows), { rows: 3, scoreable: 1, agreed: 1, majority: 0, owner_decided: 0, needs_owner: 2, excluded: 1 });
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'field-set-'));
     const file = path.join(dir, 'dataset_field.json');
     assert.deepEqual(loadFieldSet(file), { rows: [], metadata: {} }, 'a missing file is an empty set');
@@ -164,9 +164,9 @@ test('the report shows verified evidence, never the raw model quote', () => {
         model: 'claude-test', usage: { input: 20, output: 2, calls: 4 },
     });
     assert.match(report, /^# Feedback triage — 2026-11-15/);
-    assert.match(report, /\*\*2\*\* cases triaged: \*\*1\*\* accepted, \*\*1\*\* waiting for a decision/);
-    assert.match(report, /## Waiting for a decision \(1\)/);
-    assert.match(report, /Why it needs you:\*\* the editor rejected the verdict without giving one/);
+    assert.match(report, /\*\*2\*\* cases triaged: \*\*1\*\* accepted, 0 settled as unusable sources, \*\*1\*\* unresolved/);
+    assert.match(report, /## Unresolved \(1\)/);
+    assert.match(report, /Unresolved because:\*\* the editor rejected the verdict without giving one/);
     assert.match(report, /> droughts could become more frequent/);
     assert.ok(!report.includes('RAW MODEL QUOTE'));
     assert.match(report, /## Accepted \(1\)/);
@@ -174,6 +174,18 @@ test('the report shows verified evidence, never the raw model quote', () => {
     assert.match(report, /`fail0001` — fetch failed: HTTP 403/);
     assert.match(report, /Skipped, `group` \(1\): `grp00001`/);
     assert.match(report, /claude-test: 4 calls/);
+});
+
+test('majority and unusable-source rows are settled; only majority is accepted', () => {
+    const majority = row(makeCase({ check_id: 'major001' }), { ...NEEDS_OWNER, labelStatus: 'majority' });
+    const unusable = row(makeCase({ check_id: 'unusab01' }), { ...NEEDS_OWNER, labelStatus: 'unusable_source', excludedReason: 'retrieved text is not the cited source (independent reading)' });
+    assert.equal(majority.needs_manual_review, false);
+    assert.equal(unusable.needs_manual_review, false);
+    const summary = summarizeFieldRows([majority, unusable]);
+    assert.equal(summary.majority, 1);
+    assert.equal(summary.scoreable, 1, 'the unusable source stays out of scoring');
+    assert.equal(summary.needs_owner, 0);
+    assert.equal(isOwnerDecided(majority), false, 'settled by rule, not by the owner: a re-triage may replace it');
 });
 
 test('a dry-run report groups by pattern hints instead of causes', () => {
@@ -196,6 +208,6 @@ test('an agreed label held while auto-accept is paused waits like any other', ()
         results: [{ case: makeCase(), adjudication: ADJUDICATION, label: held, hints: [] }],
         autoAccept: { paused: true, wrong: 2, checked: 10 },
     });
-    assert.match(report, /\*\*0\*\* accepted, \*\*1\*\* waiting/);
+    assert.match(report, /\*\*0\*\* accepted, 0 settled as unusable sources, \*\*1\*\* unresolved/);
     assert.match(report, /Auto-accept is paused/);
 });

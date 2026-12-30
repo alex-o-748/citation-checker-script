@@ -106,12 +106,13 @@ def section_is_new(section: dict, since: datetime) -> bool:
             return True
 
     # A section carrying the tool's marker but no timestamp at all is one
-    # nobody signed. The script no longer preloads a signature (four tildes in
-    # preloaded text get expanded by whoever saves the page next, not by the
-    # editor), so dating a section is now entirely up to whether the editor's
-    # own editor signed for them. Rather than drop these silently, let them
-    # through; an unsigned section usually means the editor published without
-    # writing anything, and the extraction prompt returns nothing for those.
+    # nobody signed. From August to December 2026 the script preloaded no
+    # signature, and the classic form it opens signs nothing for the editor,
+    # so many sections from then are unsigned. The script preloads one again
+    # (into the classic form only; docs/worker-logging-reference.md), but an
+    # editor can delete it. Rather than drop these silently, let them through;
+    # an unsigned section usually means the editor published without writing
+    # anything, and the extraction prompt returns nothing for those.
     if matches:
         return False
     return bool(CHECK_MARKER_RE.search(section["content"]))

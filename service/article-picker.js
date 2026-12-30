@@ -448,6 +448,50 @@ export async function selectCategoryMembership(query, { category, pageIds }) {
 }
 
 /**
+ * Which of `pageIds` someone logged out or brand new can't publish an edit to
+ * right now: any edit protection (semi, extended-confirmed, full), or pending
+ * changes, where the edit waits for a reviewer. The same rule the Fact Hunt
+ * card builder applies through the API (service/cards/wiki.js's
+ * editProtection() and pendingChanges()), asked of the replicas so a pick can
+ * apply it to the whole base pool before fetching anything.
+ *
+ * Expiry is 'infinity' or a 14-digit timestamp. Rows past their expiry are
+ * purged lazily, so it is checked rather than trusted. An empty fpc_level is a
+ * FlaggedRevs display setting, not protection. flaggedpage_config exists only
+ * on wikis with FlaggedRevs; checked on enwiki_p on 2026-12-26.
+ */
+export function buildProtectedPagesQuery({ pageIds, now = new Date() }) {
+    if (!pageIds?.length) throw new TypeError('buildProtectedPagesQuery requires at least one page id');
+
+    const ids = pageIds.map(() => '?').join(', ');
+    const sql = `
+        SELECT pr_page AS pageId
+        FROM page_restrictions
+        WHERE pr_type = 'edit'
+          AND pr_page IN (${ids})
+          AND (pr_expiry IS NULL OR pr_expiry = 'infinity' OR pr_expiry > ?)
+        UNION
+        SELECT fpc_page_id AS pageId
+        FROM flaggedpage_config
+        WHERE fpc_level <> ''
+          AND fpc_page_id IN (${ids})
+          AND (fpc_expiry = 'infinity' OR fpc_expiry > ?)
+    `.trim().replace(/\n {8}/g, '\n');
+
+    const ts = formatRevTimestamp(now);
+    return { sql, params: [...pageIds, ts, ...pageIds, ts] };
+}
+
+export async function selectProtectedPages(query, { pageIds, now }) {
+    const found = new Set();
+    for (const chunk of chunkIds(pageIds)) {
+        const { sql, params } = buildProtectedPagesQuery({ pageIds: chunk, now });
+        for (const row of (await query(sql, params)) || []) found.add(Number(row.pageId));
+    }
+    return found;
+}
+
+/**
  * Each page's creation time, as MIN(rev_timestamp) over its whole history.
  *
  * Runs against the (rev_page, rev_timestamp) index, so this is an index-range

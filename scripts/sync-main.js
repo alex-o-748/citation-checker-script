@@ -15,6 +15,7 @@ const END = '// </core-injected>';
 // Order matters: declarations must precede uses within the IIFE.
 const CORE_ORDER = [
   'i18n.js',
+  'release.js',
   'models.js',
   'prompts.js',
   'verdicts.js',
@@ -36,6 +37,8 @@ const CORE_ORDER = [
   'lead-check.js',
   'uncited-check.js',
   'knowledge-check.js',
+  'saved-reports.js',
+  'report-store.js',
 ];
 
 function stripEsm(source) {

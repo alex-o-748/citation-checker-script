@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { JSDOM } from 'jsdom';
 import { LEAD_OUTCOMES } from '../core/lead-check.js';
 
 const MAIN_JS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'main.js');
@@ -36,7 +37,7 @@ function methods() {
   // (getCountedReportUnits) are lifted too, so the exports are tested as
   // shipped: with no lead check in the run, both are no-ops.
   return [
-    classMethod('reasonTypeLabel'), classMethod('escapeWikitableCell'),
+    classMethod('reasonTypeLabel'), classMethod('escapeWikitableCell'), classMethod('citationAnchor'),
     classMethod('getCountedReportUnits'), classMethod('leadReportLines'), reportMethods,
   ].join('\n');
 }
@@ -45,6 +46,7 @@ function makeHarness(reportUnits, { revId = null, state = {} } = {}) {
   const mw = { config: { get: key => (key === 'wgTitle' ? 'Test Article' : null) } };
   const Harness = new Function('mw', 'LEAD_OUTCOMES', `
     const SKIPPED_VERDICT = 'SKIPPED';
+    const SCRIPT_VERSION = '9.9';
     class Harness {
       constructor(reportUnits) {
         this.reportUnits = reportUnits;
@@ -118,11 +120,11 @@ test('wikitext report has no Submit column and puts the quote in its own column'
   })]);
   const wikitext = harness.generateWikitextReport();
   assert.doesNotMatch(wikitext, /Submit/);
-  assert.match(wikitext, /! # !! Verdict !! Source !! Quote !! Comments/);
-  // Header has 5 columns, and the data row has 5 cells (four `||` separators).
+  assert.match(wikitext, /! # !! Claim !! Verdict !! Source !! Quote !! Comments/);
+  // Header has 6 columns, and the data row has 6 cells (five `||` separators).
   const dataRow = wikitext.split('\n').find(line => line.startsWith('| ['));
   assert.ok(dataRow, 'expected a data row starting with the citation cell');
-  assert.equal((dataRow.match(/\|\|/g) || []).length, 4);
+  assert.equal((dataRow.match(/\|\|/g) || []).length, 5);
   assert.match(dataRow, /\|\| ''"The bridge opened in August 2002\."'' \|\|/);
   // The quote text is not duplicated into the comments cell.
   const commentsCell = dataRow.split('||').pop();
@@ -134,7 +136,46 @@ test('wikitext report puts an em dash in the Quote column when there is nothing 
   const wikitext = harness.generateWikitextReport();
   const dataRow = wikitext.split('\n').find(line => line.startsWith('| ['));
   const cells = dataRow.split('||').map(c => c.trim());
-  assert.equal(cells[3], '—');
+  assert.equal(cells[4], '—');
+});
+
+// One source cited twice: both markers share the footnote's href, and only
+// the marker's own id says which claim a row is about.
+const markers = (...sups) => [...new JSDOM(sups.join(' ')).window.document.querySelectorAll('a')];
+
+test('wikitext report links each use of a source to its own marker, not the shared footnote', () => {
+  const refs = markers(
+    '<sup id="cite_ref-roche_1-0" class="reference"><a href="#cite_note-roche-1">[1]</a></sup>',
+    '<sup id="cite_ref-roche_1-1" class="reference"><a href="#cite_note-roche-1">[1]</a></sup>');
+  const wiki = makeHarness(refs.map(refElement => baseUnit({ refElement })), { revId: 42 }).generateWikitextReport();
+  assert.ok(wiki.includes('[[Special:PermanentLink/42#cite_ref-roche_1-0|&#91;1&#93;]]'));
+  assert.ok(wiki.includes('[[Special:PermanentLink/42#cite_ref-roche_1-1|&#91;1&#93;]]'));
+  assert.doesNotMatch(wiki, /cite_note/);
+});
+
+test('members of a combined group link to their own markers', () => {
+  const [a, b] = markers(
+    '<sup id="cite_ref-a_1-2" class="reference"><a href="#cite_note-a-1">[1]</a></sup>',
+    '<sup id="cite_ref-2" class="reference"><a href="#cite_note-2">[2]</a></sup>');
+  const unit = baseUnit({ isGroup: true, members: [{ citationNumber: 1, refElement: a }, { citationNumber: 2, refElement: b }] });
+  const wiki = makeHarness([unit], { revId: 42 }).generateWikitextReport();
+  assert.match(wiki, /#cite_ref-a_1-2\|.*#cite_ref-2\|/);
+});
+
+test('a marker without a cite_ref id falls back to the footnote, and an odd ref name cannot end the link', () => {
+  const [noId, odd] = markers(
+    '<sup class="reference"><a href="#cite_note-3">[3]</a></sup>',
+    '<sup id="cite_ref-a|b]]_4-0" class="reference"><a href="#cite_note-4">[4]</a></sup>');
+  const wiki = makeHarness([baseUnit({ refElement: noId }), baseUnit({ refElement: odd })], { revId: 42 }).generateWikitextReport();
+  assert.ok(wiki.includes('#cite_note-3|'));
+  assert.ok(wiki.includes('#cite_ref-a%7Cb%5D%5D_4-0|'));
+});
+
+test('wikitext report shows the claim beside the citation number, with its markup neutralized', () => {
+  const claimText = "If a < b | {c}, see [[d]] ''e'' ~~~~";
+  const wiki = makeHarness([baseUnit({ claimText })]).generateWikitextReport();
+  const cells = wiki.split('\n').find(line => line.startsWith('| [')).split('||').map(c => c.trim());
+  assert.equal(cells[1], 'If a &lt; b &#124; &#123;c&#125;, see &#91;&#91;d]] &#39;&#39;e&#39;&#39; &#126;&#126;&#126;~');
 });
 
 test('plain text report tags an omission NOT SUPPORTED row for a combined group', () => {
@@ -193,11 +234,28 @@ test('the exports name the model the run used, not the one selected now', () => 
   assert.match(h.generatePlainTextReport(), /^Provider: OpenAI$/m);
 });
 
+test('both exports name the script version', () => {
+  const h = makeHarness([baseUnit({})]);
+  assert.match(h.generateWikitextReport(), /\|Source Verifier\]\] 9\.9 using /);
+  assert.match(h.generatePlainTextReport(), /^Source Verifier 9\.9$/m);
+});
+
 test('a stopped run says where it stopped, in both exports', () => {
   const h = makeHarness([baseUnit({})], { state: { reportStopped: { done: 1, total: 40 } } });
   assert.match(h.generateWikitextReport(), /^Cancelled after 1 of 40 citations\.$/m);
   assert.match(h.generatePlainTextReport(), /^Cancelled after 1 of 40 citations\.$/m);
   assert.doesNotMatch(makeHarness([baseUnit({})]).generatePlainTextReport(), /Cancelled/);
+});
+
+// The saved copy of a run still going is written as if the page were left
+// at that moment (savedReportTexts()): it says interrupted, not cancelled.
+test('an interrupted run says so, in both exports', () => {
+  const h = makeHarness([baseUnit({})], { state: { reportStopped: { done: 1, total: 40, interrupted: true } } });
+  assert.match(h.generateWikitextReport(), /^Interrupted after 1 of 40 citations\.$/m);
+  assert.match(h.generatePlainTextReport(), /^Interrupted after 1 of 40 citations\.$/m);
+  assert.doesNotMatch(h.generatePlainTextReport(), /Cancelled/);
+  const one = makeHarness([baseUnit({})], { state: { reportStopped: { done: 0, total: 1, interrupted: true } } });
+  assert.match(one.generatePlainTextReport(), /^Interrupted after 0 of 1 citation\.$/m);
 });
 
 test('the plain text report carries the whole claim', () => {

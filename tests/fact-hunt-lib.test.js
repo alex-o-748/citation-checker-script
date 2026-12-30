@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import { tokenize, tapMatches } from '../fact-hunt/lib/tokens.js';
 import { createStore, fixGate, applyEvent, createState, DISMISS_AFTER } from '../fact-hunt/lib/store.js';
 import { TOPICS, publicCard, reveal, judgeTap, nextCard, topicCounts } from '../fact-hunt/lib/cards.js';
-import { fixSummary, editUrl, talkUrl, talkNote, sourceLink, checkSentence, revertedRevisions, SUMMARY_LIMIT } from '../fact-hunt/lib/wiki.js';
+import {
+    fixSummary, tagSummary, tagText, editUrl, talkUrl, talkNote, sourceLink, sourceSaved, checkSentence, checkTag, readTags,
+    revertedRevisions, SOURCE_TAG, SUMMARY_LIMIT,
+} from '../fact-hunt/lib/wiki.js';
 import { fixShareText, metaTags, pageMeta, shareTargets } from '../fact-hunt/lib/share.js';
 import { wrapRuns, contextRuns, fixSvg, puzzleSvg } from '../fact-hunt/lib/og.js';
 import { TOPIC_GROUPS } from '../service/cards/wiki.js';
@@ -77,6 +80,30 @@ test('answers, holds, fixes and reverts update the card state', () => {
     assert.equal(store.state.fixes[0].reverted, true);
 });
 
+test('a tagged source takes the card out of play without counting as a fix', () => {
+    const at = '2026-12-24T10:00:00.000Z';
+    const store = createStore({ now: () => new Date(at) });
+    store.record({ t: 'hold', card: 'a', session: 's1', action: 'fix' });
+    assert.equal(store.tagSince('a', 's1'), null, 'only setting out to tag counts');
+    store.record({ t: 'hold', card: 'a', session: 's1', action: 'tag', at: '2026-12-24T10:05:00.000Z' });
+    store.record({ t: 'hold', card: 'a', session: 's1', action: 'tag', at: '2026-12-24T10:09:00.000Z' });
+    assert.equal(store.tagSince('a', 's1'), '2026-12-24T10:05:00.000Z', 'the first time: by the second they may have tagged it');
+    assert.equal(store.tagSince('a', 's2'), null);
+    assert.equal(store.heldByOther('a', 's2'), true);
+
+    store.record({ t: 'tagged', card: 'a', session: 's1', revisionId: 8, how: 'tag' });
+    store.record({ t: 'tagged', card: 'a', session: 's2', revisionId: 9, how: 'source' });
+    assert.equal(store.card('a').status, 'tagged');
+    assert.deepEqual(store.card('a').tag, { at, revisionId: 8, how: 'tag' });
+    assert.equal(store.state.counts.tagged, 1, 'a card is tagged once');
+    assert.equal(store.state.counts.fixed, 0);
+    assert.deepEqual(store.state.fixes, [], 'the stop rule never sees it');
+
+    store.record({ t: 'fixed', card: 'b', session: 's1', revisionId: 5 });
+    store.record({ t: 'tagged', card: 'b', session: 's2', revisionId: 6, how: 'tag' });
+    assert.equal(store.card('b').status, 'fixed', 'a fixed card stays fixed');
+});
+
 test('two sessions saying "they match" retire a card; one doesn\'t', () => {
     const state = createState();
     applyEvent(state, { t: 'answer', card: 'b', session: 's1', kind: 'same' });
@@ -99,6 +126,36 @@ test('the stop rule: more than 10 reverted in a block of 50 switches Fix off, an
     assert.equal(fixGate(later).enabled, false, 'every block is judged on its own');
     assert.equal(fixGate(eleven, { override: 'on' }).enabled, true);
     assert.equal(fixGate([], { override: 'off' }).enabled, false);
+});
+
+test('a log written before tagging existed replays the same, and tags replay from a file', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const file = join(mkdtempSync(join(tmpdir(), 'inacc-')), 'events.jsonl');
+    const at = '2026-12-01T10:00:00.000Z';
+    writeFileSync(file, [
+        { at, t: 'answer', card: 'a', session: 's1', kind: 'caught' },
+        { at, t: 'hold', card: 'a', session: 's1', action: 'fix' },
+        { at, t: 'opened', card: 'a', session: 's1', target: 'editor', answered: true },
+        { at, t: 'fixed', card: 'a', session: 's1', revisionId: 9, snapshot: { id: 'a' } },
+        { at, t: 'reverted', card: 'a', revisionId: 9 },
+        { at, t: 'hold', card: 'b', session: 's1', action: 'ask' },
+        { at, t: 'asked', card: 'b', session: 's1' },
+    ].map(e => JSON.stringify(e)).join('\n') + '\n');
+    const old = createStore({ file });
+    assert.deepEqual(['a', 'b'].map(id => old.card(id).status), ['disputed', 'asked']);
+    assert.deepEqual(old.state.counts, { fixed: 1, tagged: 0, caught: 1, asked: 1, shared: 0, reverted: 1, openedArticle: 0, openedSource: 0, openedEditor: 1, openedTagEditor: 0 });
+
+    old.record({ t: 'hold', card: 'c', session: 's1', action: 'tag', at });
+    old.record({ t: 'hold', card: 'd', session: 's1', action: 'tag', at });
+    old.record({ t: 'tagged', card: 'd', session: 's1', revisionId: 10, how: 'source' });
+    const again = createStore({ file });
+    assert.equal(again.tagSince('c', 's1'), at, 'a restart between tagging and coming back loses nothing');
+    assert.equal(again.card('d').status, 'tagged');
+    assert.equal(again.card('d').tag.how, 'source');
+    assert.equal(again.state.counts.tagged, 1);
+    assert.equal(again.state.counts.fixed, 1);
 });
 
 test('the event log replays from a file, skipping a torn last line', async () => {
@@ -136,15 +193,21 @@ test('the card sent before an answer carries no span, and its source link does n
     assert.equal(pub.articleLink, 'https://en.wikipedia.org/wiki/Combat_Zone_Wrestling#:~:text=Combat%20Zone%20Wrestling%20(CZW),1999%20by%20John%20Zandig.');
 });
 
-test('reveal gives the spans and both ways to act', () => {
-    const r = reveal(CARD, { projectPage: 'User:Example/Fact Hunt' });
+test('reveal gives the spans and the three ways to act', () => {
+    const r = reveal(CARD, { projectPage: 'User:Example/Fact Hunt', now: new Date('2026-12-24T12:00:00Z') });
     assert.equal(r.from, '1999');
     assert.equal(r.to, '1998');
     assert.equal(r.fix.findText, 'founded in 1999');
-    assert.match(r.fix.editUrl, /^https:\/\/en\.wikipedia\.org\/w\/index\.php\?title=Combat\+Zone\+Wrestling&action=edit&section=0&summary=/);
+    assert.match(r.fix.editUrl, /^https:\/\/en\.wikipedia\.org\/w\/index\.php\?title=Combat\+Zone\+Wrestling&veaction=edit&section=0&summary=Corrected/);
     assert.match(r.ask.talkUrl, /title=Talk%3ACombat\+Zone\+Wrestling&action=edit&section=new&preloadtitle=/);
     // The fix offers no replacement text: the person writes the correction.
     assert.deepEqual(Object.keys(r.fix).sort(), ['editUrl', 'findText', 'summary']);
+    assert.match(r.tag.editUrl, /&veaction=edit&section=0&summary=Tagged/);
+    assert.equal(r.tag.findText, 'founded in 1999');
+    assert.match(r.tag.text, /^\{\{Better source needed\|.*\|date=December 2026\}\}$/);
+    assert.equal(r.tag.shownAs, 'better source needed');
+    assert.deepEqual(r.section, { index: 0, title: null });
+    assert.deepEqual(reveal({ ...CARD, section: undefined }).section, { index: null, title: null });
 });
 
 test('nextCard picks among the most-read available cards in the topic', () => {
@@ -172,6 +235,23 @@ test('the edit summary quotes the source in context, carries the hashtag, and fi
     assert.match(fixSummary(long), /1998/);
 });
 
+test('the tag names the month in UTC, and neither it nor its summary says the source is wrong', () => {
+    assert.equal(tagText({ now: new Date('2026-12-31T23:59:00Z') }),
+        '{{Better source needed|reason=The cited source says something different from this sentence, and may be wrong or out of date.|date=December 2026}}');
+    assert.match(tagText({ now: new Date('2027-01-01T00:01:00Z') }), /\|date=January 2027\}\}$/);
+    assert.equal(tagSummary(CARD, { projectPage: 'User:Example/Fact Hunt' }),
+        'Tagged: the cited source (lastwordonsports.com) says "…time, way back in 1998, by John Zandig…", unlike the article, and may be wrong or out of date #facthunt ([[User:Example/Fact Hunt|what is this?]])');
+    const long = { ...CARD, quote: { text: `${'w'.repeat(600)} 1998 more`, span: { start: 601, end: 605 } } };
+    assert.ok(tagSummary(long).length <= SUMMARY_LIMIT);
+    assert.match(tagSummary(long), /says "1998", unlike the article, and may be wrong or out of date #facthunt$/);
+});
+
+test('an archived source says when it was saved; a live one doesn\'t', () => {
+    assert.equal(sourceSaved({ sourceUrl: 'https://web.archive.org/web/20220222144526/https://www.kftv.com/news/' }), '2022-02-22');
+    assert.equal(sourceSaved(CARD), null);
+    assert.equal(publicCard({ ...CARD, sourceUrl: 'https://web.archive.org/web/20110919182250id_/http://countrystudies.us/' }).sourceSaved, '2011-09-19');
+});
+
 test('the talk note carries both texts and a signature', () => {
     const note = talkNote(CARD);
     assert.match(note, /The article says: "Combat Zone Wrestling/);
@@ -181,7 +261,7 @@ test('the talk note carries both texts and a signature', () => {
 });
 
 test('a card with no known section opens the whole page', () => {
-    assert.doesNotMatch(editUrl({ ...CARD, section: { index: null } }), /section=/);
+    assert.doesNotMatch(editUrl({ ...CARD, section: { index: null } }, 'Summary'), /section=/);
 });
 
 test('checkSentence: the search text gone means the sentence changed', async () => {
@@ -190,6 +270,76 @@ test('checkSentence: the search text gone means the sentence changed', async () 
         { changed: false, revisionId: 77, timestamp: '2026-11-23T10:00:00Z' });
     assert.equal((await checkSentence(CARD, { fetchImpl: async () => page('promotion founded in 1998 by [[John Zandig]]') })).changed, true);
     await assert.rejects(checkSentence(CARD, { fetchImpl: async () => json({}, 503) }), /503/);
+    await assert.rejects(checkSentence(CARD, { fetchImpl: async () => json({ error: { code: 'ratelimited' } }) }), /ratelimited/, 'an error is not a missing page');
+    assert.equal((await checkSentence(CARD, { fetchImpl: async () => json({ query: { pages: [{ missing: true }] } }) })).changed, true);
+});
+
+// ---- is the source tagged? ----
+
+const TAG = tagText({ now: new Date('2026-12-24T12:00:00Z') });
+const URL_IN_ARTICLE = 'https://lastwordonsports.com/prowrestling/2022/06/28/combat-zone-wrestling/';
+const REF = `<ref name="lwos">{{cite web |url=${URL_IN_ARTICLE} |title=CZW\n\n|date=2022}}</ref>`;
+const article = (after = REF) => `{{Infobox}}\n'''CZW''' is a promotion founded in 1999 by [[John Zandig]].${after} It runs shows.<ref name="other" />\n\n== History ==\nSomething else.<ref>x</ref>\n`;
+
+test('a tag counts after the sentence, under any of its names, and nowhere else', () => {
+    const tags = text => readTags(text, CARD).tags;
+    assert.equal(tags(article()), 0);
+    assert.equal(tags(article(`${REF}${TAG}`)), 1);
+    assert.equal(tags(article(`${REF}${TAG}<ref>another</ref>`)), 1, 'between two footnotes');
+    for (const name of [SOURCE_TAG.name, ...SOURCE_TAG.redirects]) assert.equal(tags(article(`${REF}{{${name}}}`)), 1, name);
+    assert.equal(tags(article(`${REF}{{ template:better_source needed | reason = {{lang|fr|a}} }}`)), 1);
+    assert.equal(tags(article(`${REF}{{Citation needed|date=May 2020}}{{Better source needed span|x}}`)), 0, 'other templates');
+    assert.equal(tags(article().replace('Something else.', `Something else.${TAG}`)), 0, 'another paragraph');
+    assert.equal(tags(article().replace("'''CZW'''", `CZW${TAG}`)), 0, 'before the words we look for');
+    assert.equal(tags(article(`${REF}<!-- ${TAG} -->`)), 0, 'commented out');
+    assert.equal(tags('* founded in 1999 by X.<ref>a</ref>\n* Another item.{{bsn}}'), 0, 'the next list item');
+    // Put in the middle of the words we look for, it is still a tag and not a changed sentence.
+    assert.deepEqual(readTags(article().replace('founded in 1999', `founded in${TAG} 1999`), CARD), { found: true, tags: 1, inside: 0, plain: 0 });
+    assert.equal(tags(article(`${REF}${TAG}`).replace('founded in 1999', 'founded{{bsn}} in 1999')), 2);
+});
+
+test('a tag inside a footnote, or saved as plain text, is told apart', () => {
+    assert.deepEqual(readTags(article(REF.replace('</ref>', `${TAG}</ref>`)), CARD), { found: true, tags: 0, inside: 1, plain: 0 });
+    assert.deepEqual(readTags(article(`${REF}<nowiki>${TAG}</nowiki>`), CARD), { found: true, tags: 0, inside: 0, plain: 1 });
+    assert.deepEqual(readTags('Nothing here.', CARD), { found: false, tags: 0, inside: 0, plain: 0 });
+});
+
+test('checkTag looks for a new tag, comparing with the article before the player set out', async () => {
+    const since = '2026-12-24T12:00:00Z';
+    const run = async (now, then = article(), { editedAt = '2026-12-24T12:05:00Z' } = {}) => {
+        const calls = [];
+        const result = await checkTag(CARD, {
+            since: '2026-12-24T12:00:00.123Z',
+            fetchImpl: async url => {
+                const params = new URL(url).searchParams;
+                calls.push(params.get('rvstart'));
+                const old = params.has('rvstart');
+                return json({ query: { pages: [{ pageid: 1, revisions: [{ revid: old ? 76 : 77, timestamp: old ? '2026-12-01T00:00:00Z' : editedAt, slots: { main: { content: old ? then : now } } }] }] } });
+            },
+        });
+        assert.equal(result.revisionId, 77, 'always the current revision');
+        return { changed: result.changed, how: result.how, problem: result.problem, calls };
+    };
+    const tagged = article(`${REF}${TAG}`);
+    assert.deepEqual(await run(article()), { changed: false, how: null, problem: null, calls: [null] }, 'nothing to compare, one request');
+    assert.deepEqual(await run(tagged), { changed: false, how: 'tag', problem: null, calls: [null, since] });
+    assert.deepEqual(await run(tagged, tagged), { changed: false, how: null, problem: 'already', calls: [null, since] });
+    assert.deepEqual(await run(tagged, tagged, { editedAt: '2026-12-20T00:00:00Z' }), { changed: false, how: null, problem: 'already', calls: [null] }, 'nobody has edited since');
+    assert.equal((await run(article(`${REF}{{bsn}}${TAG}`), article(`${REF}{{bsn}}`))).how, 'tag', 'a new one beside an old one');
+    assert.equal((await run(article(REF.replace('</ref>', `${TAG}</ref>`)))).problem, 'inside');
+    assert.equal((await run(article(`${REF}<nowiki>${TAG}</nowiki>`))).problem, 'plain');
+    assert.equal((await run(article('<ref>{{cite book|title=Better}}</ref>'))).how, 'source', 'the cited source was swapped');
+    assert.equal((await run(article('<ref>doi</ref>'), article('<ref>doi</ref>'))).how, null, 'an address the article never held proves nothing');
+    assert.equal((await run(article().replace('1999', '1998'))).changed, true);
+    await assert.rejects(checkTag(CARD, { since, fetchImpl: async () => json({}, 503) }), /503/);
+});
+
+test('checkTag knows a source by its own address when the card links to a saved copy', async () => {
+    const card = { ...CARD, sourceUrl: `https://web.archive.org/web/20220701000000/${URL_IN_ARTICLE}` };
+    const page = content => json({ query: { pages: [{ pageid: 1, revisions: [{ revid: 1, timestamp: '2026-12-24T12:05:00Z', slots: { main: { content } } }] }] } });
+    let calls = 0;
+    const result = await checkTag(card, { since: '2026-12-24T12:00:00Z', fetchImpl: async () => { calls += 1; return page(article()); } });
+    assert.deepEqual([result.how, result.problem, calls], [null, null, 1]);
 });
 
 test('revertedRevisions reads the mw-reverted tag', async () => {
@@ -233,6 +383,19 @@ test('preview text wraps without losing the marked words, and escapes the card t
     assert.match(svg, /Tom &amp; Jerry &lt;script&gt;/);
     assert.match(fixSvg(CARD), /Wikipedia said/);
     assert.doesNotMatch(puzzleSvg(CARD), /1998/, 'a puzzle preview never shows the answer');
+});
+
+test('every string the page asks for is in its table', async () => {
+    const { readFileSync } = await import('node:fs');
+    const source = readFileSync(new URL('../fact-hunt/public/app.js', import.meta.url), 'utf8');
+    const table = source.slice(source.indexOf('const STRINGS = {'), source.indexOf('\n};'));
+    const has = new Set([...table.matchAll(/^ {4}(\w+):/gm)].map(m => m[1]));
+    const asked = new Set([...source.matchAll(/\bt\('(\w+)'/g)].map(m => m[1]));
+    for (const [, list] of source.matchAll(/\bt\([^()']*\? '(\w+' : '\w+)'/g)) for (const key of list.split("' : '")) asked.add(key);
+    for (const what of ['notYet', 'tagNotYet', 'tagPlain', 'tagInside', 'tagAlready']) asked.add(what).add(`${what}Detail`);
+    for (const status of ['open', 'asked', 'dismissed', 'fixed', 'tagged', 'disputed', 'gone']) asked.add(`deckStatus_${status}`);
+    assert.ok(asked.size > 80);
+    assert.deepEqual([...asked].filter(key => !has.has(key)), []);
 });
 
 test('vet events add a card to the shared deck and take it out, and replay', () => {

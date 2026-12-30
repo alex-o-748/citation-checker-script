@@ -25,6 +25,17 @@
 # 2Gi: what run-pick-pilot.js needs, and what the sweep fits in since its
 # source cache was bounded (service/claim-extractor.js). Steps run one at a
 # time, each in its own process, so the largest single step sets the size.
+#
+# --concurrency=16 --delay-ms=0: Lift Wing (llm-qwen38-27b through
+# tf-llm-router) was sped up in December 2026. Measured 2026-12-23 on benchmark
+# prompts, 96 to 256 calls per level: 16 in flight 2.2 calls/s, median 5.6s; 32
+# 3.0, median 8.8s; 64 3.3, median 14.0s. On 2026-12-12, before that, it topped
+# out at about 1.1 calls/s and these jobs ran at 4. 16 rather than 32 because
+# the service is shared: more in flight makes each call wait longer, editors'
+# calls from the userscript included. About 1% of calls got a quick 503 at
+# every level from 6 up, which the sweep retries. The run-sweep.js defaults
+# (1, and a 1s pause after each call) date from the Cloudflare Worker route,
+# which 429'd on back-to-back calls; the router doesn't.
 
 - name: ruwiki-sweep
   # 3 articles a week while the schedule is an experiment; raise --max once
@@ -40,7 +51,7 @@
   # pair once /hf answers again.
   command: >-
     node citation-checker-script/service/run-periodic.js --wiki ruwiki --max 3
-    --no-recheck
+    --no-recheck --sweep-arg=--concurrency=16 --sweep-arg=--delay-ms=0
   image: node18
   schedule: "0 3 * * 1"   # Mondays 03:00 UTC
   emails: onfailure
@@ -48,16 +59,29 @@
   filelog: true
 
 - name: enwiki-sweep
-  # Same experiment as ruwiki-sweep: 3 articles a week and no recheck, for
-  # the reasons given there. A day apart from it, so the two never share the
-  # Wiki Replicas and Lift Wing; a run takes about 2 hours for 3 articles.
-  # The pick leaves out every enwiki article already in ToolsDB (all earlier
-  # enwiki batches were imported on 2026-12-05).
+  # Daily, 5 articles: new cards for Fact Hunt. GLM-5.3 re-reads every
+  # verified contradiction (through tf-llm-router's /hf, answering again as of
+  # 2026-12-25), and those it also calls NOT SUPPORTED / contradiction go on
+  # ~/fact-hunt/confirmed-added-enwiki.json, which the build-cards job
+  # (fact-hunt/README.md) reads at 04:23 the same morning. That is the rule
+  # service/cards/confirmed-enwiki.json was made with. If /hf stops answering,
+  # the run exits 7 and adds nothing: resume it.
+  # The pick leaves out every enwiki article already in ToolsDB, and
+  # (--skip-protected) every article not open to everyone's edits, since Fact
+  # Hunt never deals a card from one: 3 of the first run's 5 were protected.
+  # --max-citations=500: a film list with 3,118 was picked in testing, more than
+  # twice the first run's five articles together.
+  # Starts at 00:07 to be done before the build, and before ruwiki-sweep on
+  # Mondays. The lock goes stale after 20 hours, not 72, so a killed run costs
+  # one day.
   command: >-
-    node citation-checker-script/service/run-periodic.js --wiki enwiki --max 3
-    --no-recheck
+    node citation-checker-script/service/run-periodic.js --wiki enwiki --max 5
+    --recheck=glm:huggingface:zai-org/GLM-5.3
+    --confirm-cards=fact-hunt/confirmed-added-enwiki.json --stale-lock-hours=20
+    --pick-arg=--skip-protected --pick-arg=--max-citations=500
+    --sweep-arg=--concurrency=16 --sweep-arg=--delay-ms=0
   image: node18
-  schedule: "0 3 * * 2"   # Tuesdays 03:00 UTC
+  schedule: "7 0 * * *"   # every day, 00:07 UTC
   emails: onfailure
   mem: 2Gi
   filelog: true

@@ -39,6 +39,7 @@ import {
     callGeminiAPI,
     callOpenRouterAPI,
     callHuggingFaceAPI,
+    routerAuthHeaders,
 } from '../core/providers.js';
 import { parseVerificationResult } from '../core/parsing.js';
 import { verifyQuote } from '../core/quote.js';
@@ -520,6 +521,7 @@ async function callHuggingFace(config, systemPrompt, userPrompt) {
         maxTokens: BENCHMARK_MAX_TOKENS,
         temperature: BENCHMARK_TEMPERATURE,
         ...(process.env.HF_WORKER_BASE ? { workerBase: process.env.HF_WORKER_BASE } : {}),
+        routerKey: process.env.LLM_ROUTER_KEY,
     }));
 }
 
@@ -541,6 +543,9 @@ async function callLiftWing(config, systemPrompt, userPrompt) {
         maxTokens: BENCHMARK_MAX_TOKENS,
         temperature: BENCHMARK_TEMPERATURE,
         label: 'Lift Wing',
+        // LLM_ROUTER_KEY exempts a run from tf-llm-router's limit on anonymous
+        // callers. Sent to the router only, never to the gateway.
+        extraHeaders: routerAuthHeaders(url, process.env.LLM_ROUTER_KEY),
     }));
 }
 

@@ -273,7 +273,7 @@ The script does not write the comment. Clicking **Comment** opens
 `action=edit&section=new` on the talk page in a new tab, with the context
 already in the edit box, and the editor writes and publishes there.
 
-That means preview, the signature button, DiscussionTools, and — the reason
+That means preview, the signature button, and — the reason
 this beats an API post — native handling of blocks, protection, CAPTCHAs and
 abuse filters. An API post turns every one of those into a generic failure the
 script has to explain badly. It also means nothing is ever written under
@@ -326,47 +326,44 @@ Two things follow from that split and are load-bearing:
   silently truncates the box. As body text between two templates they are
   inert. `{{cot}}`/`{{cob}}` is wrong for a different reason — it renders "the
   following discussion is closed", and this was never a discussion.
-- **Nothing preloads a signature.** See below.
+- **The signature is preloaded, and only into the classic form.** See below.
 
 `CHECK_DETAILS_TITLE` and `EDITOR_EXPLANATION_LABEL` are exported from
 `core/feedback.js` because they are the seam between this layout and anything
 reading it back: the scrape tells machine context from human text by those two
 strings.
 
-### Never preload four tildes
+### The signature is preloaded, and the classic form is forced
 
-The preloaded body used to end with `~~~~`, on the assumption that the editor's
-save would expand it into their signature. It does not reliably, and the
-failure is silent and delayed.
+The explanation line ends with `~~~~`, and `buildCommentUrl()` adds
+`dtenable=0`. The two go together.
 
 Four tildes are not text. They are an instruction to MediaWiki's **pre-save
-transform**, which runs over the *entire page wikitext on every save* — not
-just the part the saver typed. So a preloaded signature belongs to whoever
-saves the page next, whenever that happens. Two things follow:
+transform**. The classic wikitext form runs it over the new section when the
+editor publishes, so the tildes become *their* signature. DiscussionTools' new
+topic tool signs for the editor itself and can leave preloaded tildes in the
+page intact. Literal tildes in saved wikitext are a landmine: the next account
+to save the page, for any unrelated reason, gets *its* name and *its* edit
+timestamp stamped in. That is what happened on check `4d9d0118`: the section
+was signed `DeadbeefBot II … 21:01, 4 August 2026 (UTC)`, by a bot that had
+merely edited the page.
 
-1. If the first save does not expand them — `action=edit&section=new` on
-   en.wiki is handled by DiscussionTools' new topic tool, which manages
-   signature placement itself rather than passing preloaded tildes through —
-   the tildes land in the saved page intact.
-2. Literal tildes sitting in saved wikitext are a landmine. The next account to
-   save that page, for any unrelated reason, gets *its* name and *its* edit
-   timestamp stamped in.
+The first fix (August 2026) removed the signature from the preload, on the
+belief that the new topic tool was what opened and would sign. It wasn't:
+every section opened from the Comment button from then until December 2026
+was saved by the classic editor (edit tag `wikieditor`, never
+`discussiontools-newtopic`), which signs nothing for you, and most of those
+sections went unsigned. `dtenable=0` makes the classic form certain rather
+than observed, and with it the preloaded signature is always expanded by the
+save that publishes it.
 
-That is the observed failure on check `4d9d0118`: the section was signed
-`DeadbeefBot II … 21:01, 4 August 2026 (UTC)` — a bot that had merely edited
-the page, at the time it did so.
+The guidance comment says "signature" in words. Tildes inside an HTML comment
+are expanded too, so a second set there would sign the section twice,
+invisibly. `tests/feedback.test.js` fails if the body has other than one
+signature, if it sits in a comment, or if the URL drops `dtenable=0`.
 
-The guidance comment therefore spells out "sign" in words. Tildes inside an
-HTML comment are expanded too — the pre-save transform does not skip comments —
-so the landmine would simply be invisible instead of absent.
-`tests/feedback.test.js` fails on `~~~` appearing anywhere in the body or in
-the preload parameter.
-
-**Consequence for the scrape.** `section_is_new()` dated sections by finding a
-`(UTC)` timestamp, which the preloaded signature used to guarantee. Dating now
-depends on the editor's editor signing for them (DiscussionTools does;
-the classic form prompts). So a section carrying the check-id marker with *no*
-timestamp at all is now let through rather than dropped: it is almost always
-one published with nothing written in it, for which the extraction prompt
-returns no items. If unsigned sections turn out to be common, the durable fix
-is a ledger of processed check ids rather than a timestamp watermark.
+**Consequence for the scrape.** `section_is_new()` dates a section by its
+`(UTC)` timestamp. Sections opened from August to December 2026 often have
+none, so a section carrying the check-id marker with *no* timestamp is let
+through rather than dropped. That fallback stays for those old sections and
+for an editor who deletes the signature.

@@ -223,6 +223,28 @@ test('makeModelCaller binds provider config without leaking it into the returned
     assert.equal(caller.length, 2, 'callModel must accept (systemPrompt, userContent)');
 });
 
+test('makeModelCaller sends LLM_ROUTER_KEY to tf-llm-router, or an explicit routerKey', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalKey = process.env.LLM_ROUTER_KEY;
+    const seen = [];
+    globalThis.fetch = async (url, opts) => {
+        seen.push(opts.headers['Authorization']);
+        return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'ok' } }] }) };
+    };
+    try {
+        process.env.LLM_ROUTER_KEY = 'from-env';
+        await makeModelCaller({ provider: 'liftwing', model: 'm' })('s', 'u');
+        await makeModelCaller({ provider: 'liftwing', model: 'm', routerKey: 'explicit' })('s', 'u');
+        delete process.env.LLM_ROUTER_KEY;
+        await makeModelCaller({ provider: 'liftwing', model: 'm' })('s', 'u');
+        assert.deepEqual(seen, ['Bearer from-env', 'Bearer explicit', undefined]);
+    } finally {
+        globalThis.fetch = originalFetch;
+        if (originalKey === undefined) delete process.env.LLM_ROUTER_KEY;
+        else process.env.LLM_ROUTER_KEY = originalKey;
+    }
+});
+
 test('makeModelCaller requires a provider name', () => {
     assert.throws(() => makeModelCaller({}), TypeError);
 });

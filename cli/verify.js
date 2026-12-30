@@ -365,6 +365,8 @@ export async function runVerify(opts, { stdout = process.stdout, stderr = proces
         model: modelFor(provider),
         apiKey,
         workerBase,
+        // Sent to tf-llm-router only; exempts the call from its anonymous limit.
+        routerKey: env.LLM_ROUTER_KEY,
     });
 
     if (!result.ok) {

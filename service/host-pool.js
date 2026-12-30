@@ -22,7 +22,9 @@
 //                  `hostGate`, and wraps each request it actually makes. That
 //                  is what catches the convergence the pool cannot see: every
 //                  dead link's fallback goes to archive.org and then
-//                  web.archive.org, whatever host the citation named.
+//                  web.archive.org, whatever host the citation named. It
+//                  also stops sending to a host that keeps refusing
+//                  connections (see "Hosts that keep refusing" below).
 //
 // tf-source-fetcher additionally paces each host at one request per second on
 // its own side (src/rateLimiter.js), so this is a second, client-side layer,
@@ -47,15 +49,158 @@ export function hostOf(url) {
     }
 }
 
+// --- Hosts that keep refusing connections ---
+//
+// core/worker.js retries a refused connection (ECONNREFUSED) on purpose: a
+// publisher that refuses for a while — a firewall reacting to a burst, a
+// server mid-restart — is common, and the retry often gets through. That is
+// right for one citation and very wrong for a host that refuses *everything*.
+//
+// Found 2026-12-12: web.archive.org refused every connection from
+// tf-source-fetcher (archive.org, the availability API, still answered).
+// About half of all sources are web.archive.org links — the URL picker
+// prefers a citation's archived copy — and each one spent four attempts and
+// ~7s of backoff, ~10s in all, in the one queue every web.archive.org request
+// shares, before falling back to the live URL. On a 40-article enwiki sample
+// that is ~3,500 sources, about ten hours of a sweep spent waiting in line to
+// be refused.
+//
+// So the gate counts consecutive refusals per host. After `refusalTrip` in a
+// row, it stops sending that host anything for `refusalCooldownMs` and answers
+// for it at once with a result core/worker.js does not retry (below): an
+// archived citation goes straight to its live URL, a dead link straight past
+// its Wayback snapshot. After the cooldown, the next request is let through;
+// one more refusal closes the host again, anything else clears it.
+//
+// A 429 from the host counts the same as a refusal: it is the host asking us
+// to stop, in HTTP rather than at the connection. (A 429 from our own gateway
+// is a proxyFailure, and is not the host's.)
+export const DEFAULT_REFUSAL_TRIP = 5;
+export const DEFAULT_REFUSAL_COOLDOWN_MS = 5 * 60 * 1000;
+
+// --- Hosts with a known limit of their own ---
+//
+// web.archive.org told us its limit (2026-12-12): an address that opens about
+// 20 connections in about 40 seconds is refused for about a minute, and a
+// client should wait that out before retrying. Every Toolforge tool shares
+// one outgoing address, so the 20 are shared too. Two rules for it:
+//
+//   minIntervalMs     at most one request every 3 seconds, retries included:
+//                     about 13 in 40 seconds, leaving room for other tools.
+//                     tf-source-fetcher keeps one connection to it open
+//                     (keep-alive), which only stays open if requests come
+//                     sooner than its idle timeout; 3s does.
+//   refusalTrip 1     stop at the first refusal or 429, not the fifth: the
+//                     retries in between are new connections into a block,
+//                     and each one can extend it.
+//   refusalCooldownMs a little over the minute the block lasts; then one
+//                     request goes through to see if it is over.
+//
+// The policy applies to every request the gate passes for that host, so the
+// Wayback fallback's snapshot fetches are paced too. archive.org (the
+// availability lookup) is a different host and still answered throughout.
+export const HOST_POLICIES = Object.freeze({
+    'web.archive.org': Object.freeze({
+        minIntervalMs: 3000,
+        refusalTrip: 1,
+        refusalCooldownMs: 70 * 1000,
+    }),
+});
+
+const REFUSED = 'ECONNREFUSED';
+
+/**
+ * Whether a fetch result says the host pushed back: refused the connection,
+ * or answered 429.
+ */
+export function isRefusal(result) {
+    if (!result || typeof result !== 'object') return false;
+    if (result.errorCode === REFUSED) return true;
+    return result.status === 429 && !result.content && !result.proxyFailure;
+}
+
+// What the gate returns instead of calling a host it has stopped sending to.
+// Shaped for core/worker.js: the message starts "fetch failed", so
+// classifyFetchError() files it under publisher_network as before, but is not
+// exactly "fetch failed", so isRetryableProxyResult() does not retry it.
+// tests/host-pool.test.js checks both against the real functions.
+export function notAttemptedResult(host, refusals) {
+    return {
+        content: null,
+        error: `fetch failed (not attempted: ${host} refused or rate-limited the last ${refusals === 1 ? 'request' : `${refusals} requests`})`,
+        status: null,
+        errorCode: REFUSED,
+        notAttempted: true,
+    };
+}
+
 /**
  * A per-host mutex: `gate(host, fn)` runs `fn` once fewer than `perHost`
  * calls for that host are running, in arrival order, and resolves with its
  * result. Idle hosts are dropped, so the map holds only hosts with work.
+ *
+ * It also stops calling a host that has refused (or answered 429)
+ * `refusalTrip` times in a row (see above); `onRefusalTrip(host, refusals,
+ * cooldownMs)` is told each time that happens, and `gate.refusalStats()`
+ * reports, per host that tripped, how many times it did and how many
+ * requests were answered without being sent. `refusalTrip: Infinity` turns
+ * this off.
+ *
+ * `hostPolicies` overrides `refusalTrip` and `refusalCooldownMs` for the hosts
+ * it names, and can space their requests `minIntervalMs` apart (start to
+ * start). Defaults to HOST_POLICIES; pass `{}` for none.
  */
-export function createHostGate({ perHost = 1 } = {}) {
+export function createHostGate({
+    perHost = 1,
+    refusalTrip = DEFAULT_REFUSAL_TRIP,
+    refusalCooldownMs = DEFAULT_REFUSAL_COOLDOWN_MS,
+    onRefusalTrip,
+    hostPolicies = HOST_POLICIES,
+    now = Date.now,
+    sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
+} = {}) {
+    const policyFor = host => (Object.hasOwn(hostPolicies, host) ? hostPolicies[host] : null);
+    const tripFor = host => policyFor(host)?.refusalTrip ?? refusalTrip;
+    const cooldownFor = host => policyFor(host)?.refusalCooldownMs ?? refusalCooldownMs;
+    // host -> when its next request may start: only hosts with minIntervalMs.
+    const nextStart = new Map();
     const hosts = new Map(); // host -> { active, waiters: [resolve] }
+    // host -> { refusals, openUntil }: only hosts whose latest answer was a
+    // refusal, so it stays as small as the set of refusing hosts.
+    const refusing = new Map();
+    const stats = new Map(); // host -> { trips, notAttempted }
 
-    return async function gate(host, fn) {
+    const closed = host => {
+        const r = refusing.get(host);
+        return Boolean(r && r.refusals >= tripFor(host) && now() < r.openUntil);
+    };
+    const answerFor = host => {
+        const s = stats.get(host);
+        s.notAttempted++;
+        return notAttemptedResult(host, refusing.get(host).refusals);
+    };
+    const record = (host, result) => {
+        if (!isRefusal(result)) {
+            // A non-object (the Wayback lookup returns a URL or null) says
+            // nothing about refusals either way.
+            if (result && typeof result === 'object') refusing.delete(host);
+            return;
+        }
+        const r = refusing.get(host) ?? { refusals: 0, openUntil: 0 };
+        r.refusals++;
+        refusing.set(host, r);
+        if (r.refusals >= tripFor(host)) {
+            const cooldownMs = cooldownFor(host);
+            r.openUntil = now() + cooldownMs;
+            const s = stats.get(host) ?? { trips: 0, notAttempted: 0 };
+            s.trips++;
+            stats.set(host, s);
+            onRefusalTrip?.(host, r.refusals, cooldownMs);
+        }
+    };
+
+    async function gate(host, fn) {
+        if (closed(host)) return answerFor(host);
         let state = hosts.get(host);
         if (!state) {
             state = { active: 0, waiters: [] };
@@ -69,7 +214,23 @@ export function createHostGate({ perHost = 1 } = {}) {
             await new Promise(resolve => state.waiters.push(resolve));
         }
         try {
-            return await fn();
+            // Checked again: the host may have tripped while this call waited.
+            if (closed(host)) return answerFor(host);
+            const interval = policyFor(host)?.minIntervalMs ?? 0;
+            if (interval > 0) {
+                // Reserved before sleeping, so callers sharing a host with
+                // perHost > 1 still start minIntervalMs apart.
+                const startAt = Math.max(now(), nextStart.get(host) ?? 0);
+                nextStart.set(host, startAt + interval);
+                if (startAt > now()) await sleep(startAt - now());
+                // From the actual start: a timer that fired late must not
+                // shorten the next gap.
+                nextStart.set(host, Math.max(nextStart.get(host), now() + interval));
+                if (closed(host)) return answerFor(host);
+            }
+            const result = await fn();
+            record(host, result);
+            return result;
         } finally {
             const next = state.waiters.shift();
             if (next) {
@@ -78,7 +239,10 @@ export function createHostGate({ perHost = 1 } = {}) {
                 hosts.delete(host);
             }
         }
-    };
+    }
+
+    gate.refusalStats = () => new Map([...stats].map(([host, s]) => [host, { ...s }]));
+    return gate;
 }
 
 /**

@@ -220,6 +220,22 @@ test('workerBase is threaded to both the fetch and the model call only when over
   assert.equal(providerConfig.workerBase, 'https://llm-router.toolforge.org');
 });
 
+test('routerKey reaches the model call only, never the source fetch', async () => {
+  let fetchOpts = null;
+  let providerConfig = null;
+  const spy = {
+    fetchSource: async (_u, _p, opts) => { fetchOpts = opts; return { content: FRAMED, status: 200 }; },
+    callProvider: async (_n, config) => { providerConfig = config; return { text: JSON.stringify(SUPPORTED) }; },
+  };
+
+  await verifyCitation({ claimText: 'c', sourceUrl: 'https://e.com', provider: 'liftwing', routerKey: 'k', ...spy });
+  assert.deepEqual(fetchOpts, {});
+  assert.equal(providerConfig.routerKey, 'k');
+
+  await verifyCitation({ claimText: 'c', sourceUrl: 'https://e.com', provider: 'liftwing', ...spy });
+  assert.equal('routerKey' in providerConfig, false);
+});
+
 test('a missing claim or provider is a programmer error, not a result', async () => {
   await assert.rejects(() => verifyCitation({ provider: 'claude' }), TypeError);
   await assert.rejects(() => verifyCitation({ claimText: 'c' }), TypeError);

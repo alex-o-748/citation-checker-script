@@ -16,8 +16,10 @@ package.json                     # Top-level deps + `npm test` / `npm run build`
 core/                            # Shared logic, imported by benchmark/, cli/, service/, the web UI, and main.js (via sync)
   claim.js, feedback.js, parsing.js, prompts.js, providers.js, quote.js, urls.js, worker.js
   models.js                      # Provider/model registry — the one place a model id is named
+  release.js                     # SCRIPT_VERSION and the record of named versions (see "Versions" below)
   pipeline.js                    # verifyCitation(): fetch -> prompt -> model -> parse -> quote, in one call
   lead.js, lead-check.js         # The lead check: lead sentences and body, and every lead sentence against the body (see "The lead check" below)
+  saved-reports.js, report-store.js  # Saved Verify All reports: the record, retention, and the IndexedDB adapter (see "Saved reports" below)
 cli/verify.js                    # Node CLI front-end (verify a single citation from the command line)
 bin/ccs                          # Executable shim for the CLI
 scripts/sync-main.js             # Inlines core/ modules into main.js for the userscript build
@@ -44,7 +46,7 @@ benchmark/
 Benchmarking_data_Citations.csv  # Source ground truth data (Dataset version + WMF override columns)
 service/                         # Toolforge batch pipeline: select -> extract -> fetch -> verify -> store (see Batch Pipeline below)
 feedback-loop/                   # Editor feedback -> confirmed field-set rows + a daily log monitor (see Feedback loop below)
-fact-hunt/                       # Standalone app for non-editors: spot where an article disagrees with its source, fix it (its README; docs/design-plans/2026-11-23-fact-hunt-app.md)
+fact-hunt/                       # Standalone app for non-editors: spot where an article disagrees with its source, then fix it or tag the source (its README; docs/design-plans/2026-11-23-fact-hunt-app.md)
 .github/workflows/               # Scheduled jobs: talk-page scraper, edit-log sweep, feedback triage + monitor (not test/build CI)
 docs/                            # Reference docs + design plans (see docs/README.md)
 ```
@@ -97,6 +99,7 @@ docs/                            # Reference docs + design plans (see docs/READM
 | `renderReportBar()` / `updateReportProgress()` / `renderReportSummary()` | The report's bar (status and Stop while a run is going; Back and Copy report after), and the citations section's status, distribution bar, filter chips and sort order |
 | `articleUncited()` / `runReportUncitedCheck()` / `renderReportUncited()` | The uncited-text check (`core/uncited-check.js`), opt-in: a phase of Verify All after the lead's, on its own model (`uncitedProvider()`); the report's "Uncited text" section, the lead's shape with `findingHtml()` rows (see "Uncited text is checked" below) |
 | `getCountedReportUnits()` | `getReportUnits()` minus set-aside lead citations: what the summary, the severity ranking and the exports count |
+| `beginSavedReport()` / `scheduleReportSave()` / `finishSavedReport()` / `renderSavedReports()` | Saved reports: Verify All's two exported texts kept in IndexedDB as the run goes, listed under "Previous reports" in the main view with the report bar's own Copy report menu (see "Saved reports" below) |
 | `runReportKnowledgeCheck()` / `renderReportKnowledge()` | The knowledge check (`core/knowledge-check.js`), opt-in: a phase of Verify All after the uncited check; a doubted citation gets a quiet "?" and sorts first within its severity tier (see "The knowledge check" below) |
 
 ## Benchmark Suite
@@ -306,7 +309,7 @@ One noun per component; anything runnable is prefixed `run-`:
 |---|---|---|---|
 | 1 Select | **Article Picker** | `service/article-picker.js` + `service/replicas.js` | Builds and runs the Wiki Replicas query that picks candidate articles (e.g. pages carrying `{{Failed verification}}`) |
 | 2 Extract | **Claim Extractor** | `service/claim-extractor.js` | Fetches an article's rendered HTML at a pinned revision and pulls out each citation's claim text, `<ref name="...">` when present, and adjacent-citation group metadata (`core/citations.js`) |
-| 3 Fetch | **Source Fetcher** | `tf-source-fetcher` (separate Toolforge tool), reached via `core/worker.js`; scheduled by `service/host-pool.js` | Retrieves the cited source's content. **Stubbed by default** — opt in per-run with `--live-source-fetch`. No longer gated: WMCS cleared unattended Toolforge fetching on 2026-09-13. Fetches `--fetch-concurrency` sources at once (default 4) but **never two requests to one host at a time** — the Wayback fallback's archive.org hops included — so a publisher sees no more than a serial fetch gave it. A publisher the fetcher reports unreachable with a reproducible `errorCode` (`ENOTFOUND`, connect timeout, certificate; a refused connection is still retried) skips retry and goes straight to Wayback |
+| 3 Fetch | **Source Fetcher** | `tf-source-fetcher` (separate Toolforge tool), reached via `core/worker.js`; scheduled by `service/host-pool.js` | Retrieves the cited source's content. **Stubbed by default** — opt in per-run with `--live-source-fetch`. No longer gated: WMCS cleared unattended Toolforge fetching on 2026-09-13. Fetches `--fetch-concurrency` sources at once (default 4) but **never two requests to one host at a time** — the Wayback fallback's archive.org hops included — so a publisher sees no more than a serial fetch gave it. A publisher the fetcher reports unreachable with a reproducible `errorCode` (`ENOTFOUND`, connect timeout, certificate; a refused connection is still retried) skips retry and goes straight to Wayback. A host that refuses 5 connections (or answers 429) in a row gets nothing for 5 minutes, and its requests are answered at once without retry (`createHostGate()`'s refusal breaker): web.archive.org refused every request from the fetcher on 2026-12-12, and each archived citation used to spend ~10s in retries in that one host's queue. web.archive.org has its own rules (`HOST_POLICIES` in `service/host-pool.js`), from the limit archive.org described: an address opening ~20 connections in ~40s is refused for ~1 minute, and all of Toolforge shares one address. So its requests start at least 3s apart, and the first refusal or 429 pauses it for 70s. tf-source-fetcher keeps one connection to it open (keep-alive), so paced requests don't count as new connections. The next article is fetched while the current one is checked (`generateTasks()` in `run-sweep.js`), one article ahead |
 | 4 Verify | **Verifier** | `service/verifier.js` | One model call per claim → verdict (`verifyCitation`), plus one collective call per adjacent-citation group (`verifyGroup`, using `core/groups.js`'s dedup/skip rules — shared with the userscript's own group verification) — via `core/prompts.js` / `core/providers.js` / `core/parsing.js`. Calls the **LLM Router** (`tf-llm-router`, a separate Toolforge tool) for the model call itself. Halts the whole run (doesn't just log) on a 401/402/403 from the model, so a spent API budget can't silently turn into a queue of wrong "source unavailable" rows |
 | 5 Store | **Finding Builder** + **Findings Store** | `service/finding-builder.js` + `service/findings-store.js` + `service/toolsdb.js` | Turns a verdict (solo or collective — `assembleFinding` / `assembleGroupFinding`) into a row (claim hash, TTL, `published:false` pending a precision threshold — see the design doc) and upserts it into ToolsDB's `citation_findings` table |
 | 6 Report | **Findings Report** | `service/csv-report.js` | Turns computed findings into a shareable CSV — the default sink for `service/run-sweep.js`. A read API (the parent design's original stage 6 spec) is still gated on the Suggestions team answering how claim text maps to a wikitext location |
@@ -323,21 +326,31 @@ Runnable entry points, each a thin wiring layer over the components above:
 | `service/run-checks.js` | Post-run checks over a findings CSV (`run-sweep.js` also runs them at the end of every sweep; see below) | None |
 | `service/run-import-findings.js` | Upserts findings CSVs into ToolsDB: backfills batches run before storing was the default, or after failed writes. Idempotent | ToolsDB |
 | `service/run-edit-followup.js` | Not a pipeline stage: reads a Neon `verification_logs` export and the article histories after each check, and reports how often flagged citations were changed by a human edit against Supported ones from the same runs. See `docs/edits-after-checks.md` before quoting it | Wikipedia Action API |
-| `service/run-build-cards.js` | Turns stored findings (ToolsDB or batch CSVs) into the Fact Hunt app's cards: the "could both be true?" model call, then protection and freshness checks against each article's current revision (biographies of living people are dealt since 2026-11-28). Daily, cached. The live app's build passes `--confirmed service/cards/confirmed-enwiki.json`: only cards a second model confirmed as contradictions are dealt, and new findings wait until they are rechecked and listed (`fact-hunt/README.md`) | Wikipedia API, Lift Wing, Pageviews, model API, ToolsDB (opt-in) |
+| `service/run-build-cards.js` | Turns stored findings (ToolsDB or batch CSVs) into the Fact Hunt app's cards: the "could both be true?" model call, then protection and freshness checks against each article's current revision (biographies of living people are dealt since 2026-11-28). Daily, cached. The live app's build passes `--confirmed service/cards/confirmed-enwiki.json`: only cards a second model confirmed as contradictions are dealt. `--confirmed-added` is the second list, which the daily enwiki sweep grows (`fact-hunt/README.md`) | Wikipedia API, Lift Wing, Pageviews, model API, ToolsDB (opt-in) |
 | `service/run-periodic.js` | One unattended run, for a scheduled job (`service/jobs.yaml`): pick → sweep → delivery file → second-model rechecks → review, each a child process, into `~/sweeps/<wiki>/<UTC time>/` | Everything the steps use |
 
 ### Scheduled runs (`service/run-periodic.js`, `service/jobs.yaml`; read before adding a step)
 
 The wrapper holds no verification logic: only the step order, the file each step hands the next, and what each exit code means. Rules to keep:
 
+- **The jobs pass `--concurrency=16 --delay-ms=0` to the sweep** (`jobs.yaml`). Measured 2026-12-23, after Wikimedia sped up Lift Wing's Qwen3.8 (via tf-llm-router): 2.2 calls/s at 16 in flight (median 5.6s), 3.0 at 32 (8.8s), 3.3 at 64 (14.0s); on 2026-12-12 it topped out at about 1.1 calls/s and the jobs ran at 4. More in flight makes every caller wait longer, the userscript's included. `run-sweep.js`'s own defaults (1, and a 1s pause) are unchanged.
 - **Each step is a child process**, not an imported `main()`, so a step's memory is returned before the next starts (the sweep and the import were each OOM-killed once on the November 2026 ruwiki rerun).
 - **A sweep exiting 5 doesn't stop the run.** The CSV is complete; the later steps run and the run exits 5 at the end, so `emails: onfailure` reports it. Any other failure of a non-review step stops the run with that step's own code (3 auth/billing, 4 model service down).
 - **A recheck pass that mostly errored fails the run** (exit 7, more than `--max-recheck-error-share`, default half, of its rows). `run-recheck.js` records a model call that kept failing as an ERROR row, leaves it out of the kept file and still exits 0, so a Hugging Face outage would otherwise look like a week with nothing to deliver. Resuming redoes that pass from scratch, since `--resume` would skip its ERROR rows as done.
 - **Runs never overlap**: `~/sweeps/<wiki>/.lock`, exit 6. A lock older than `--stale-lock-hours` (72) is taken over, since an OOM-killed job runs no cleanup.
 - **The recheck passes are chained**, each reading the previous pass's `-kept.csv`. The defaults (Qwen3-32B, then GLM-5.2, via tf-llm-router `/hf`) are the two-model agreement measured on the 50 labelled ruwiki contradictions (83% precision). GLM-5.2 has to be on the router's allowlist.
+- **The daily enwiki job feeds Fact Hunt** (`--confirm-cards`, `service/run-confirm-cards.js`): 5 articles a day that anyone can edit (`--pick-arg=--skip-protected`; the app never deals a protected article's card) and that have at most 500 citations (`--max-citations`, so one huge list can't become most of the run), one GLM-5.3 recheck pass, and only NOT SUPPORTED / `contradiction` from that pass goes on the list. The kept file alone isn't enough, since it includes omissions. An id deleted from the list by hand is never added back.
 - **`--resume <run id>`** skips finished steps and passes `--resume` to the sweep and rechecks.
 - **Each run can email its summary** through Toolforge's mail relay (`service/mail.js`, no dependency, `mail.tools.wmcloud.org:25`, no login from a job), to `SWEEP_EMAIL_TO` (a `toolforge envvars` value, so the address is in no repo file and never in `run.json`). It sends after every run unless `--email-on problems` is passed. The jobs framework's `emails: onfailure` reaches only the tool's maintainers and sent nothing for the first scheduled run's exit 5. A failed send is logged and never changes the exit code.
-- **It changes no policy.** The pick still leaves out every article with a stored finding, so each run checks only new articles; nothing re-checks expired or edited ones. Nothing is published, and old run directories are never deleted.
+- **It changes no selection policy.** The pick still leaves out every article with a stored finding, so each run checks only new articles; nothing re-checks expired or edited ones. Nothing is published on the wiki, and old run directories are never deleted.
+
+### The router key (`LLM_ROUTER_KEY`; read before adding a caller of tf-llm-router)
+
+tf-llm-router spends the tool's own HF credits and Lift Wing quota, so it limits keyless callers to one shared budget (`RATE_LIMIT_GLOBAL_PER_MIN`, 60/min), which every userscript user draws on. Server-side callers hold one of its `ROUTER_API_KEYS` as `LLM_ROUTER_KEY` and skip that limit: the sweep, rechecks and replay (`makeModelCaller()`'s default), `run-build-cards.js`, the public API (`api/verify.js`), `ccs verify` and `run_benchmark.js`. Set it with `toolforge envvars create LLM_ROUTER_KEY` in each tool that runs them. Rules to keep:
+
+- **Only `core/providers.js`'s `routerAuthHeaders()` attaches it**, and only to `LLM_ROUTER_BASE`'s exact origin, so a `workerBase` aimed at the Cloudflare worker or a fixture never receives it. The router ignores the header until it has keys, so it can be sent before the router is deployed with them.
+- **Never in the userscript.** `core/` reads no environment; Node entry points read `process.env` and pass `routerKey` down.
+- **Never to code nobody reviewed.** In `feedback-fix-proposer.yml` only the benchmark *before* the agent gets the secret; the one after runs the agent's edits to `core/`, so it runs keyless at 2 in flight. `tests/workflow-guard.test.js` pins it.
 
 ### ToolsDB is the record of what has been checked (read before adding a per-batch exclude list)
 
@@ -673,8 +686,8 @@ Editor ratings in Neon become confirmed regression rows in
 Operating notes and setup: `feedback-loop/README.md`. Design:
 `docs/design-plans/2026-11-15-feedback-loop.md`. Four workflows:
 
-- `feedback-triage.yml` (nightly) re-reads newly rated checks with an independent model and commits them to the field set on `main`: agreed labels are accepted as they land, the rest wait out of scoring.
-- `feedback-digest.yml` (weekly) opens one issue with five accepted labels to spot-check and the rows waiting for a decision; `feedback-commands.yml` applies the owner's one-line replies (`a1b2c3d4 ok`, `a1b2c3d4 not supported`, `a1b2c3d4 drop`).
+- `feedback-triage.yml` (nightly) re-reads newly rated checks with an independent model and commits them to the field set on `main`. Agreed labels are accepted as they land. A disagreement gets a tiebreak reading by GLM (tf-llm-router, no key). The rest stay unresolved, out of scoring.
+- `feedback-digest.yml` (weekly) opens one issue with three accepted labels to spot-check and the three unresolved rows a decision helps most; `feedback-commands.yml` applies the owner's one-line replies (`a1b2c3d4 ok`, `a1b2c3d4 not supported`, `a1b2c3d4 drop`).
 - `feedback-monitor.yml` (daily) keeps one issue current, and comments only when the set of alerts changes.
 - `feedback-fix-proposer.yml` (weekly) takes the commonest confirmed cause (`proposer.js`), has headless Claude Code draft a fix, benchmarks before and after with the production model, and opens a PR only if the pre-registered `GATE` passes.
 
@@ -682,7 +695,9 @@ Rules the code depends on:
 
 - **`client_id` never leaves `sql/cases.sql`.** It is used there for rater counts and rating speed only; the field set is committed publicly, and a stable token would link one person's ratings across articles. A test fails if it reaches a case.
 - **The blind call sees the claim and the source, nothing else.** No tool verdict, no editor feedback: its independence is what makes agreement with the editor evidence. A test fails if either leaks into its prompt.
-- **Labels are decided by `proposeLabel()`, never by a model.** *Agreed* requires the editor and the blind reading to match and the evidence to verify with `core/quote.js`; anything else goes to the owner.
+- **Labels are decided by `proposeLabel()`, never by a model.** *Agreed* requires the editor and the blind reading to match and the evidence to verify with `core/quote.js`. *Majority* needs the tiebreak on the editor's side. Anything else is unresolved.
+- **The tiebreak never labels against the editor.** Two models agreeing against an editor stay unresolved: a habit models share is what the field set is for. Its reading is blind like the first, and its labels are spot-checked like agreed ones.
+- **The owner's weekly share is fixed, not the backlog.** `SPOT_CHECK_SIZE` + `DECISIONS_PER_DIGEST` (3 + 3) items, picked by `decisionValue()`. Unresolved means out of scoring, never owed: don't add a "waiting for a decision" count or a list of the oldest rows back to the digest. (2026-12-20: the old digest had grown to 237 rows waiting.)
 - **A row the owner edited is never overwritten** (`isOwnerDecided()`), even with `--retriage`.
 - **Rows are never deleted.** A missing check id looks untriaged and would be read again; `drop` leaves a marker (`excluded_reason: 'dropped by the owner'`).
 - **Auto-accept answers to the spot-checks.** Two wrong labels in the owner's last ten pause it (`autoAcceptState()`), and agreed rows are then held like the rest. Don't add a path that accepts a label around that check.
@@ -696,7 +711,7 @@ Rules the code depends on:
 ## Development Workflow
 
 - **Tests:** `node --test` via `npm test` from the repo root, runs everything in `tests/**/*.test.js`. New helpers should get a sibling `*.test.js` file. Behavioral validation also goes through the benchmark suite against the human-labeled citation dataset.
-- **No test/build CI** is wired up. The GitHub Actions workflows are scheduled jobs (talk-page scraper, edit-log sweep, feedback triage and monitor) plus the comment-triggered opencode agent.
+- **No test/build CI** is wired up. The GitHub Actions workflows are scheduled jobs (talk-page scraper, edit-log sweep, feedback triage and monitor), plus `feedback-commands.yml`, which applies the owner's replies on feedback digest issues.
 - **No linter** configured
 - **Branching:** Feature branches off `main`, merged via pull requests
 - **Deployment:** Deployed as a Wikipedia User Script (`User:Alaexis/AI_Source_Verification`) with USync for auto-updates
@@ -774,6 +789,23 @@ Rules to keep:
   `#verifier-report-view` bring them onto the report's type scale.
 
 The single-check view (a citation clicked in the article) is unchanged.
+
+### Saved reports (`core/saved-reports.js`, `core/report-store.js`; read before touching them)
+
+Leaving the page used to lose a Verify All report. Now every run's wikitext and
+plain-text exports are kept in the browser (IndexedDB, `sourceVerifierReports`)
+as the run goes, and the main view lists this article's reports under
+"Previous reports", each with the report bar's own **Copy report ▾** menu. This
+is phase 1 of `docs/design-plans/2026-12-11-saved-reports.md`; phase 2 (the
+full report reopened as a snapshot) is designed, not built. Rules to keep:
+
+- **Always on: no setting, no Clear button.** The owner's decision (2026-12-11). Retention bounds the store: one report per revision of an article (a finished or stopped run replaces earlier ones of its revision; an interrupted one never does), the 5 newest revisions per article, 50 reports, 90 days, 20 MB per wiki.
+- **Copy report does the same thing everywhere**: the text goes to the clipboard. Don't make a saved report's Wikitext open a tab: the same word would mean two things.
+- **Store the exports, never source text or rows as data.** A record is the two strings plus what the list line needs. Rows as data are phase 2, with its own schema.
+- **Every storage call resolves.** A missing store (a private window, blocked site data) saves nothing, silently; a store that refuses a write gets one notice per run. A failure costs the saved copy, never the live report.
+- **Mid-run saves say "Interrupted after …"**: `savedReportTexts()` sets `reportStopped` to `{ done, total, interrupted: true }` for the length of the export call and restores it. The run's last save replaces that text.
+- **A running record is never replaced or evicted.** A run holds a Web Lock (`savedRunLockName()`) while it goes; without the Locks API, a write in the last 10 minutes counts as alive. A record from a newer schema is never shown, replaced or evicted.
+- **Saved reports are not logged** and are not on the wiki. `core/` is a published interface; both modules are in `CORE_ORDER` and are additions only.
 
 ### Sentence splitting differs between the batch and the userscript (read before touching `lastSentence`)
 
@@ -859,6 +891,12 @@ Calling `getElementById` on the fragment itself works correctly; a
 plain `Element` root (the userscript's `#mw-content-text` case) lacks it and
 needs `.ownerDocument`. The `typeof` check dispatches correctly for all three
 root shapes `collectCitations` is ever called with.
+
+A fragment has a second cost: JSDOM keeps no id index for it, so its
+`getElementById` walks the whole article on every call. `collectCitations()`
+therefore builds its own index for a fragment (`indexById()`), and reads each
+footnote once however many markers cite it. Without the two, a 6,019-citation
+list ran the 2 GiB nightly pick out of memory (2026-12-26).
 
 `tests/citations.test.js` pins a `JSDOM.fragment()` root resolving URL and
 page number correctly — it fails against the old `root.ownerDocument || root`
@@ -982,13 +1020,17 @@ wikitable — never raw.
 
 Rationale and the outstanding benchmark re-run: `docs/design-plans/2026-08-04-source-quote-extraction.md`.
 
+### Versions: a verdict change is a new major (read before changing a prompt or the default model)
+
+Every merge to `main` reaches every user through USync, so editors can pin a named version (`CHANGELOG.md`, by wiki revision id). `core/release.js` holds `SCRIPT_VERSION` (`MAJOR.MINOR`) and `RELEASES`. **Major** = the same citation can get a different verdict: `PROMPT_VERSION`, `DEFAULT_PROVIDER` or its model changed. **Minor** = anything else users see, including the lead/severity/uncited prompts. `tests/release.test.js` fails if the newest entry doesn't match what the script ships, if a verdict change kept its major, or if a released entry was edited, so a prompt bump needs a release entry in the same PR. Procedure: "Releasing a version" in `CHANGELOG.md`. The version is in Settings, the console, both copied-report formats (so saved reports too) and the talk-page comment's verdict line; it is **not** logged yet (the Worker would need a `script_version` field).
+
 ### UI localization — every user-facing string goes through `this.t()`
 
-The sidebar UI is localized (currently French, Spanish, Russian and Hebrew); the LLM prompts in `core/prompts.js` stay English, because the few-shot examples are tuned against the benchmark. The message tables and detection functions below live in `core/i18n.js` (inlined into `main.js` by `scripts/sync-main.js` like every other `core/` module):
+The sidebar UI is localized (currently French, Spanish, Russian, Hebrew, Dutch, Polish, Persian and Italian); the LLM prompts in `core/prompts.js` stay English, because the few-shot examples are tuned against the benchmark. The message tables and detection functions below live in `core/i18n.js` (inlined into `main.js` by `scripts/sync-main.js` like every other `core/` module):
 
 | Piece | Holds |
 |-------|-------|
-| `FR_MESSAGES` / `ES_MESSAGES` / `RU_MESSAGES` / `HE_MESSAGES` | Translations, keyed by the **English source string** |
+| `FR_MESSAGES` / `ES_MESSAGES` / `RU_MESSAGES` / `HE_MESSAGES` / `NL_MESSAGES` / `PL_MESSAGES` | Translations, keyed by the **English source string** |
 | `MESSAGES` / `PROMPT_LANGUAGES` | Registry of language code → table, and → the language's name as given to the LLM |
 | `detectUiLang()` | Maps `wgContentLanguage` (then `wgUserLanguage`) to a registry key, else `'en'` |
 | `detectArticleLangCode()` | The wiki's raw content-language code, unrestricted to `MESSAGES` keys — feeds `localizeSystemPrompt()` only |
@@ -1011,6 +1053,10 @@ A bare infinitive reads as a clipped fragment once it has to carry a whole sente
 
 **Hebrew register:** Hebrew imperatives are gendered (`לחץ` / `לחצי`), so like es.wikipedia the table never addresses the reader: verbal nouns for action labels (`שמירה`, `העלאת PDF`), impersonal `יש ל…` / `אפשר ל…` + infinitive for prose. Its wikitext report uses plain glyphs (✓ ⚠ ✗ ?) instead of `{{tick}}`-style templates, which aren't known to exist on he.wikipedia.
 
+**Polish register and plurals:** pl.wikipedia's terms (przypis, wstęp, treść artykułu, wersja, wikikod, prześlij). Imperatives aren't gendered in Polish, so actions use them as pl.wikipedia does; gendered forms (`-łeś/-łaś`, `jesteś pewien`) are avoided. Polish has three plural forms and the keys only two, so a plural key puts the number in a genitive phrase (`po 3 z 10 przypisów`) or a `label: number` line. Like Hebrew, its wikitext report uses plain glyphs: pl.wikipedia's `{{Tak}}`/`{{Nie}}` style a whole table cell.
+
+**Persian register:** unlike Hebrew, Persian verbs carry no grammatical gender, so there is no form to avoid — action labels use the bare verb stem with no personal ending (`ذخیره` Save, `لغو` Cancel), the standard form across Persian software, while sentences of running prose use the polite plural imperative (`…کلیک کنید`) already standard in fa.wikipedia's own interface. `راستی‌آزمایی` ("fact-checking") is reserved for the tool's primary verify action; `بررسی` ("check/examine") covers the secondary checks (lead, uncited text, severity, knowledge).
+
 **Right-to-left.** Two independent decisions, on purpose:
 
 - *Text direction* follows the UI language: `createUI()` sets the sidebar's `dir` to `rtl` when `this.lang` is in `RTL_LANGS`.
@@ -1018,7 +1064,7 @@ A bare infinitive reads as a clipped fragment once it has to carry a whole sente
 
 Only the panel shell (`#source-verifier-sidebar`, the resize handle, `body`'s margin, `setBodyMargin()`, the resize math) knows the dock side. Everything inside the panel uses logical properties (`border-inline-start`, `margin-inline-start`, …) so it mirrors with `dir`. Source text and quotes get `unicode-bidi: plaintext`, since an English source cited on he.wikipedia must read left to right; the claim deliberately doesn't (it is in the article's language, and a Hebrew claim opening with a Latin name would flip). `tests/styles.test.js` fails if a physical `left`/`right` property appears inside the panel.
 
-`tests/i18n.test.js` enforces this: it fails if the tables disagree on their key set, if a translation drops or renames a `{placeholder}`, if a literal `this.t()` key in `main.js` is untranslated, if a Spanish string slips into the second person or a Hebrew one into the gendered second person, or if language detection stops resolving regional variants (`es-419`) while correctly ignoring codes that merely share a prefix (`frr`, `frp`).
+`tests/i18n.test.js` enforces this: it fails if the tables disagree on their key set, if a translation drops or renames a `{placeholder}`, if a literal `this.t()` key in `main.js` is untranslated, if a Spanish string slips into the second person, a Hebrew one into the gendered second person or a Polish one into a gendered form, or if language detection stops resolving regional variants (`es-419`) while correctly ignoring codes that merely share a prefix (`frr`, `frp`).
 
 ### Styling is token-driven — never write a theme-specific rule (read before touching CSS)
 

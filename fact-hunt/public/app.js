@@ -26,8 +26,14 @@ const STRINGS = {
     caught: 'You caught it.',
     caughtDetail: 'Wikipedia says {from}. Its source says {to}.',
     readers: 'About {n} people read this article each month.',
-    caution: 'Sources can be wrong too. Not sure which is right? Ask the article’s editors.',
-    fixIt: 'Fix it on Wikipedia',
+    saved: 'saved {date}',
+    whichWrong: 'Which one is wrong?',
+    wikiWrong: 'Wikipedia is wrong',
+    wikiWrongFix: 'Fix it',
+    wikiWrongAsk: 'Ask for a fix',
+    sourceWrong: 'The source is wrong or outdated',
+    sourceWrongTag: 'Tag it',
+    notSure: 'Not sure?',
     askEditors: 'Ask the article’s editors',
     sharePuzzle: 'Share this puzzle',
     next: 'Next one',
@@ -39,19 +45,48 @@ const STRINGS = {
     sameDetail: 'We had flagged “{from}” against the source’s “{to}”. Two people saying they don’t contradict each other takes a card out.',
     fixTitle: 'Fix it in three steps',
     fixLede: 'We’ll open the right section of the article in Wikipedia’s editor, in a new tab.',
-    stepFind: 'Search the editor for',
+    stepFind: 'Find the sentence',
+    stepFindIn: 'It’s under “{section}”. Look for:',
+    stepFindLead: 'It’s in the introduction. Look for:',
+    stepFindAny: 'Look for:',
+    copyFind: 'Copy the text to look for',
     stepChange: 'Correct the marked words',
     stepChangeDetail: 'Make the sentence say what its source says, in your own words.',
     stepPublish: 'Publish',
     stepPublishDetail: 'The edit summary is filled in for you. If it’s empty, paste this:',
-    loginTip: 'Have a Wikipedia account? Log in first. No account? You can still edit, or create one.',
-    createOne: 'Create an account',
+    copySummary: 'Copy the edit summary',
+    tagTitle: 'Tag it in three steps',
+    tagLede: 'The sentence stays as it is. A small note after it asks editors for a better source.',
+    tagPreview: 'What readers will see',
+    stepTag: 'Paste the tag after the footnote',
+    stepTagWhich: 'Open a footnote to see its source. You want the {source} one.',
+    stepTagWhichAny: 'Open a footnote to see its source. You want the one you just read from.',
+    tagSpot: 'The end of the sentence in the editor. Paste right after its footnote.',
+    footnote: 'footnote',
+    pasteHere: 'paste here',
+    copyTag: 'Copy the tag',
+    stepTagCode: 'It looks like code, but it turns into the small note when you paste it.',
+    tipSwap: 'Know a better source?',
+    tipSwapDetail: 'Swapping it in beats tagging.',
+    tipLiving: 'Could it harm a living person?',
+    tipLivingDetail: 'Don’t tag it. Wikipedia’s rule is to remove badly sourced claims like that.',
+    loginTip: 'Have a Wikipedia account?',
+    loginTipDetail: 'Log in first. No account? You can still edit, or {link}.',
+    createOne: 'create one',
     openEditor: 'Open Wikipedia’s editor',
     comeBack: 'Come back here when you’ve published. We’ll check that it worked.',
     back: 'Back',
     checking: 'Checking the article…',
     notYet: 'We don’t see your edit yet.',
     notYetDetail: 'It can take a minute to show up.',
+    tagNotYet: 'We don’t see your tag yet.',
+    tagNotYetDetail: 'It can take a minute to show up. If it’s been longer, check that the tag is right after the footnote, not inside it.',
+    tagPlain: 'Your tag went in as plain text.',
+    tagPlainDetail: 'Readers can see its code in the article. Open the editor again, delete the code, and paste the tag once more. If that doesn’t help, leave it out and ask the article’s editors instead.',
+    tagInside: 'Your tag is inside a footnote.',
+    tagInsideDetail: 'Readers won’t see it by the sentence there. Open the editor again and move it to right after the footnote.',
+    tagAlready: 'This sentence already had the tag.',
+    tagAlreadyDetail: 'It was there before you opened the editor, so it doesn’t need another.',
     published: 'I published it',
     didNot: 'I didn’t',
     fixedTitle: 'Fixed.',
@@ -63,6 +98,15 @@ const STRINGS = {
     copied: 'Copied',
     copy: 'Copy',
     tally: 'You: {caught} caught · {fixed} fixed',
+    tallyTagged: 'You: {caught} caught · {fixed} fixed · {tagged} tagged',
+    taggedTitle: 'Tagged.',
+    taggedReaders: 'The sentence stays. The {n} people who read this article each month can now see that it needs a better source.',
+    taggedNoReaders: 'The sentence stays. Readers can now see that it needs a better source.',
+    swappedTitle: 'Source changed.',
+    swappedDetail: 'The source that disagreed isn’t in the article any more. Thanks.',
+    changedTitle: 'The sentence has changed.',
+    changedDetail: 'The words we flagged aren’t in it any more, so this one is done. Thanks.',
+    seeInArticle: 'See it in the article',
     askTitle: 'Ask the article’s editors',
     askLede: 'A note on the article’s talk page reaches the people who watch it. They can check which is right.',
     askStep1: 'Copy this note',
@@ -73,7 +117,7 @@ const STRINGS = {
     emptyTitle: 'That’s all for now.',
     emptyDetail: 'You’ve seen every card in this topic. Try another one.',
     otherTopics: 'Other topics',
-    fixDisabled: 'Fixing is paused while we look into some undone edits. You can still ask the article’s editors.',
+    fixDisabled: 'Fixing is paused while we look into some undone edits.',
     held: 'Someone is fixing this one right now.',
     wikiDown: 'We couldn’t reach Wikipedia to check. Try again in a moment.',
     error: 'Something went wrong. Try again.',
@@ -83,13 +127,13 @@ const STRINGS = {
     puzzleBanner: 'Someone shared this sentence. It disagrees with its own source.',
     alreadyFixed: 'This one was fixed already.',
     closedTitle: 'This one’s been dealt with.',
-    closedDetail: 'Someone has already sent it to the article’s editors, or it turned out not to be a mistake. There are more where it came from.',
+    closedDetail: 'Someone has already tagged its source or sent it to the article’s editors, or it turned out not to be a mistake. There are more where it came from.',
     goneTitle: 'This card isn’t here any more.',
     goneDetail: 'The article has probably changed since it was made. There are more where it came from.',
     seeArticle: 'See the article',
     readArticle: 'Read the article',
     aboutTitle: 'About Fact Hunt',
-    aboutBody: 'Each card is a sentence from a Wikipedia article and a passage from the source it cites, where a checker found that the two disagree. You decide whether they do. If they do, you fix the article in Wikipedia’s own editor, or ask its editors. Nothing is changed on Wikipedia except by you.',
+    aboutBody: 'Each card is a sentence from a Wikipedia article and a passage from the source it cites, where a checker found that the two disagree. You decide whether they do. If they do, you fix the article or tag its source in Wikipedia’s own editor, or ask the article’s editors. Nothing is changed on Wikipedia except by you.',
     aboutPrivacy: 'This site records what you answer, against a random id your browser makes. No account, no tracking, no third-party scripts.',
     mastodonServer: 'Your Mastodon server (for example mastodon.social)',
     never: 'just now',
@@ -119,6 +163,7 @@ const STRINGS = {
     deckStatus_asked: 'sent to the editors',
     deckStatus_dismissed: 'dismissed by players',
     deckStatus_fixed: 'fixed',
+    deckStatus_tagged: 'source tagged',
     deckStatus_disputed: 'fix undone',
     deckStatus_gone: 'no longer in the cards file',
     aboutBeta: 'Fact Hunt is an experimental beta. The cards are found by language models and are not reviewed by a person first, so some show a disagreement that isn’t really there. Treat each card as a lead, not a verdict, and only edit Wikipedia when the source clearly says otherwise.',
@@ -140,7 +185,7 @@ function h(tag, attrs = {}, ...children) {
         else if (k === 'html') throw new Error('no innerHTML');
         else el.setAttribute(k, v === true ? '' : v);
     }
-    for (const child of children.flat()) {
+    for (const child of children.flat(Infinity)) {
         if (child == null || child === false) continue;
         el.append(child instanceof Node ? child : document.createTextNode(String(child)));
     }
@@ -191,7 +236,7 @@ const SESSION = sessionId();
 const ACCESS = document.querySelector('meta[name="fact-hunt-access"]')?.content || 'open';
 const VISITOR = ACCESS === 'visitor';
 const OWNER = ACCESS === 'owner';
-const memory = { warmedUp: storage.get('facthunt.warmedUp', false), tally: storage.get('facthunt.tally', { caught: 0, fixed: 0, asked: 0 }) };
+const memory = { warmedUp: storage.get('facthunt.warmedUp', false), tally: storage.get('facthunt.tally', { caught: 0, fixed: 0, tagged: 0, asked: 0 }) };
 
 function bump(key) {
     memory.tally[key] = (memory.tally[key] || 0) + 1;
@@ -211,6 +256,7 @@ async function api(path, { method = 'GET', body } = {}) {
 }
 
 const fmt = n => new Intl.NumberFormat('en').format(n);
+const day = iso => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
 const ago = iso => {
     const minutes = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
     if (minutes < 1) return t('never');
@@ -256,7 +302,7 @@ function go(path, { replace = false } = {}) {
 
 // ---------- State ----------
 
-const state = { topics: null, topic: 'any', topicLabel: null, card: null, reveal: null, left: null, tapped: null };
+const state = { topics: null, topic: 'any', topicLabel: null, card: null, reveal: null, left: null, tapped: null, action: null };
 // Cards recently dealt to this browser. A card's own address (/c/<id>) is in
 // the address bar while it is on screen, so Back or a reload can return to
 // one: it shouldn't then be introduced as one someone shared.
@@ -323,7 +369,7 @@ function wikiPanel(card, { tappable = false, flagSpan = null, tappedIndex = null
         sentence);
 }
 
-function sourcePanel(card, { evidenceSpan = null, withLink = true } = {}) {
+function sourcePanel(card, { evidenceSpan = null, withLink = true, withSaved = false } = {}) {
     const text = card.quote.text;
     const quote = h('p', { class: 'quote' }, '“');
     if (evidenceSpan) {
@@ -333,7 +379,8 @@ function sourcePanel(card, { evidenceSpan = null, withLink = true } = {}) {
     }
     quote.append('”');
     return h('section', { class: 'panel source', 'aria-label': t('sourceSays') },
-        h('div', { class: 'panel-head' }, h('span', { class: 'label' }, t('sourceSays')), h('span', { class: 'quiet' }, card.sourceLabel || '')),
+        h('div', { class: 'panel-head' }, h('span', { class: 'label' }, t('sourceSays')), h('span', { class: 'quiet' },
+            [card.sourceLabel, withSaved && card.sourceSaved && t('saved', { date: day(card.sourceSaved) })].filter(Boolean).join(' · '))),
         quote,
         withLink && h('a', { class: 'inline-button', href: card.sourceLink, target: '_blank', rel: 'noopener noreferrer', onclick: () => recordOpen(card.id, 'source') }, t('readSource'), icon(ICONS.out, 16)));
 }
@@ -556,19 +603,29 @@ function caughtScreen() {
         h('h1', { style: 'margin-top: 8px' }, t('caught')),
         h('p', { class: 'lede' }, t('caughtDetail', { from: r.from, to: r.to })),
         wikiPanel(card, { flagSpan: r.claimSpan }),
-        sourcePanel(card, { evidenceSpan: r.quoteSpan, withLink: false }),
+        // Which of the two is wrong is the next question, so the way to the
+        // source is here, and how old a saved copy is.
+        sourcePanel(card, { evidenceSpan: r.quoteSpan, withSaved: true }),
         vetRow(card),
         h('div', { style: 'margin-top: 14px; display: flex; flex-direction: column; gap: 4px' },
             card.monthlyViews != null && h('p', { class: 'note' }, t('readers', { n: fmt(card.monthlyViews) })),
-            h('p', { class: 'note muted' }, r.fixEnabled ? t('caution') : t('fixDisabled')),
+            !r.fixEnabled && h('p', { class: 'note muted' }, t('fixDisabled')),
             // A puzzle link to a card outside the shared deck opens only for
             // people with a key: say so before it's sent.
             ACCESS !== 'open' && !card.vetted && h('p', { class: 'note muted' }, t('inviteOnlyLink'))),
         h('div', { class: 'spacer' }),
         h('div', { class: 'actions' },
-            r.fixEnabled && h('button', { type: 'button', class: 'button', onclick: () => hold('fix') }, t('fixIt')),
-            h('button', { type: 'button', class: `button${r.fixEnabled ? ' secondary' : ''}`, onclick: () => hold('ask') }, t('askEditors')),
-            h('div', { class: 'row' },
+            h('h2', { class: 'question' }, t('whichWrong')),
+            // Two equal answers: the app doesn't know which text is wrong, so
+            // neither may look like the one to press.
+            h('div', { class: 'choices' },
+                r.fixEnabled
+                    ? choice(t('wikiWrong'), t('wikiWrongFix'), () => hold('fix'))
+                    : choice(t('wikiWrong'), t('wikiWrongAsk'), () => hold('ask')),
+                choice(t('sourceWrong'), t('sourceWrongTag'), () => hold('tag'))),
+            h('p', { class: 'way-out' }, t('notSure'), ' ',
+                h('button', { type: 'button', class: 'inline-button', onclick: () => hold('ask') }, t('askEditors'))),
+            h('div', { class: 'row after' },
                 h('button', {
                     type: 'button', class: 'inline-button', onclick: () => {
                         const text = 'This Wikipedia sentence disagrees with its own source. Can you spot where?';
@@ -581,6 +638,12 @@ function caughtScreen() {
     );
 }
 
+function choice(title, action, onclick) {
+    return h('button', { type: 'button', class: 'choice', onclick },
+        h('span', { class: 'choice-title' }, title),
+        h('span', { class: 'choice-action' }, action, icon(ICONS.next, 16)));
+}
+
 async function hold(action) {
     try {
         await api('/api/hold', { method: 'POST', body: { card: state.card.id, action } });
@@ -589,8 +652,12 @@ async function hold(action) {
         if (error.status === 403) { state.reveal.fixEnabled = false; return caughtScreen(); }
         return showError(() => caughtScreen());
     }
-    if (action === 'fix') fixScreen(); else askScreen();
+    state.action = action;
+    if (action === 'ask') askScreen(); else editScreen();
 }
+
+// The screen that sent the player to Wikipedia's editor.
+const editScreen = () => (state.action === 'tag' ? tagScreen() : fixScreen());
 
 function copyBox(text, { serif = false, label }) {
     return h('div', { class: 'copy-box' },
@@ -603,6 +670,33 @@ function step(n, title, ...body) {
         h('div', { class: 'step-body' }, h('span', { class: 'step-title' }, title), ...body));
 }
 
+// The steps and links the fix and tag screens share.
+function findStep(findText) {
+    const { index, title } = state.reveal.section;
+    const where = title ? t('stepFindIn', { section: title }) : t(index === 0 ? 'stepFindLead' : 'stepFindAny');
+    return step(1, t('stepFind'), h('span', { class: 'note muted' }, where), copyBox(findText, { serif: true, label: t('copyFind') }));
+}
+
+function publishStep(summary) {
+    return step(3, t('stepPublish'), h('span', { class: 'note muted' }, t('stepPublishDetail')), copyBox(summary, { label: t('copySummary') }));
+}
+
+function tip(title, ...detail) {
+    return h('p', { class: 'note muted' }, h('strong', {}, title), ' ', ...detail);
+}
+
+function loginTip(card) {
+    const [before, after] = t('loginTipDetail').split('{link}');
+    return tip(t('loginTip'), before,
+        h('a', { href: `https://${new URL(card.articleUrl).host}/wiki/Special:CreateAccount?returnto=${encodeURIComponent(card.pageTitle)}`, target: '_blank', rel: 'noopener noreferrer' }, t('createOne')), after);
+}
+
+function openEditor(card, url, target) {
+    return h('div', { class: 'actions' },
+        h('a', { class: 'button', href: url, target: '_blank', rel: 'noopener noreferrer', onclick: () => { recordOpen(card.id, target); setTimeout(waitScreen, 300); } }, t('openEditor'), icon(ICONS.out)),
+        h('p', { class: 'quiet', style: 'margin: 0; text-align: center; line-height: 1.45' }, t('comeBack')));
+}
+
 function fixScreen() {
     const fix = state.reveal.fix;
     const card = state.card;
@@ -611,16 +705,61 @@ function fixScreen() {
         h('h1', { style: 'margin-top: 8px' }, t('fixTitle')),
         h('p', { class: 'lede' }, t('fixLede')),
         h('ol', { class: 'steps' },
-            step(1, t('stepFind'), copyBox(fix.findText, { serif: true, label: `${t('copy')}: ${t('stepFind')}` })),
+            findStep(fix.findText),
             step(2, t('stepChange'), flaggedSentence(card.claim.text, state.reveal.claimSpan), h('span', { class: 'note muted' }, t('stepChangeDetail'))),
-            step(3, t('stepPublish'), h('span', { class: 'note muted' }, t('stepPublishDetail')), copyBox(fix.summary, { label: `${t('copy')}: ${t('stepPublish')}` }))),
-        h('p', { class: 'note muted', style: 'margin-top: 22px' }, t('loginTip'), ' ',
-            h('a', { href: `https://${new URL(card.articleUrl).host}/wiki/Special:CreateAccount?returnto=${encodeURIComponent(card.pageTitle)}`, target: '_blank', rel: 'noopener noreferrer' }, t('createOne'))),
+            publishStep(fix.summary)),
+        h('div', { style: 'margin-top: 22px' }, loginTip(card)),
         h('div', { class: 'spacer' }),
-        h('div', { class: 'actions' },
-            h('a', { class: 'button', href: fix.editUrl, target: '_blank', rel: 'noopener noreferrer', onclick: () => { recordOpen(card.id, 'editor'); setTimeout(waitScreen, 300); } }, t('openEditor'), icon(ICONS.out)),
-            h('p', { class: 'quiet', style: 'margin: 0; text-align: center; line-height: 1.45' }, t('comeBack'))),
+        openEditor(card, fix.editUrl, 'editor'),
     );
+}
+
+// For a source that is wrong or out of date: the sentence stays, and a tag
+// after its footnote asks editors for a better source.
+function tagScreen() {
+    const tag = state.reveal.tag;
+    const card = state.card;
+    show(
+        bar({ backTo: () => caughtScreen() }),
+        h('h1', { style: 'margin-top: 8px' }, t('tagTitle')),
+        h('p', { class: 'lede' }, t('tagLede')),
+        h('section', { class: 'panel wiki tag-preview', 'aria-label': t('tagPreview') },
+            h('span', { class: 'label' }, t('tagPreview')),
+            sentenceEnd(card.claim.text, tagMark(tag.shownAs))),
+        h('ol', { class: 'steps' },
+            findStep(tag.findText),
+            step(2, t('stepTag'),
+                h('span', { class: 'note muted' }, card.sourceLabel ? t('stepTagWhich', { source: card.sourceLabel }) : t('stepTagWhichAny')),
+                // No footnote number: the card doesn't carry one, and an edit
+                // earlier in the article would change it.
+                h('div', { class: 'tag-spot', role: 'img', 'aria-label': t('tagSpot') },
+                    sentenceEnd(card.claim.text, h('span', { class: 'footnote-mark' }, `[${t('footnote')}]`), h('span', { class: 'paste-here' }, t('pasteHere')))),
+                h('div', { class: 'tag-code' },
+                    h('p', {}, tag.text),
+                    h('button', { type: 'button', onclick: () => copyText(tag.text) }, icon(ICONS.copy), t('copyTag'))),
+                h('span', { class: 'note muted' }, t('stepTagCode'))),
+            publishStep(tag.summary)),
+        h('div', { class: 'divider tips' },
+            tip(t('tipSwap'), t('tipSwapDetail')),
+            tip(t('tipLiving'), t('tipLivingDetail')),
+            loginTip(card)),
+        h('div', { class: 'spacer' }),
+        openEditor(card, tag.editUrl, 'tag-editor'),
+    );
+}
+
+// The tag as readers see it on Wikipedia: small, raised, in brackets.
+function tagMark(shownAs) {
+    return h('span', { class: 'tag-mark' }, '[', h('i', {}, shownAs), ']');
+}
+
+// The last few words of the sentence, with marks after them. The marks leave
+// the last word only when they don't all fit on one line.
+function sentenceEnd(text, ...marks) {
+    const words = text.trim().split(/\s+/);
+    const last = words.pop();
+    const lead = words.slice(-5).join(' ');
+    return h('p', { class: 'sentence-end' }, words.length > 5 ? '…' : '', lead, lead && ' ', h('span', { class: 'together' }, last, marks.map(mark => [h('wbr'), mark])));
 }
 
 let checkTimer = null;
@@ -639,17 +778,23 @@ async function checkOnce({ keepTrying = 0 } = {}) {
         else if (error.status === 502) { toast(t('wikiDown')); data = { fixed: false }; }
         else return showError(() => waitScreen());
     }
-    if (data.fixed) { stopChecking(); bump('fixed'); return fixedScreen(); }
+    if (data.tagged) { stopChecking(); bump('tagged'); return taggedScreen(data.how); }
+    if (data.fixed) { stopChecking(); bump('fixed'); return state.action === 'tag' ? changedScreen() : fixedScreen(); }
+    // Something is wrong with the tag itself: waiting won't put it right.
+    if (state.action === 'tag' && data.problem) return waitScreen({ notYet: true, problem: data.problem });
     if (keepTrying > 0) checkTimer = setTimeout(() => checkOnce({ keepTrying: keepTrying - 1 }), 5000);
     else waitScreen({ notYet: true });
 }
 
-function waitScreen({ notYet = false } = {}) {
+const TAG_PROBLEMS = { plain: 'tagPlain', inside: 'tagInside', already: 'tagAlready' };
+
+function waitScreen({ notYet = false, problem = null } = {}) {
     document.addEventListener('visibilitychange', onVisible);
+    const what = state.action === 'tag' ? TAG_PROBLEMS[problem] || 'tagNotYet' : 'notYet';
     show(
-        bar({ backTo: () => { stopChecking(); fixScreen(); } }),
-        h('h1', { style: 'margin-top: 8px' }, notYet ? t('notYet') : t('checking')),
-        h('p', { class: 'lede' }, notYet ? t('notYetDetail') : t('comeBack')),
+        bar({ backTo: () => { stopChecking(); editScreen(); } }),
+        h('h1', { style: 'margin-top: 8px' }, notYet ? t(what) : t('checking')),
+        h('p', { class: 'lede' }, notYet ? t(`${what}Detail`) : t('comeBack')),
         h('div', { class: 'spacer' }),
         h('div', { class: 'actions' },
             h('button', { type: 'button', class: 'button', onclick: () => { waitScreen(); checkOnce({ keepTrying: 12 }); } }, t('published')),
@@ -673,10 +818,50 @@ function fixedScreen() {
         }),
         h('div', { class: 'spacer' }),
         h('footer', { class: 'row' },
-            h('span', { class: 'quiet' }, t('tally', { caught: memory.tally.caught || 0, fixed: memory.tally.fixed || 0 })),
+            h('span', { class: 'quiet' }, tallyLine()),
             h('button', { type: 'button', class: 'inline-button', onclick: () => nextCard() }, t('next'), icon(ICONS.next))),
     );
 }
+
+function tallyLine() {
+    const { caught = 0, fixed = 0, tagged = 0 } = memory.tally;
+    return t(tagged ? 'tallyTagged' : 'tally', { caught, fixed, tagged });
+}
+
+// After the tag path. Never the "now it matches its source" of a fix: the
+// sentence is as it was, or was dealt with some other way. No share block,
+// since a share page tells the story of a fix.
+function doneScreen({ title, detail, sentence = null }) {
+    const card = state.card;
+    show(
+        bar(),
+        h('div', { style: 'margin-top: 12px; display: flex; flex-direction: column; gap: 12px' },
+            checkMark(),
+            h('h1', {}, title),
+            sentence,
+            h('p', { class: 'lede' }, detail),
+            h('div', {}, h('a', { class: 'inline-button', href: card.articleLink, target: '_blank', rel: 'noopener noreferrer', onclick: () => recordOpen(card.id, 'article') }, t('seeInArticle'), icon(ICONS.out, 16)))),
+        h('div', { class: 'spacer' }),
+        h('div', { class: 'actions' },
+            h('button', { type: 'button', class: 'button', onclick: () => nextCard() }, t('next'), icon(ICONS.next)),
+            h('p', { class: 'quiet', style: 'margin: 0; text-align: center' }, tallyLine())),
+    );
+}
+
+function taggedScreen(how) {
+    if (how === 'source') return doneScreen({ title: t('swappedTitle'), detail: t('swappedDetail') });
+    const { claim, monthlyViews } = state.card;
+    const end = sentenceEnd(claim.text, tagMark(state.reveal.tag.shownAs));
+    end.classList.add('large');
+    doneScreen({
+        title: t('taggedTitle'), sentence: end,
+        detail: monthlyViews != null ? t('taggedReaders', { n: fmt(monthlyViews) }) : t('taggedNoReaders'),
+    });
+}
+
+// They set out to tag the source, and the flagged words are gone instead:
+// rewritten, or taken out.
+const changedScreen = () => doneScreen({ title: t('changedTitle'), detail: t('changedDetail') });
 
 // The sentence with its flagged words marked, and up to eight words before
 // them. Only the article's own words: the app never offers replacement text,

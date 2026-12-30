@@ -4,8 +4,11 @@
 //
 // Agreed labels land in the field set without anyone approving them (see
 // run-triage.js). Oversight is by audit instead: every week the digest shows
-// a few randomly chosen auto-accepted rows to spot-check, plus the rows the
-// rule could not decide. The owner answers in a comment, one line per check:
+// a few randomly chosen auto-accepted rows to spot-check, plus at most
+// DECISIONS_PER_DIGEST of the rows nobody could settle, the ones a decision
+// helps most. The rest are unresolved, out of scoring, and owed nothing: the
+// digest is sized to what one person does in a few minutes a week, never to
+// the backlog. The owner answers in a comment, one line per check:
 //
 //   a1b2c3d4 ok              the label shown is right (or: accept the suggestion)
 //   a1b2c3d4 not supported   the right label is this one
@@ -26,12 +29,15 @@ import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { toTitleCase } from '../core/verdicts.js';
-import { LABEL_STATUSES } from './adjudicate.js';
+import { LABEL_STATUSES, isAutoAccepted } from './adjudicate.js';
 import { loadFieldSet, writeFieldSet, summarizeFieldRows } from './field-set.js';
 import { md, safeUrl } from './report.js';
+import { clusterCauses, FIXABLE_CAUSES, MIN_CASES, causeOf } from './proposer.js';
 
-export const SPOT_CHECK_SIZE = 5;
-export const DIGEST_DISPUTED_LIMIT = 20;
+export const SPOT_CHECK_SIZE = 3;
+// Unresolved rows offered per digest. Not a queue: the same ranking runs
+// every week over whatever is unresolved, so nothing accumulates for anyone.
+export const DECISIONS_PER_DIGEST = 3;
 // Auto-accepting pauses when more than this many of the last AUDIT_WINDOW
 // spot-checks found a wrong label: 2 in 10.
 export const AUDIT_WINDOW = 10;
@@ -71,7 +77,7 @@ const feedbackAt = r => String(r.field?.feedback?.feedback_at ?? '');
 
 /** A random sample of auto-accepted rows nobody has audited yet. */
 export function selectSpotChecks(rows, { size = SPOT_CHECK_SIZE, seed = 'seed' } = {}) {
-    const pool = rows.filter(r => r.field?.label?.status === LABEL_STATUSES.AGREED
+    const pool = rows.filter(r => isAutoAccepted(r.field?.label?.status)
         && !r.needs_manual_review && !r.field.audit && !r.excluded_reason)
         .sort((a, b) => String(a.id).localeCompare(String(b.id)));
     const random = seededRandom(seed);
@@ -82,10 +88,51 @@ export function selectSpotChecks(rows, { size = SPOT_CHECK_SIZE, seed = 'seed' }
     return pool.slice(0, size).sort((a, b) => feedbackAt(a).localeCompare(feedbackAt(b)));
 }
 
-/** Rows waiting for a decision, oldest first. */
-export function disputedRows(rows, { limit = DIGEST_DISPUTED_LIMIT } = {}) {
-    const all = rows.filter(r => r.needs_manual_review).sort((a, b) => feedbackAt(a).localeCompare(feedbackAt(b)));
-    return { shown: all.slice(0, limit), total: all.length };
+// Did the editor say the tool was wrong? Those rows become the confirmed
+// failures the fix proposer works from; a row where the editor agreed with
+// the tool only adds a passing case.
+function editorDisputes(r) {
+    const f = r.field ?? {};
+    const editor = f.feedback?.editor_verdict ?? f.feedback?.corrected_verdict ?? null;
+    if (editor) return editor !== f.tool?.verdict;
+    return f.feedback?.rating === -1;
+}
+
+/**
+ * How much deciding an unresolved row helps, as a tuple compared in order:
+ *   1. held agreed rows while auto-accept is paused: a decision on one is a
+ *      spot-check, and enough of them resume auto-accepting;
+ *   2. the editor said the tool was wrong;
+ *   3. its cause is one the proposer can fix, nearest MIN_CASES confirmed
+ *      cases first (a cause past it still gains held-out cases).
+ */
+export function decisionValue(r, confirmedByCause) {
+    const held = isAutoAccepted(r.field?.label?.status) ? 1 : 0;
+    const cause = causeOf(r);
+    let causeNeed = 0;
+    if (Object.hasOwn(FIXABLE_CAUSES, cause)) {
+        const n = confirmedByCause.get(cause) ?? 0;
+        causeNeed = n < MIN_CASES ? n + 1 : 1;
+    }
+    return [held, editorDisputes(r) ? 1 : 0, causeNeed];
+}
+
+/**
+ * The unresolved rows worth offering this week: the few a decision helps
+ * most, ties broken at random (seeded by the week, so a digest re-rendered
+ * the same week shows the same rows).
+ */
+export function offeredRows(rows, { size = DECISIONS_PER_DIGEST, seed = 'seed' } = {}) {
+    const unresolved = rows.filter(r => r.needs_manual_review)
+        .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    const confirmedByCause = new Map(clusterCauses(rows).map(c => [c.cause, c.rows.length]));
+    const random = seededRandom(seed);
+    const keyed = unresolved.map(r => ({ r, value: decisionValue(r, confirmedByCause), tie: random() }));
+    keyed.sort((a, b) => {
+        for (let i = 0; i < a.value.length; i++) if (a.value[i] !== b.value[i]) return b.value[i] - a.value[i];
+        return a.tie - b.tie;
+    });
+    return { shown: keyed.slice(0, size).map(k => k.r), total: unresolved.length };
 }
 
 // ---- Replies ----
@@ -124,7 +171,7 @@ function decide(row, cmd, { at, by }) {
     const label = row.field?.label ?? {};
     // Agreed by the rule, whether accepted or held while auto-accept was
     // paused: a decision on such a row is a spot-check of the rule.
-    const agreedByRule = label.status === LABEL_STATUSES.AGREED && !row.field.audit;
+    const agreedByRule = isAutoAccepted(label.status) && !row.field.audit;
     const next = structuredClone(row);
     let audit = null;
     let note;
@@ -246,7 +293,7 @@ function spotCheckBlock(r) {
     ].join('\n');
 }
 
-function disputedBlock(r) {
+function offeredBlock(r) {
     const id = r.field.check_id;
     const reasons = r.field.label?.reasons ?? [];
     const suggestion = r.ground_truth
@@ -255,7 +302,7 @@ function disputedBlock(r) {
     return [
         rowHeading(r),
         `- **Suggested label:** ${suggestion}`,
-        reasons.length ? `- **Why it needs you:** ${reasons.map(x => md(x)).join('; ')}` : null,
+        reasons.length ? `- **Unresolved because:** ${reasons.map(x => md(x)).join('; ')}` : null,
         r.excluded_reason ? `- **Out of scoring:** ${md(r.excluded_reason)}` : null,
         ...rowFacts(r),
         '',
@@ -277,26 +324,29 @@ export function isoWeek(date = new Date()) {
 
 export function buildDigest(rows, { week = isoWeek(), now = new Date() } = {}) {
     const spotChecks = selectSpotChecks(rows, { seed: week });
-    const disputed = disputedRows(rows);
+    const offered = offeredRows(rows, { seed: week });
     const state = autoAcceptState(rows);
     const since = new Date(now.getTime() - 7 * 86400000).toISOString();
     const recent = rows.filter(r => String(r.field?.triaged_at ?? '') >= since);
     return {
-        week, spotChecks, disputed, state,
+        week, spotChecks, offered, state,
         summary: summarizeFieldRows(rows),
         thisWeek: {
             added: recent.length,
-            autoAccepted: recent.filter(r => r.field?.label?.status === LABEL_STATUSES.AGREED && !r.needs_manual_review).length,
+            autoAccepted: recent.filter(r => isAutoAccepted(r.field?.label?.status) && !r.needs_manual_review).length,
+            byTiebreak: recent.filter(r => r.field?.label?.status === LABEL_STATUSES.MAJORITY && !r.needs_manual_review).length,
         },
-        items: spotChecks.length + disputed.total,
+        items: spotChecks.length + offered.shown.length,
     };
 }
 
 export function renderDigest(digest) {
-    const { week, spotChecks, disputed, state, summary, thisWeek } = digest;
+    const { week, spotChecks, offered, state, summary, thisWeek } = digest;
+    const items = spotChecks.length + offered.shown.length;
     const out = [
         `# Feedback digest — ${week}`, '',
-        `Field set: ${summary.rows} rows, ${summary.scoreable} scoreable, ${summary.needs_owner} waiting for a decision. Added in the last 7 days: ${thisWeek.added} (${thisWeek.autoAccepted} accepted automatically).`, '',
+        `**${items} item${items === 1 ? '' : 's'} this week, all optional.**`, '',
+        `Field set: ${summary.rows} rows, ${summary.scoreable} scoreable. Added in the last 7 days: ${thisWeek.added} (${thisWeek.autoAccepted} accepted automatically${thisWeek.byTiebreak ? `, ${thisWeek.byTiebreak} of them by the tiebreak` : ''}). ${summary.needs_owner} rows are unresolved: they stay out of scoring and nobody owes them a decision.`, '',
         state.paused
             ? `**Auto-accept is paused:** ${state.wrong} of the last ${state.checked} spot-checks found a wrong label, so agreed labels now wait below with the rest. It resumes once recent spot-checks pass.`
             : `Auto-accept is on (${state.wrong} wrong in the last ${state.checked} spot-checks).`,
@@ -305,11 +355,11 @@ export function renderDigest(digest) {
         '',
         'Reply to this issue with one line per check, starting with its id. Other lines are ignored, so you can write notes too.',
         '',
-        '- `a1b2c3d4 ok` — the label shown is right (for a disputed row: accept the suggestion)',
+        '- `a1b2c3d4 ok` — the label shown is right (for an unresolved row: accept the suggestion)',
         `- \`a1b2c3d4 not supported\` — the right label is this one (${VERDICT_HINT})`,
         '- `a1b2c3d4 drop` — leave this check out of the field set for good',
         '',
-        'Replies are applied to `benchmark/dataset_field.json` within a few minutes and confirmed in a reply. Nothing has to be answered: an unanswered spot-check stays accepted, and an unanswered dispute stays out of scoring.',
+        'Replies are applied to `benchmark/dataset_field.json` within a few minutes and confirmed in a reply. Nothing has to be answered: an unanswered spot-check stays accepted, and an unanswered row stays out of scoring and may be offered again.',
         '',
         `## Spot-check (${spotChecks.length})`,
         '',
@@ -317,11 +367,15 @@ export function renderDigest(digest) {
         '',
         spotChecks.length ? spotChecks.map(spotCheckBlock).join('\n\n') : '_No unaudited auto-accepted rows._',
         '',
-        `## Needs a decision (${disputed.total}${disputed.total > disputed.shown.length ? `, oldest ${disputed.shown.length} shown` : ''})`,
+        `## Worth deciding (${offered.shown.length})`,
         '',
-        disputed.shown.length ? disputed.shown.map(disputedBlock).join('\n\n') : '_Nothing waiting._',
+        offered.shown.length
+            ? `The ${offered.shown.length} of ${offered.total} unresolved rows a decision helps most: rows where the editor said the tool was wrong come first, then causes a fix could address, nearest the ${MIN_CASES} confirmed cases the fix proposer needs. Skipped rows stay out of scoring.`
+            : null,
+        offered.shown.length ? '' : null,
+        offered.shown.length ? offered.shown.map(offeredBlock).join('\n\n') : '_Nothing unresolved._',
     ];
-    return `${out.join('\n')}\n`;
+    return `${out.filter(line => line !== null).join('\n')}\n`;
 }
 
 function setGithubOutputs(values) {
@@ -350,7 +404,7 @@ function main() {
         if (values.out) fs.writeFileSync(values.out, body);
         else process.stdout.write(body);
         setGithubOutputs({ items: digest.items });
-        console.error(`${digest.spotChecks.length} spot-check(s), ${digest.disputed.total} waiting`);
+        console.error(`${digest.spotChecks.length} spot-check(s), ${digest.offered.shown.length} of ${digest.offered.total} unresolved offered`);
         return;
     }
     if (command === 'apply') {

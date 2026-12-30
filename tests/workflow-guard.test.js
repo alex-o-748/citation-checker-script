@@ -46,3 +46,14 @@ test('the fix proposer opens drafts and leaves no token for the agent', () => {
     for (const line of creates) assert.match(line, /--draft/);
     assert.match(text, /persist-credentials:\s*false/);
 });
+
+// The router key lifts tf-llm-router's limit on anonymous callers, so a leak
+// lets anyone spend the tool's HF credits. Steps after the agent run its code
+// (core/ is not a protected path), so only the step before it may hold the key.
+test('the fix proposer gives the router key only to the benchmark before the agent', () => {
+    const [, text] = workflows.find(([f]) => f === 'feedback-fix-proposer.yml');
+    const steps = text.split(/\n\s*- name: /).slice(1);
+    const holders = steps.filter(s => /secrets\.LLM_ROUTER_KEY/.test(s)).map(s => s.split('\n')[0].trim());
+    assert.deepEqual(holders, ['Benchmark before the change']);
+    assert.doesNotMatch(text.split(/\njobs:/)[0], /LLM_ROUTER_KEY/, 'not as a workflow-level env');
+});

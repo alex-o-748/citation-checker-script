@@ -303,6 +303,78 @@ test('callLiftwingAPI permits an explicit workerBase override', async () => {
   }
 });
 
+const okChat = async () => ({
+  ok: true,
+  status: 200,
+  json: async () => ({ choices: [{ message: { content: 'ok' } }] }),
+});
+
+test('callLiftwingAPI sends a routerKey to tf-llm-router as a Bearer token', async () => {
+  const mock = withMockFetch(okChat);
+  try {
+    await callLiftwingAPI({ model: 'm', systemPrompt: 's', userContent: 'u', routerKey: 'k1' });
+    assert.equal(mock.calls[0].url, 'https://llm-router.toolforge.org/liftwing');
+    assert.equal(mock.calls[0].opts.headers['Authorization'], 'Bearer k1');
+  } finally {
+    mock.restore();
+  }
+});
+
+test('a routerKey never leaves for any host but tf-llm-router', async () => {
+  const mock = withMockFetch(okChat);
+  try {
+    await callLiftwingAPI({
+      model: 'm', systemPrompt: 's', userContent: 'u', routerKey: 'k1',
+      workerBase: 'https://example.test/router',
+    });
+    // The keyless /hf default is the Cloudflare worker.
+    await callHuggingFaceAPI({ model: 'm', systemPrompt: 's', userContent: 'u', routerKey: 'k1' });
+    // A look-alike host must not match on prefix.
+    await callLiftwingAPI({
+      model: 'm', systemPrompt: 's', userContent: 'u', routerKey: 'k1',
+      workerBase: 'https://llm-router.toolforge.org.example.test',
+    });
+    for (const call of mock.calls) {
+      assert.equal(call.opts.headers['Authorization'], undefined, call.url);
+    }
+  } finally {
+    mock.restore();
+  }
+});
+
+test('callHuggingFaceAPI sends a routerKey to the router /hf, and the user key to HF direct', async () => {
+  const mock = withMockFetch(okChat);
+  try {
+    await callHuggingFaceAPI({
+      model: 'm', systemPrompt: 's', userContent: 'u', routerKey: 'k1',
+      workerBase: 'https://llm-router.toolforge.org',
+      extraHeaders: { 'X-Extra': '1' },
+    });
+    assert.equal(mock.calls[0].url, 'https://llm-router.toolforge.org/hf');
+    assert.equal(mock.calls[0].opts.headers['Authorization'], 'Bearer k1');
+    assert.equal(mock.calls[0].opts.headers['X-Extra'], '1');
+
+    await callHuggingFaceAPI({
+      apiKey: 'hf-user', model: 'm', systemPrompt: 's', userContent: 'u', routerKey: 'k1',
+      workerBase: 'https://llm-router.toolforge.org',
+    });
+    assert.equal(mock.calls[1].url, 'https://router.huggingface.co/v1/chat/completions');
+    assert.equal(mock.calls[1].opts.headers['Authorization'], 'Bearer hf-user');
+  } finally {
+    mock.restore();
+  }
+});
+
+test('callProviderAPI passes routerKey through to the Lift Wing call', async () => {
+  const mock = withMockFetch(okChat);
+  try {
+    await callProviderAPI('liftwing', { model: 'm', systemPrompt: 's', userContent: 'u', routerKey: 'k2' });
+    assert.equal(mock.calls[0].opts.headers['Authorization'], 'Bearer k2');
+  } finally {
+    mock.restore();
+  }
+});
+
 test('callProviderAPI dispatches liftwing to /liftwing', async () => {
   const mock = withMockFetch(async () => ({
     ok: true,
@@ -393,6 +465,23 @@ test('callProviderAPI throws on unknown provider', async () => {
     () => callProviderAPI('nope', {}),
     /Unknown provider: nope/
   );
+});
+
+test('callGeminiAPI sends the key in the header and keeps it out of the URL', async () => {
+  const mock = withMockFetch(async () => ({
+    ok: true,
+    json: async () => ({ candidates: [{ content: { parts: [{ text: 'OK' }] } }] }),
+  }));
+  try {
+    await callGeminiAPI({
+      apiKey: 'test-key', model: 'gemini-2.5-flash', systemPrompt: 's', userContent: 'u',
+    });
+    const { url, opts } = mock.calls[0];
+    assert.equal(new URL(url).searchParams.has('key'), false);
+    assert.equal(opts.headers['x-goog-api-key'], 'test-key');
+  } finally {
+    mock.restore();
+  }
 });
 
 test('callGeminiAPI requests JSON-only output via responseMimeType', async () => {

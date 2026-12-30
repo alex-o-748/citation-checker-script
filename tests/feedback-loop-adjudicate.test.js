@@ -14,6 +14,9 @@ import {
     parseBlindResponse,
     parseAttributionResponse,
     extractJson,
+    tiebreakReading,
+    needsTiebreak,
+    isSettled,
 } from '../feedback-loop/adjudicate.js';
 import { normalizeCase } from '../feedback-loop/cases.js';
 
@@ -125,15 +128,82 @@ test('blind reading disagreeing with the editor sends the case to the owner', as
     assert.match(label.reasons[0], /independent reading says NOT SUPPORTED, the editor SUPPORTED/);
 });
 
-test('an unusable page against an editor\'s verdict is kept, but excluded from scoring', async () => {
+test('an unusable page against an editor\'s verdict is kept, excluded from scoring, and settled', async () => {
     const c = makeCase();
     const { callModel } = stubModel(
         { verdict: 'SOURCE UNAVAILABLE', reason_type: null, evidence_quote: '', explanation: 'A login page.' },
         { cause: 'unusable_page', tool_verdict_correct: false, editor_correct: true, explanation: 'x' },
     );
-    const label = proposeLabel(c, await adjudicateCase(c, { sourceText: 'Log in to continue. Forgot password?', callModel }));
-    assert.equal(label.labelStatus, 'needs_owner');
+    const adj = await adjudicateCase(c, { sourceText: 'Log in to continue. Forgot password?', callModel });
+    const label = proposeLabel(c, adj);
+    assert.equal(label.labelStatus, 'unusable_source', 'out of scoring whatever its label: nothing for the owner to decide');
+    assert.ok(isSettled(label.labelStatus));
     assert.equal(label.excludedReason, 'retrieved text is not the cited source (independent reading)');
+    assert.equal(needsTiebreak(c, adj), false, 'a second reading cannot make the page the cited source');
+});
+
+// A first reading that disagrees with the editor (who says SUPPORTED).
+const BLIND_PARTIAL = {
+    verdict: 'PARTIALLY SUPPORTED', reason_type: null,
+    evidence_quote: 'Australia could experience more severe droughts', explanation: 'Half of it.',
+};
+
+async function disputed(c = makeCase()) {
+    const { callModel } = stubModel(BLIND_PARTIAL, ATTRIBUTION_MISSED);
+    return adjudicateCase(c, { sourceText: SOURCE, callModel });
+}
+
+test('a tiebreak reading on the editor\'s side settles the label', async () => {
+    const c = makeCase();
+    const adj = await disputed(c);
+    assert.equal(proposeLabel(c, adj).labelStatus, 'needs_owner');
+    assert.equal(needsTiebreak(c, adj), true);
+    const { calls, callModel } = stubModel(BLIND_SUPPORTED);
+    const tiebreak = await tiebreakReading(c, { sourceText: SOURCE, callModel, model: 'glm-test' });
+    assert.equal(calls[0].purpose, 'tiebreak');
+    assert.equal(calls[0].systemPrompt, blindSystemPrompt(), 'the same blind prompt as the first reading');
+    assert.ok(!calls[0].userContent.includes('NOT SUPPORTED') && !calls[0].userContent.includes('TOOL-RATIONALE'), 'blind: no tool verdict or rationale');
+    const label = proposeLabel(c, { ...adj, tiebreak });
+    assert.equal(label.labelStatus, 'majority');
+    assert.equal(label.groundTruth, 'Supported');
+    assert.match(label.reasons.at(-1), /a second reading \(glm-test\) agrees with the editor/);
+    assert.equal(needsTiebreak(c, { ...adj, tiebreak }), false, 'one tiebreak per case');
+});
+
+test('two models against the editor stay unresolved', async () => {
+    const c = makeCase();
+    const adj = await disputed(c);
+    const { callModel } = stubModel(BLIND_PARTIAL);
+    const tiebreak = await tiebreakReading(c, { sourceText: SOURCE, callModel });
+    assert.equal(proposeLabel(c, { ...adj, tiebreak }).labelStatus, 'needs_owner',
+        'a habit both models share is what the field set is for: never label against the editor on it');
+});
+
+test('a tiebreak whose evidence is not in the source settles nothing', async () => {
+    const c = makeCase();
+    const adj = await disputed(c);
+    const { callModel } = stubModel({ ...BLIND_SUPPORTED, evidence_quote: 'Australia will certainly face droughts every single year.' });
+    const tiebreak = await tiebreakReading(c, { sourceText: SOURCE, callModel });
+    assert.equal(tiebreak.quoteStatus, 'not-found');
+    assert.equal(proposeLabel(c, { ...adj, tiebreak }).labelStatus, 'needs_owner');
+});
+
+test('a bare thumbs-down is settled when both readings name the same other verdict', async () => {
+    const c = makeCase({ corrected_verdict: null });
+    const adj = await disputed(c);
+    const { callModel } = stubModel(BLIND_PARTIAL);
+    const tiebreak = await tiebreakReading(c, { sourceText: SOURCE, callModel });
+    const label = proposeLabel(c, { ...adj, tiebreak });
+    assert.equal(label.labelStatus, 'majority');
+    assert.equal(label.groundTruth, 'Partially supported');
+    assert.equal(label.suggestedBy, 'adjudicator');
+});
+
+test('a self-contradicting editor or a drifted source gets no tiebreak', async () => {
+    const c = makeCase();
+    const adj = await disputed(c);
+    assert.equal(needsTiebreak({ ...c, editor: { ...c.editor, inconsistent: true } }, adj), false);
+    assert.equal(needsTiebreak(c, { ...adj, sourceDrift: true }), false);
 });
 
 test('a bare thumbs-down takes the adjudicator\'s verdict as the suggestion', async () => {

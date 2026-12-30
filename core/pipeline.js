@@ -44,6 +44,9 @@ export const VERIFY_STAGES = Object.freeze({
  * and `today` it tells the model what the source is. All three are optional,
  * and `today` defaults to the local date.
  *
+ * `routerKey` is a server-side caller's tf-llm-router key (core/providers.js's
+ * routerAuthHeaders()); it reaches the model call only, never the source fetch.
+ *
  * Never throws for an expected failure: a dead source, a 429, or unparseable
  * model output all come back as `{ ok: false, stage, error }`. It only throws
  * on programmer error (a missing claim or provider).
@@ -66,6 +69,7 @@ export async function verifyCitation({
     model = null,
     apiKey = undefined,
     workerBase,
+    routerKey,
     systemPrompt,
     fetchSource = fetchSourceContent,
     callProvider = callProviderAPI,
@@ -117,6 +121,7 @@ export async function verifyCitation({
             systemPrompt: system,
             userContent,
             ...workerOpts,
+            ...(routerKey ? { routerKey } : {}),
         });
     } catch (error) {
         return {

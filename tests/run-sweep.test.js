@@ -877,6 +877,9 @@ test('halting stops new dispatch but keeps findings already in flight when the h
 });
 
 test('halting stops the producer from fetching further articles, not just further verifying', async () => {
+    // B is fetched ahead while A is checked (see run-sweep.js's
+    // generateTasks()), so it is the one article a halt cannot prevent; C,
+    // and anything after it, must never be fetched.
     const candidates = [
         { pageId: 1, pageTitle: 'A', revisionId: 1 },
         { pageId: 2, pageTitle: 'B', revisionId: 2 },
@@ -895,7 +898,7 @@ test('halting stops the producer from fetching further articles, not just furthe
     }));
 
     assert.equal(code, 4);
-    assert.equal(fetchCount, 1, 'article B and C should never be fetched once article A\'s only citation halted the run');
+    assert.equal(fetchCount, 2, 'only B, already fetched ahead, may follow A; C should never be fetched once A\'s only citation halted the run');
 });
 
 test('a ProviderAuthError still closes an open ToolsDB connection', async () => {
@@ -972,11 +975,13 @@ test('the timing summary reports real fetch and verify durations, not zeros', as
     assert.equal(code, 0);
 
     const output = stderrChunks.join('');
-    const timingLine = output.match(/sweep: timing — fetch \(wall-clock, up to \d+ source\(s\) at once\): ([\d.]+)s\. verify: (\d+) call\(s\), ([\d.]+)s/);
+    const timingLine = output.match(/sweep: timing — ([\d.]+)s from the first article to the last finding, ([\d.]+)s of it \(\d+%\) waiting on article fetches.*? verify: (\d+) call\(s\), ([\d.]+)s/);
     assert.ok(timingLine, `expected a timing summary line, got:\n${output}`);
 
-    const [, fetchSec, verifyCalls, verifySec] = timingLine;
-    assert.ok(Number(fetchSec) >= 0.025, `fetch should reflect the ~30ms artificial delay, got ${fetchSec}s`);
+    const [, totalSec, fetchSec, verifyCalls, verifySec] = timingLine;
+    // One article, so nothing can be fetched ahead of it: its whole fetch is waited on.
+    assert.ok(Number(fetchSec) >= 0.025, `the wait should reflect the ~30ms artificial fetch delay, got ${fetchSec}s`);
+    assert.ok(Number(totalSec) >= Number(fetchSec) + 0.035, `the total covers the fetch and both checks, got ${totalSec}s`);
     assert.equal(Number(verifyCalls), 2, 'both solo citations should have gone through a verify call');
     assert.ok(Number(verifySec) >= 0.035, `2 calls at ~20ms each should sum to at least ~40ms, got ${verifySec}s`);
 });
@@ -1762,4 +1767,65 @@ test('without --knowledge-check no knowledge call is made and the columns stay e
     }));
     assert.ok(!calls.some(c => c.kind === 'knowledge'));
     assert.ok(written.every(f => f.knowledgeCheck === null));
+});
+
+// --- Fetching the next article while this one is checked ---
+
+test('the next article is fetched while this one\'s citations are being checked', async () => {
+    const events = [];
+    let bFetchStarted;
+    const bFetch = new Promise(resolve => { bFetchStarted = resolve; });
+    const code = await runSweep(baseOpts({ titlesFile: 't.txt', max: undefined, concurrency: 1 }), baseIo({
+        readTitlesFile: async () => 'A\nB\n',
+        fetchArticle: async ({ title }) => {
+            events.push(`fetch ${title}`);
+            if (title === 'B') bFetchStarted();
+            return { html: articleWithSoloCitations(1), status: 200, error: null };
+        },
+        makeModelCallerFn: () => async () => {
+            // A's check waits for B's fetch to begin. Without fetching ahead,
+            // B is only fetched after this returns, so this times out.
+            const waitedInVain = await Promise.race([bFetch.then(() => false), sleep(500).then(() => true)]);
+            events.push(waitedInVain ? 'check (B not fetched meanwhile)' : 'check');
+            return supportedResponse();
+        },
+    }));
+    assert.equal(code, 0);
+    assert.deepEqual(events, ['fetch A', 'fetch B', 'check', 'check']);
+});
+
+test('a halt aborts the article fetched ahead: its remaining sources are not fetched', async () => {
+    const fetchedSources = [];
+    let written = 0;
+    const code = await runSweep(baseOpts({ titlesFile: 't.txt', max: undefined, concurrency: 1, fetchConcurrency: 1 }), baseIo({
+        readTitlesFile: async () => 'A\nB\nC\n',
+        fetchArticle: async ({ title }) => ({
+            html: article(
+                `<p>${[1, 2, 3, 4].map(i => `Sentence ${i}.@@${i}@@`).join(' ')}</p>`,
+                Object.fromEntries([1, 2, 3, 4].map(i => [i, link(`https://${title}${i}.example/x`)]))
+            ),
+            status: 200, error: null,
+        }),
+        fetchSourceFn: async url => {
+            fetchedSources.push(new URL(url).host);
+            await sleep(20);
+            return { content: `text of ${url}`, status: 200, error: null };
+        },
+        makeModelCallerFn: () => async () => {
+            throw new ProviderAuthError('liftwing: bad key', { status: 401 });
+        },
+        appendFindingFn: async () => { written++; },
+    }));
+    assert.equal(code, 3);
+    assert.equal(written, 0);
+    assert.deepEqual(fetchedSources.filter(h => h.startsWith('a')).length, 4, 'A was fetched whole before its first check');
+    assert.ok(fetchedSources.filter(h => h.startsWith('b')).length < 4, 'B, fetched ahead, stopped at the halt');
+    assert.equal(fetchedSources.filter(h => h.startsWith('c')).length, 0, 'nothing after B was fetched');
+});
+
+test('the summary reports the share of the run spent waiting on fetches', async () => {
+    const chunks = [];
+    const code = await runSweep(baseOpts(), baseIo({ stderr: { write: s => chunks.push(s) } }));
+    assert.equal(code, 0);
+    assert.match(chunks.join(''), /sweep: timing — [\d.]+s from the first article to the last finding, [\d.]+s of it \(\d+%\) waiting on article fetches/);
 });

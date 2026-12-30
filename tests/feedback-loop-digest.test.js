@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
     autoAcceptState,
     selectSpotChecks,
-    disputedRows,
+    offeredRows,
     parseCommands,
     applyCommands,
     renderCommandReply,
@@ -12,11 +12,12 @@ import {
     isoWeek,
     DROPPED_REASON,
     SPOT_CHECK_SIZE,
+    DECISIONS_PER_DIGEST,
 } from '../feedback-loop/digest.js';
 import { selectForTriage, normalizeCase } from '../feedback-loop/cases.js';
 
 // A field-set row as triage writes it, reduced to what the digest reads.
-function fieldRow(checkId, { status = 'agreed', held = false, groundTruth = 'Supported', audit, feedbackAt = '2026-11-01T00:00:00Z', triagedAt = '2026-11-10T00:00:00Z', suggestedBy = 'editor' } = {}) {
+function fieldRow(checkId, { status = 'agreed', held = false, groundTruth = 'Supported', audit, feedbackAt = '2026-11-01T00:00:00Z', triagedAt = '2026-11-10T00:00:00Z', suggestedBy = 'editor', cause = 'missed_evidence', editorVerdict = 'SUPPORTED' } = {}) {
     return {
         id: `field_${checkId}`,
         article_url: `https://en.wikipedia.org/w/index.php?title=A&oldid=1`,
@@ -25,13 +26,14 @@ function fieldRow(checkId, { status = 'agreed', held = false, groundTruth = 'Sup
         claim_text: 'The bridge opened in 2002.',
         source_url: 'https://example.org/bridge',
         ground_truth: groundTruth,
-        needs_manual_review: status !== 'agreed' || held,
+        needs_manual_review: !['agreed', 'majority'].includes(status) || held,
+        extraction_status: 'complete',
         excluded_reason: null,
         field: {
             check_id: checkId,
             tool: { model: 'llm-qwen38-27b', verdict: 'NOT SUPPORTED', comments: 'The source does not mention it.' },
-            feedback: { rating: -1, corrected_verdict: 'SUPPORTED', feedback_at: feedbackAt },
-            adjudication: { blind: { verdict: 'SUPPORTED', explanation: 'Stated.', verifiedQuote: 'The bridge opened to traffic in 2002' } },
+            feedback: { rating: editorVerdict === 'NOT SUPPORTED' ? 1 : -1, corrected_verdict: editorVerdict === 'NOT SUPPORTED' ? null : editorVerdict, editor_verdict: editorVerdict, feedback_at: feedbackAt },
+            adjudication: { blind: { verdict: 'SUPPORTED', explanation: 'Stated.', verifiedQuote: 'The bridge opened to traffic in 2002' }, attribution: { cause } },
             label: { status, proposed_ground_truth: groundTruth, suggested_by: suggestedBy, reasons: status === 'agreed' ? [] : ['the independent reading says NOT SUPPORTED, the editor SUPPORTED'], held },
             ...(audit ? { audit } : {}),
             triaged_at: triagedAt,
@@ -69,16 +71,49 @@ test('spot-checks sample only unaudited auto-accepted rows, the same way all wee
     assert.equal(selectSpotChecks(accepted(2)).length, 2, 'fewer candidates than the sample size');
 });
 
-test('disputed rows come oldest first, with a total beyond the limit', () => {
+test('the digest offers a few unresolved rows however many there are', () => {
     const rows = [
-        fieldRow('new00001', { status: 'needs_owner', feedbackAt: '2026-11-09T00:00:00Z' }),
-        fieldRow('old00001', { status: 'needs_owner', feedbackAt: '2026-10-01T00:00:00Z' }),
-        fieldRow('held0001', { held: true, feedbackAt: '2026-10-15T00:00:00Z' }),
+        ...Array.from({ length: 250 }, (_, i) => fieldRow(`un${String(i).padStart(6, '0')}`, { status: 'needs_owner' })),
         ...accepted(3),
     ];
-    const { shown, total } = disputedRows(rows, { limit: 2 });
-    assert.equal(total, 3);
-    assert.deepEqual(shown.map(r => r.field.check_id), ['old00001', 'held0001']);
+    const { shown, total } = offeredRows(rows, { seed: '2026-W51' });
+    assert.equal(total, 250);
+    assert.equal(shown.length, DECISIONS_PER_DIGEST);
+    assert.ok(DECISIONS_PER_DIGEST + SPOT_CHECK_SIZE <= 6, 'a digest is a few minutes of work, not a backlog');
+    assert.deepEqual(offeredRows(rows, { seed: '2026-W51' }).shown.map(r => r.id), shown.map(r => r.id), 'deterministic per week');
+    const digest = buildDigest(rows, { week: '2026-W51', now: new Date('2026-12-21T00:00:00Z') });
+    assert.equal(digest.items, SPOT_CHECK_SIZE + DECISIONS_PER_DIGEST);
+    const body = renderDigest(digest);
+    assert.match(body, /250 rows are unresolved: they stay out of scoring and nobody owes them a decision/);
+    assert.ok(!/waiting for a decision/.test(body), 'unresolved rows are not presented as a queue');
+});
+
+test('offered rows are the ones a decision helps most', () => {
+    // Confirmed failures per cause: too_literal has 8 of the proposer's 10,
+    // missed_evidence 2. A decision on a too_literal row helps more.
+    const confirmed = (cause, n) => Array.from({ length: n }, (_, i) => ({
+        ...fieldRow(`${cause.slice(0, 3)}${String(i).padStart(5, '0')}`, { status: 'owner', cause }),
+        needs_manual_review: false,
+    }));
+    const rows = [
+        ...confirmed('too_literal', 8),
+        ...confirmed('missed_evidence', 2),
+        fieldRow('agree001', { status: 'needs_owner', editorVerdict: 'NOT SUPPORTED', cause: 'too_literal' }),
+        fieldRow('rubric01', { status: 'needs_owner', cause: 'rubric_question' }),
+        fieldRow('missed01', { status: 'needs_owner', cause: 'missed_evidence' }),
+        fieldRow('literal1', { status: 'needs_owner', cause: 'too_literal' }),
+        fieldRow('heldrow1', { held: true, cause: 'rubric_question' }),
+    ];
+    const ids = offeredRows(rows, { size: 5 }).shown.map(r => r.field.check_id);
+    assert.deepEqual(ids, ['heldrow1', 'literal1', 'missed01', 'rubric01', 'agree001'],
+        'held rows (spot-checks) first, then editor disputes by how close their cause is to a fix proposal; an editor who agreed with the tool last');
+});
+
+test('a label the tiebreak accepted is spot-checked like an agreed one', () => {
+    const rows = [fieldRow('maj00001', { status: 'majority' })];
+    assert.deepEqual(selectSpotChecks(rows).map(r => r.field.check_id), ['maj00001']);
+    const { rows: after } = applyCommands(rows, [{ checkId: 'maj00001', action: 'label', verdict: 'PARTIALLY SUPPORTED' }]);
+    assert.equal(after[0].field.audit.result, 'wrong', 'counts toward pausing auto-accept');
 });
 
 test('parseCommands reads one command per id-led line and ignores prose', () => {
@@ -122,7 +157,7 @@ test('relabelling an auto-accepted row counts against auto-accepting', () => {
     assert.match(applied[0].note, /relabelled \*\*Not supported\*\* \(was Supported\)/);
 });
 
-test('ok on a disputed row accepts the suggestion without counting as a spot-check', () => {
+test('ok on an unresolved row accepts the suggestion without counting as a spot-check', () => {
     const { rows } = applyCommands([fieldRow('d1d2d3d4', { status: 'needs_owner' })], [{ checkId: 'd1d2d3d4', action: 'ok' }]);
     assert.equal(rows[0].needs_manual_review, false);
     assert.equal(rows[0].field.label.status, 'owner');
@@ -190,7 +225,8 @@ test('the digest explains how to answer and gives each row its own command line'
     assert.match(body, /Auto-accept is on/);
     assert.match(body, /## Spot-check \(3\)/);
     assert.match(body, /Reply `acc00000 ok` if that is right/);
-    assert.match(body, /## Needs a decision \(1\)/);
+    assert.match(body, /## Worth deciding \(1\)/);
+    assert.match(body, /\*\*4 items this week, all optional\.\*\*/);
     assert.match(body, /Suggested label:\*\* \*\*Supported\*\* \(from the independent reading\)/);
     assert.match(body, /Reply `d1d2d3d4 ok` to accept Supported/);
     assert.match(body, /> The bridge opened to traffic in 2002/);
@@ -200,7 +236,7 @@ test('the digest explains how to answer and gives each row its own command line'
 test('an empty field set makes an empty digest', () => {
     const digest = buildDigest([], { week: '2026-W47' });
     assert.equal(digest.items, 0);
-    assert.match(renderDigest(digest), /_Nothing waiting._/);
+    assert.match(renderDigest(digest), /_Nothing unresolved._/);
 });
 
 test('isoWeek follows ISO 8601, including the year boundary', () => {

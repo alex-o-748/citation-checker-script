@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { createStore, fixGate, OPEN_TARGETS } from './lib/store.js';
 import { createDeck, publicCard, reveal, judgeTap, topicCounts, nextCard, snapshot, TOPICS, ANY_TOPIC } from './lib/cards.js';
-import { checkSentence, revertedRevisions } from './lib/wiki.js';
+import { checkSentence, checkTag, revertedRevisions } from './lib/wiki.js';
 import { metaTags, pageMeta } from './lib/share.js';
 import { fixSvg, puzzleSvg, renderPng } from './lib/og.js';
 import { createAccess, parseKeys, seesAll } from './lib/access.js';
@@ -184,7 +184,7 @@ export function createApp({
             const snap = fixedSnapshot(id);
             const status = store.card(id).status;
             if (card && status === 'open') return visible(id, level) ? send(res, 200, { card: shown(card), status }) : notShared(res);
-            if (snap) return send(res, 200, { card: shown(snap), status, fixed: { ...reveal(snap, { projectPage }), at: store.card(id).fix.at } });
+            if (snap) return send(res, 200, { card: shown(snap), status, fixed: { ...reveal(snap, { projectPage, now: now() }), at: store.card(id).fix.at } });
             if (card && !visible(id, level)) return notShared(res);
             if (card) return send(res, 200, { card: shown(card), status });
             return send(res, 404, { error: 'not_found' });
@@ -215,7 +215,7 @@ export function createApp({
             // Warm-up answers teach the tap; they don't count toward a card.
             if (!warmUp) store.record({ t: 'answer', card: card.id, session, kind });
             if (result === 'skip') return send(res, 200, { result });
-            return send(res, 200, { result, warmUp, ...reveal(card, { projectPage, fixEnabled: gate().enabled && !warmUp }) });
+            return send(res, 200, { result, warmUp, ...reveal(card, { projectPage, fixEnabled: gate().enabled && !warmUp, now: now() }) });
         }
 
         if (req.method === 'POST' && route === 'hold') {
@@ -224,7 +224,8 @@ export function createApp({
             const card = deck.get(body.card);
             if (!card || store.card(card.id).status !== 'open') return send(res, 404, { error: 'not_open' });
             if (!visible(card.id, level)) return notShared(res);
-            if (body.action !== 'fix' && body.action !== 'ask') return send(res, 400, { error: 'action' });
+            if (!['fix', 'tag', 'ask'].includes(body.action)) return send(res, 400, { error: 'action' });
+            // The stop rule is about fixes: tagging and asking stay on.
             if (body.action === 'fix' && !gate().enabled) return send(res, 403, { error: 'fix_disabled' });
             if (store.heldByOther(card.id, session)) return send(res, 409, { error: 'held' });
             store.record({ t: 'hold', card: card.id, session, action: body.action });
@@ -237,21 +238,29 @@ export function createApp({
             const card = deck.get(body.card);
             const state = store.card(body.card);
             if (state.status === 'fixed') return send(res, 200, { fixed: true, revisionId: state.fix.revisionId });
+            if (state.status === 'tagged') return send(res, 200, { fixed: false, tagged: true, how: state.tag.how, revisionId: state.tag.revisionId });
             if (!card) return send(res, 404, { error: 'not_found' });
             if (!visible(card.id, level)) return notShared(res);
             const last = lastCheck.get(card.id) || 0;
             if (now().getTime() - last < CHECK_COOLDOWN_MS) return send(res, 429, { error: 'too_soon' });
             lastCheck.set(card.id, now().getTime());
+            // Someone who set out to tag the source may still have fixed the
+            // sentence, so their check looks for both.
+            const tagSince = store.tagSince(card.id, session);
             let outcome;
-            if (!wikiChecks) outcome = { changed: true, revisionId: null };
+            if (!wikiChecks) outcome = state.hold?.action === 'tag' ? { changed: false, how: 'tag', revisionId: null } : { changed: true, revisionId: null };
             else {
                 try {
-                    outcome = await checkSentence(card, { fetchImpl });
+                    outcome = tagSince ? await checkTag(card, { since: tagSince, fetchImpl }) : await checkSentence(card, { fetchImpl });
                 } catch (error) {
                     return send(res, 502, { error: 'wiki_unavailable', message: error.message });
                 }
             }
-            if (!outcome.changed) return send(res, 200, { fixed: false });
+            if (outcome.how) {
+                store.record({ t: 'tagged', card: card.id, session, revisionId: outcome.revisionId, how: outcome.how });
+                return send(res, 200, { fixed: false, tagged: true, how: outcome.how, revisionId: outcome.revisionId });
+            }
+            if (!outcome.changed) return send(res, 200, tagSince ? { fixed: false, tagged: false, problem: outcome.problem } : { fixed: false });
             store.record({ t: 'fixed', card: card.id, session, revisionId: outcome.revisionId, snapshot: snapshot(card) });
             return send(res, 200, { fixed: true, revisionId: outcome.revisionId });
         }
