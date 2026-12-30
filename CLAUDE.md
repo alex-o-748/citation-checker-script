@@ -344,6 +344,14 @@ The wrapper holds no verification logic: only the step order, the file each step
 - **Each run can email its summary** through Toolforge's mail relay (`service/mail.js`, no dependency, `mail.tools.wmcloud.org:25`, no login from a job), to `SWEEP_EMAIL_TO` (a `toolforge envvars` value, so the address is in no repo file and never in `run.json`). It sends after every run unless `--email-on problems` is passed. The jobs framework's `emails: onfailure` reaches only the tool's maintainers and sent nothing for the first scheduled run's exit 5. A failed send is logged and never changes the exit code.
 - **It changes no selection policy.** The pick still leaves out every article with a stored finding, so each run checks only new articles; nothing re-checks expired or edited ones. Nothing is published on the wiki, and old run directories are never deleted.
 
+### The router key (`LLM_ROUTER_KEY`; read before adding a caller of tf-llm-router)
+
+tf-llm-router spends the tool's own HF credits and Lift Wing quota, so it limits keyless callers to one shared budget (`RATE_LIMIT_GLOBAL_PER_MIN`, 60/min), which every userscript user draws on. Server-side callers hold one of its `ROUTER_API_KEYS` as `LLM_ROUTER_KEY` and skip that limit: the sweep, rechecks and replay (`makeModelCaller()`'s default), `run-build-cards.js`, the public API (`api/verify.js`), `ccs verify` and `run_benchmark.js`. Set it with `toolforge envvars create LLM_ROUTER_KEY` in each tool that runs them. Rules to keep:
+
+- **Only `core/providers.js`'s `routerAuthHeaders()` attaches it**, and only to `LLM_ROUTER_BASE`'s exact origin, so a `workerBase` aimed at the Cloudflare worker or a fixture never receives it. The router ignores the header until it has keys, so it can be sent before the router is deployed with them.
+- **Never in the userscript.** `core/` reads no environment; Node entry points read `process.env` and pass `routerKey` down.
+- **Never to code nobody reviewed.** In `feedback-fix-proposer.yml` only the benchmark *before* the agent gets the secret; the one after runs the agent's edits to `core/`, so it runs keyless at 2 in flight. `tests/workflow-guard.test.js` pins it.
+
 ### ToolsDB is the record of what has been checked (read before adding a per-batch exclude list)
 
 Since 2026-10 `run-sweep.js` stores every finding in ToolsDB by default, and `run-pick-pilot.js` leaves out every article that already has a stored finding for its `--wiki` (by page id, `selectCheckedPageIds()` in `service/findings-store.js`). That replaces passing one `--exclude-titles-file` per earlier batch, which had grown to five flags by the fifth ruwiki batch. Escape hatches: `--no-store` on the sweep (off Toolforge), `--no-exclude-checked` on the pick.

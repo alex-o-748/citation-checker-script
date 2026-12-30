@@ -74,8 +74,13 @@ jobs:
 
       # The field rows lack the footnote text the production prompt sends;
       # add it to a copy so the benchmark sees what users' checks see.
+      # The router key exempts this run from tf-llm-router's anonymous limit.
+      # Only this step gets it: it runs main's code, while the run after the
+      # change executes whatever the agent wrote under core/.
       - name: Benchmark before the change
         if: steps.pick.outputs.cause != ''
+        env:
+          LLM_ROUTER_KEY: ${{ secrets.LLM_ROUTER_KEY }}
         run: |
           cp benchmark/dataset_field.json "$P/field_full.json"
           (cd benchmark && node add_citation_text.js --dataset "$P/field_full.json") || echo "::warning::citation text backfill failed; benchmarking without it"
@@ -115,12 +120,15 @@ jobs:
           npm test
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
+      # No router key here: this step runs the agent's code, which could send
+      # the key anywhere. So it is an anonymous caller, sharing the router's
+      # limit with the userscript, and runs at 2 in flight to leave room.
       - name: Benchmark after the change
         if: steps.changes.outputs.ok == 'true'
         run: |
           cd benchmark
-          node run_benchmark.js --providers=$BENCH_PROVIDER --dataset "$P/field_full.json" --results "$P/treatment_field.json" --concurrency 4
-          node run_benchmark.js --providers=$BENCH_PROVIDER --dataset dataset.json --results "$P/treatment_main.json" --concurrency 4
+          node run_benchmark.js --providers=$BENCH_PROVIDER --dataset "$P/field_full.json" --results "$P/treatment_field.json" --concurrency 2
+          node run_benchmark.js --providers=$BENCH_PROVIDER --dataset dataset.json --results "$P/treatment_main.json" --concurrency 2
 
       - name: Gate
         id: gate

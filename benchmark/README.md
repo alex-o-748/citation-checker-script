@@ -432,7 +432,10 @@ Write-up: [`docs/hf-keyless-and-sonnet-5-benchmark.md`](../docs/hf-keyless-and-s
 
 `liftwing-*` providers call Wikimedia-hosted models through the Toolforge LLM
 router (`tf-llm-router`, `https://llm-router.toolforge.org/liftwing`). They need
-no key.
+no key, but the router limits keyless callers to a shared budget the userscript
+also draws on: set `LLM_ROUTER_KEY` (one of the router's `ROUTER_API_KEYS`) for
+a full run. It goes to the router only, for `liftwing-*` and for `hf-*` with
+`HF_WORKER_BASE` pointing at the router.
 
 - **`liftwing-qwen3.8-27b`** replaced `liftwing-qwen3.6-27b`, which Lift Wing is
   retiring and the router no longer allows. The 3.6 provider's past rows stay in

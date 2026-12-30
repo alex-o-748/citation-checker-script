@@ -465,10 +465,13 @@ async function main() {
     const apiKey = keyVar ? process.env[keyVar] : undefined;
     if (keyVar && !apiKey) throw new Error(`${opts.provider} needs ${keyVar} set`);
     // The knowledge check weighs several claims per call, so it gets the
-    // larger output budget the uncited check gets in the sweep.
+    // larger output budget the uncited check gets in the sweep. LLM_ROUTER_KEY
+    // exempts the build from tf-llm-router's anonymous limit (router only).
+    const routerKey = process.env.LLM_ROUTER_KEY;
     const callModel = ({ systemPrompt, userContent, kind }) =>
         callProviderAPI(opts.provider, {
             apiKey, model, systemPrompt, userContent, temperature: 0,
+            ...(routerKey ? { routerKey } : {}),
             ...(kind === 'knowledge' && groupMaxTokens(opts.provider) ? { maxTokens: groupMaxTokens(opts.provider) } : {}),
         });
 
