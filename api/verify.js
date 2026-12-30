@@ -119,6 +119,10 @@ export async function verifyRequest(body, {
     provider = API_PROVIDER,
     model = modelFor(provider),
     workerBase = LLM_ROUTER_BASE,
+    // The API's own 30/minute budget (server.js) already bounds what it sends
+    // the router; with a key, that traffic isn't also counted against the
+    // router's limit for anonymous callers, which the userscript shares.
+    routerKey = process.env.LLM_ROUTER_KEY,
     fetchSource = fetchViaSourceFetcher,
     callProvider,
 } = {}) {
@@ -143,6 +147,7 @@ export async function verifyRequest(body, {
         fetchSource,
     };
     if (workerBase) options.workerBase = workerBase;
+    if (routerKey) options.routerKey = routerKey;
     if (callProvider) options.callProvider = callProvider;
 
     const result = await verifyCitation(options);

@@ -5432,19 +5432,38 @@ async function callPublicAIAPI({ apiKey, model, systemPrompt, userContent, worke
     });
 }
 
+// tf-llm-router (https://github.com/alex-o-748/tf-llm-router), the Toolforge
+// tool that reaches Lift Wing and HuggingFace with the tool's own credentials.
+const LLM_ROUTER_BASE = 'https://llm-router.toolforge.org';
+
+// Server-side callers (the batch sweeps, the public API, benchmark runs) hold
+// a shared secret from the router's ROUTER_API_KEYS, which exempts them from
+// the limit the router puts on anonymous callers. It goes out as a Bearer
+// token, and only to the router's own origin: a workerBase pointing anywhere
+// else (the Cloudflare worker, a local fixture) never receives it. The router
+// ignores the header until it has keys configured, so sending it early is
+// safe. The userscript has no key and never passes one.
+function routerAuthHeaders(url, routerKey) {
+    if (!routerKey) return {};
+    let origin;
+    try { origin = new URL(url).origin; } catch { return {}; }
+    return origin === LLM_ROUTER_BASE ? { 'Authorization': `Bearer ${routerKey}` } : {};
+}
+
 // HF direct router endpoint, used when the caller supplies an apiKey.
 // Without one, the call falls back to the worker proxy's /hf path, which
 // injects an upstream key on the user's behalf.
 const HF_DIRECT_URL = 'https://router.huggingface.co/v1/chat/completions';
 
-async function callHuggingFaceAPI({ apiKey, model, systemPrompt, userContent, workerBase = 'https://publicai-proxy.alaexis.workers.dev', maxTokens, temperature, extraHeaders }) {
+async function callHuggingFaceAPI({ apiKey, model, systemPrompt, userContent, workerBase = 'https://publicai-proxy.alaexis.workers.dev', maxTokens, temperature, extraHeaders, routerKey }) {
     const direct = Boolean(apiKey);
+    const url = direct ? HF_DIRECT_URL : `${workerBase}/hf`;
     return callOpenAICompatibleChat({
-        url: direct ? HF_DIRECT_URL : `${workerBase}/hf`,
+        url,
         apiKey: direct ? apiKey : undefined,
         model, systemPrompt, userContent, maxTokens, temperature,
         label: 'HuggingFace',
-        extraHeaders,
+        extraHeaders: { ...extraHeaders, ...routerAuthHeaders(url, routerKey) },
     });
 }
 
@@ -5455,11 +5474,13 @@ async function callHuggingFaceAPI({ apiKey, model, systemPrompt, userContent, wo
 // the default for every consumer; workerBase remains an explicit override for
 // local contract tests and emergency routing during an outage. The router
 // clamps max_tokens to 4096, so use that as the default.
-async function callLiftwingAPI({ model, systemPrompt, userContent, workerBase = 'https://llm-router.toolforge.org', maxTokens = 4096, temperature }) {
+async function callLiftwingAPI({ model, systemPrompt, userContent, workerBase = LLM_ROUTER_BASE, maxTokens = 4096, temperature, routerKey }) {
+    const url = `${workerBase}/liftwing`;
     return callOpenAICompatibleChat({
-        url: `${workerBase}/liftwing`,
+        url,
         model, systemPrompt, userContent, maxTokens, temperature,
         label: 'Lift Wing',
+        extraHeaders: routerAuthHeaders(url, routerKey),
     });
 }
 
