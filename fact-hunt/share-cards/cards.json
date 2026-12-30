@@ -154,5 +154,30 @@
       "very important to their work"
     ],
     "revid": 1388329224
+  },
+  {
+    "n": 9,
+    "slug": "steller-eider",
+    "type": "The exact opposite",
+    "article": "Snowy owl",
+    "readers": 21955,
+    "said": "The threatened and declining Steller’s eider (Polysticta stelleri) when nesting in the Utqiaġvik area would appear to avoid the vicinity of snowy owl nests when selecting their own nesting sites due to the predation risk.",
+    "saidItalic": [
+      "Polysticta stelleri"
+    ],
+    "flag": "avoid the vicinity of snowy owl nests",
+    "now": "The threatened and declining Steller’s eider (Polysticta stelleri) nest near snowy owls, which prey on the eiders but keep other predators from the vicinity of their nests.",
+    "nowItalic": [
+      "Polysticta stelleri"
+    ],
+    "nowBold": "nest near snowy owls",
+    "source": "Arctic · June 2004",
+    "quote": "Steller’s eiders may place their nests within the territories of jaegers or owls (or both) for protection.",
+    "quoteItalic": [],
+    "evidence": [
+      "within the territories of jaegers or owls",
+      "for protection"
+    ],
+    "revid": 1393561487
   }
 ]

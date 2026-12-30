@@ -15,3 +15,6 @@ context-*.html
 # those are findings worth keeping.
 benchmark/.wice-cache/
 benchmark/dataset_wice.json
+
+# Rendered share cards; render.cjs remakes them.
+fact-hunt/share-cards/out/

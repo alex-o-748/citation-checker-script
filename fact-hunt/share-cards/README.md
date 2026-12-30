@@ -6,9 +6,9 @@ Cards for sharing fixes that have already been made on Wikipedia, drawn in Fact 
 disagrees with its source, and an **answer**. Every puzzle says the sentence is already fixed, so nobody goes off to "fix"
 a correct one.
 
-The first eight are fixes Alaexis made on English Wikipedia, each a different kind of error.
+All nine are fixes Alaexis made on English Wikipedia, each a different kind of error.
 
-![All eight cards, each puzzle beside its answer](00-contact-sheet.png)
+![All nine cards, each puzzle beside its answer](00-contact-sheet.png)
 
 ## Files
 
@@ -17,7 +17,7 @@ The first eight are fixes Alaexis made on English Wikipedia, each a different ki
 | `cards.json` | The cards' text: what Wikipedia said and the words flagged in it, what it says now, the source quote and the evidence highlighted in it |
 | `render.cjs` | Draws the cards with Chromium: `node render.cjs cards.json out/`. Add slugs to draw only those, e.g. `swift-kelce` |
 | `source-serif-4-latin-*.woff2`, `SourceSerif4-LICENSE` | The serif face, embedded in each card (SIL Open Font License) |
-| `00-contact-sheet.png` | The eight at a glance, each labelled with its kind of error |
+| `00-contact-sheet.png` | The nine at a glance, each labelled with its kind of error |
 
 The renderer needs Playwright (`npm i playwright` where it isn't installed already). **Inter**, the sans face, is read
 from the system fonts; where it isn't installed, the labels fall back to DejaVu Sans, so install or embed it first.
@@ -29,7 +29,7 @@ For each card it makes:
 
 It also makes the contact sheet. Only the contact sheet is committed; the renderer remakes the rest.
 
-## The eight
+## The nine
 
 | # | Article | Kind of error | Wikipedia said → its source says | Readers/month |
 |---|---|---|---|---|
@@ -41,6 +41,7 @@ It also makes the contact sheet. Only the contact sheet is committed; the render
 | 6 | Minecraft | Wrong date | "early 2011" → "Dec. 20, 2010" (IGN, 12 Jan 2011) | ~170,000 |
 | 7 | Carlos Vila Nova | Lost in translation | "Grand Collar" → "Grande Cruz" (Notícias ao Minuto, 31 Jul 2024) | ~2,100 |
 | 8 | Mass media | The wrong people surveyed | "40% of participants rely on social media for news…" → "about 40 percent of U.S. journalists said that social media are very important to their work" (Indiana University survey, 2014) | ~53,000 |
+| 9 | Snowy owl | The exact opposite | eiders "avoid the vicinity of snowy owl nests" → eiders "may place their nests within the territories of jaegers or owls (or both) for protection" (Arctic, Jun 2004) | ~22,000 |
 
 - **1, Swift/Kelce.** Both cited sources say rumour: the card quotes ESPN, and Business Insider (21 Sep 2023) opens "Rumors
   have been swirling that Taylor Swift is casually dating…".
@@ -53,11 +54,14 @@ It also makes the contact sheet. Only the contact sheet is committed; the render
   December, and Paz had already taken office in November "inheriting… chronic fuel shortages".
 - **7, Vila Nova.** An honours-list entry, not a sentence, so its puzzle says "This line on Wikipedia disagreed with its
   Portuguese source." The card joins the list's two levels: "Equatorial Guinea:" and the entry under it.
+- **9, Snowy owl.** The owls do prey on the eiders, but the paper suggests nesting near them protects eggs, as owls drive arctic
+  foxes away. It found no eider nests more than 200 m from jaegers and 1,200 m from snowy owls. The card was added on
+  27 Dec 2026, the day of the fix, and its text, quote (from the journal's PDF) and page views were checked that day.
 
 ## How each card was checked
 
 - **Only fixes still in place.** A fix that was reverted, contested or rewritten since is left out.
-- **"Wikipedia said"** is the wikitext of the revision before the fix, with links shown as plain text. None of the eight
+- **"Wikipedia said"** is the wikitext of the revision before the fix, with links shown as plain text. None of the nine
   quoted spans contains a template.
 - **"Now it says"** is the revision current on 4 Dec 2026. Haakon's sentence has been copy-edited since the fix: "the
   Oxford University" became "Oxford University".
