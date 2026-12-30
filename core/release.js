@@ -30,11 +30,19 @@
 // Literal values only, no imports: inlined into main.js by
 // scripts/sync-main.js, and read by tests.
 
-export const SCRIPT_VERSION = '4.1';
+export const SCRIPT_VERSION = '4.2';
 
 export const CHANGELOG_URL = 'https://github.com/alex-o-748/citation-checker-script/blob/main/CHANGELOG.md';
 
 export const RELEASES = Object.freeze([
+    Object.freeze({
+        version: '4.2',
+        date: '2026-12-30',
+        prompt: 'v4',
+        provider: 'liftwing',
+        model: 'llm-qwen38-27b',
+        checks: Object.freeze({ lead: 'l1', severity: 's1', uncited: 'u2' }),
+    }),
     Object.freeze({
         version: '4.1',
         date: '2026-12-26',

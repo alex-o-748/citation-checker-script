@@ -44,6 +44,29 @@ the number in a revision's "permanent link" is its `REVISION`.
 
 ## Versions
 
+### 4.2 (2026-12-30)
+
+Verdicts: unchanged from 4.1.
+Pin: not recorded yet.
+
+This version has security fixes. If you pinned an earlier one, consider
+moving to this one.
+
+- **A claim is no longer checked against the previous citation's source.**
+  This could happen when you clicked a citation whose source has to be pasted
+  in, right after one whose source had loaded. A slow download or PDF could
+  also replace the source of a citation you had clicked since.
+- **Text from pasted sources and PDFs is always shown as plain text.** HTML in
+  it used to become part of the page. PDFs are also read with a safer setting
+  that closes a known hole in the PDF reader.
+- **Severity ranking takes a cut-off source into account** when you paste a
+  very long text or upload a very long PDF, as it already did for downloaded
+  sources.
+- **The sidebar is available in Persian and Italian.**
+
+Thanks to ctbeiser for the fixes, Huji for the Persian translation and
+YogSothoth-itwiki for the Italian one.
+
 ### 4.1 (2026-12-26)
 
 Verdicts: unchanged from 4.0.
