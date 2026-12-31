@@ -3,7 +3,7 @@
     "name": "Field regression set",
     "description": "Checks editors rated in the userscript, re-fetched and independently re-read. Selected by disagreement, so not representative: never pool with dataset.json. See feedback-loop/README.md.",
     "adjudicator_version": "adj-v1",
-    "updated_at": "2026-12-29T11:09:23.200Z",
+    "updated_at": "2026-12-31T11:05:48.613Z",
     "counts": {
       "rows": 454,
       "scoreable": 236,
@@ -39300,6 +39300,20 @@
             "input": 3965,
             "output": 955,
             "calls": 2
+          },
+          "tiebreak": {
+            "model": "zai-org/GLM-5.3",
+            "verdict": "NOT SUPPORTED",
+            "reasonType": "omission",
+            "evidenceQuote": "Sachertorte that appears for the third consecutive year. ... will be on sale from December 1st at each McCafé store. Limited time until the end of January 2018.",
+            "explanation": "The article describes the McCafé Sachertorte as a limited-time item appearing for the third consecutive year, on sale from December 1st until the end of January 2018, so it only documents sales through the 2017–2018 season. Nothing in the content states or implies that the product was still sold in 2019–2021; the only \"2021\" on the page is a byline/update timestamp, which does not establish any 2021 sales. The claim \"to at least 2021\" is therefore not addressed by the source.",
+            "quoteStatus": "partial",
+            "verifiedQuote": "Sachertorte that appears for the third consecutive year.",
+            "usage": {
+              "input": 1654,
+              "output": 12477,
+              "calls": 1
+            }
           }
         },
         "label": {
@@ -39311,7 +39325,8 @@
           ],
           "held": false
         },
-        "triaged_at": "2026-12-05T12:02:39.396Z"
+        "triaged_at": "2026-12-05T12:02:39.396Z",
+        "relabelled_at": "2026-12-31T11:04:53.639Z"
       }
     },
     {
