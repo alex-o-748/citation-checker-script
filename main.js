@@ -2862,7 +2862,7 @@ const FA_MESSAGES = {
     'Without reading the source, the model doubts this claim':
         'بدون خواندن منبع، مدل به این ادعا تردید دارد',
     'Runs one more check on each flagged citation to tell a contradicted key fact from a missing minor detail. Costs one extra model call per flagged citation.':
-        'یک بررسی دیگر روی هر ارجاع علامت‌گذاری‌شده اجرا می‌کند تا یک واقعیت کلیدی متناقض را از یک جزئیات کوچک غایب تشخیص دهد. برای هر ارجاع علامت‌گذاری‌شده یک درخواست مدل اضافی هزینه دارد.',
+        'یک بررسی دیگر روی هر ارجاع علامت‌گذاری‌شده اجرا می‌کند تا بین تناقض متن و منبع در مورد یک واقعیت کلیدی یا یک جزئیات کوچک تفکیک کند. برای هر ارجاع علامت‌گذاری‌شده یک درخواست مدل اضافی هزینه دارد.',
     'Checking severity…': 'در حال ارزیابی شدت…',
     'Checking severity of [{num}]': 'در حال ارزیابی شدت [{num}]',
     'Severity': 'شدت',
@@ -2931,7 +2931,7 @@ const FA_MESSAGES = {
     'Checking combined sources {token}': 'در حال بررسی منبع‌های ترکیبی {token}',
     'Cancelled after {done} of {total} citations': 'پس از {done} از {total} ارجاع لغو شد',
     'Cancelled after {done} of {total} citation': 'پس از {done} از {total} ارجاع لغو شد',
-    ' · ~{duration} remaining': ' · ~{duration} باقی‌مانده',
+    ' · ~{duration} remaining': ' · حدود {duration} باقی‌مانده',
 
     // Report summary
     'supported': 'تأییدشده',
@@ -2972,9 +2972,9 @@ const FA_MESSAGES = {
     'Enter your {name} API Key to enable source verification:':
         'برای فعال‌کردن راستی‌آزمایی منبع، کلید API {name} خود را وارد کنید:',
     'Estimated time: ~{minutes} minutes.\n\nContinue?':
-        'زمان تخمینی: ~{minutes} دقیقه.\n\nادامه می‌دهید؟',
+        'زمان تخمینی: حدود {minutes} دقیقه.\n\nادامه می‌دهید؟',
     'Estimated time: ~{minutes} minute.\n\nContinue?':
-        'زمان تخمینی: ~{minutes} دقیقه.\n\nادامه می‌دهید؟',
+        'زمان تخمینی: حدود {minutes} دقیقه.\n\nادامه می‌دهید؟',
 
     // Generated result comments
     'No URL found in reference': 'نشانی‌ای در ارجاع یافت نشد',
@@ -3053,7 +3053,7 @@ const FA_MESSAGES = {
         'ابزار نتوانست این منبع را بخواند. متن را بچسبانید یا یک PDF بارگذاری کنید.',
     'How accurate is this?': 'این ابزار چقدر دقیق است؟',
     'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
-        'بر اساس سنجش با 186 ارجاعِ برچسب‌خوردهٔ انسانی، علامت «تأییدنشده» تقریباً در دوسوم موارد توسط یک بازبین تأیید شده است. هر نتیجه را دلیلی برای خواندن منبع در نظر بگیرید، نه یک نتیجه‌گیری قطعی.',
+        'بر اساس سنجش با ۱۸۶ ارجاعِ برچسب‌خورده توسط انسان‌ها، علامت «تأییدنشده» تقریباً در دوسوم موارد توسط یک بازبین تأیید شده است. هر نتیجه را دلیلی برای خواندن منبع در نظر بگیرید، نه یک نتیجه‌گیری قطعی.',
 
     // Status strip
     'Could not extract claim text': 'متن ادعا استخراج نشد',
@@ -3108,9 +3108,9 @@ const FA_MESSAGES = {
     'Saved in this browser only. Nothing is stored on the wiki.': 'فقط در همین مرورگر ذخیره می‌شوند. چیزی در ویکی ذخیره نمی‌شود.',
     '{time} · this revision': '{time} · همین نسخه',
     '{time} · revision {rev}': '{time} · نسخهٔ {rev}',
-    '{count} citation checked, {flagged} flagged': '{count} ارجاع بررسی شد، {flagged} علامت‌گذاری شد',
-    '{count} citations checked, {flagged} flagged': '{count} ارجاع بررسی شد، {flagged} علامت‌گذاری شد',
-    '{done} of {total} citations checked, {flagged} flagged': '{done} از {total} ارجاع بررسی شد، {flagged} علامت‌گذاری شد',
+    '{count} citation checked, {flagged} flagged': '{count} ارجاع بررسی شد، {flagged} مورد علامت‌گذاری شد',
+    '{count} citations checked, {flagged} flagged': '{count} ارجاع بررسی شد، {flagged} مورد علامت‌گذاری شد',
+    '{done} of {total} citations checked, {flagged} flagged': '{done} از {total} ارجاع بررسی شد، {flagged} مورد علامت‌گذاری شد',
     'Interrupted': 'قطع‌شده',
     'In progress in another tab': 'در حال انجام در زبانهٔ دیگر',
     'Interrupted after {done} of {total} citation': 'پس از {done} از {total} ارجاع قطع شد',
