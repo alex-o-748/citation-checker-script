@@ -23,6 +23,7 @@ function sliceMethod(name, opening) {
 }
 
 const T_METHOD = sliceMethod('t', '        t(en, params) {');
+const NUMBER_METHOD = sliceMethod('formatNumber', '        formatNumber(n) {');
 const LOCALIZE_METHOD = sliceMethod('localizeSystemPrompt', '        localizeSystemPrompt(prompt) {');
 
 // Harness never needs its constructor's detectUiLang()/detectArticleLangCode()
@@ -34,6 +35,7 @@ const Harness = new Function('MESSAGES', 'PROMPT_LANGUAGES', 'detectUiLang', 'de
         this.lang = lang === undefined ? detectUiLang() : lang;
         this.articleLangCode = articleLangCode === undefined ? detectArticleLangCode() : articleLangCode;
       }
+${NUMBER_METHOD}
 ${T_METHOD}
 ${LOCALIZE_METHOD}
     }
@@ -298,6 +300,16 @@ test('t() translates, falls back to English, and interpolates', () => {
   const en = new Harness('en');
   assert.equal(en.t('Verify Claim'), 'Verify Claim');
   assert.equal(en.t('Provider: {name}', { name: 'Claude' }), 'Provider: Claude');
+});
+
+test('t() writes numbers the way the UI language does, and leaves strings alone', () => {
+  const key = 'Tokens used: {input} input, {output} output';
+  const usage = { input: 2606775, output: 52327 };
+  const fa = new Harness('fa').t(key, usage);
+  assert.ok(fa.includes('۲٬۶۰۶٬۷۷۵') && fa.includes('۵۲٬۳۲۷'), fa);
+  assert.equal(new Harness('en').t(key, usage), 'Tokens used: 2,606,775 input, 52,327 output');
+  // A revision id is an identifier: passed as a string, never grouped.
+  assert.equal(new Harness('fa').t('Revision: {rev}', { rev: '45421766' }), 'نسخه: 45421766');
 });
 
 test('localizeSystemPrompt names the language for localized UIs', () => {

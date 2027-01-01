@@ -274,6 +274,8 @@ export const FR_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Annulé après {done} sur {total} citations',
     'Cancelled after {done} of {total} citation': 'Annulé après {done} sur {total} citation',
     ' · ~{duration} remaining': ' · ~{duration} restant(e)(s)',
+    '{s}s': '{s} s',
+    '{m}m {s}s': '{m} min {s} s',
 
     // Report summary
     'supported': 'confirmées',
@@ -722,6 +724,8 @@ export const ES_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Cancelado tras {done} de {total} citas',
     'Cancelled after {done} of {total} citation': 'Cancelado tras {done} de {total} cita',
     ' · ~{duration} remaining': ' · ~{duration} restante',
+    '{s}s': '{s} s',
+    '{m}m {s}s': '{m} min {s} s',
 
     // Report summary
     'supported': 'respaldadas',
@@ -1166,6 +1170,8 @@ export const RU_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Отменено после проверки {done} из {total} сносок',
     'Cancelled after {done} of {total} citation': 'Отменено после проверки {done} из {total} сноски',
     ' · ~{duration} remaining': ' · осталось ~{duration}',
+    '{s}s': '{s} с',
+    '{m}m {s}s': '{m} мин {s} с',
 
     // Report summary
     'supported': 'подтверждено',
@@ -1619,6 +1625,8 @@ export const HE_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'בוטל לאחר {done} מתוך {total} הערות שוליים',
     'Cancelled after {done} of {total} citation': 'בוטל לאחר {done} מתוך {total} הערת שוליים',
     ' · ~{duration} remaining': ' · נותרו כ־{duration}',
+    '{s}s': '{s} שנ׳',
+    '{m}m {s}s': '{m} דק׳ {s} שנ׳',
 
     // Report summary (count chips: "3 נתמכות")
     'supported': 'נתמכות',
@@ -2034,6 +2042,8 @@ export const NL_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Geannuleerd na {done} van {total} bronvermeldingen',
     'Cancelled after {done} of {total} citation': 'Geannuleerd na {done} van {total} bronvermelding',
     ' · ~{duration} remaining': ' · nog ongeveer {duration}',
+    '{s}s': '{s}s',
+    '{m}m {s}s': '{m}m {s}s',
 
     // Report summary
     'supported': 'ondersteund',
@@ -2468,6 +2478,8 @@ export const PL_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Anulowano po {done} z {total} przypisów',
     'Cancelled after {done} of {total} citation': 'Anulowano po {done} z {total} przypisu',
     ' · ~{duration} remaining': ' · pozostało ok. {duration}',
+    '{s}s': '{s}s',
+    '{m}m {s}s': '{m}m {s}s',
 
     // Report summary
     'supported': 'potwierdzone',
@@ -2673,7 +2685,7 @@ export const FA_MESSAGES = {
     // Sidebar structure
     'Selected Claim': 'ادعای انتخاب‌شده',
     'Click on a reference number [1] next to a claim to verify it against its source.':
-        'برای راستی‌آزمایی یک ادعا در برابر منبعش، روی شمارهٔ ارجاع [1] کنار آن کلیک کنید.',
+        'برای راستی‌آزمایی یک ادعا در برابر منبعش، روی شمارهٔ ارجاع [۱] کنار آن کلیک کنید.',
     'Source Content': 'محتوای منبع',
     'No source loaded yet.': 'هنوز منبعی بارگیری نشده است.',
     'Verification Result': 'نتیجهٔ راستی‌آزمایی',
@@ -2923,6 +2935,8 @@ export const FA_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'پس از {done} از {total} ارجاع لغو شد',
     'Cancelled after {done} of {total} citation': 'پس از {done} از {total} ارجاع لغو شد',
     ' · ~{duration} remaining': ' · ~{duration} باقی‌مانده',
+    '{s}s': '{s} ثانیه',
+    '{m}m {s}s': '{m} دقیقه و {s} ثانیه',
 
     // Report summary
     'supported': 'تأییدشده',
@@ -2992,7 +3006,7 @@ export const FA_MESSAGES = {
     // Link text for the source column of the wikitext table: [url source]
     'source': 'منبع',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
-        "'''خلاصه:''' از {claims} ادعا؛ {supported} تأییدشده، {partial} تاحدی تأییدشده، {notSupported} تأییدنشده، {unavailable} منبع غیرقابل‌دسترس.",
+        "'''خلاصه:''' از {claims}؛ {supported} تأییدشده، {partial} تاحدی تأییدشده، {notSupported} تأییدنشده، {unavailable} منبع غیرقابل‌دسترس.",
     '{count} citations': '{count} ارجاع',
     '{count} citation': '{count} ارجاع',
     '{claims} claims ({citations} citations)': '{claims} ادعا ({citations} ارجاع)',
@@ -3044,7 +3058,7 @@ export const FA_MESSAGES = {
         'ابزار نتوانست این منبع را بخواند. متن را بچسبانید یا یک PDF بارگذاری کنید.',
     'How accurate is this?': 'این ابزار چقدر دقیق است؟',
     'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
-        'بر اساس سنجش با 186 ارجاعِ برچسب‌خوردهٔ انسانی، علامت «تأییدنشده» تقریباً در دوسوم موارد توسط یک بازبین تأیید شده است. هر نتیجه را دلیلی برای خواندن منبع در نظر بگیرید، نه یک نتیجه‌گیری قطعی.',
+        'بر اساس سنجش با ۱۸۶ ارجاعِ برچسب‌خوردهٔ انسانی، علامت «تأییدنشده» تقریباً در دوسوم موارد توسط یک بازبین تأیید شده است. هر نتیجه را دلیلی برای خواندن منبع در نظر بگیرید، نه یک نتیجه‌گیری قطعی.',
 
     // Status strip
     'Could not extract claim text': 'متن ادعا استخراج نشد',
@@ -3362,6 +3376,8 @@ export const IT_MESSAGES = {
     'Cancelled after {done} of {total} citation':
         'Annullato dopo {done} di {total} citazione',
     ' · ~{duration} remaining': ' · ~{duration} rimanenti',
+    '{s}s': '{s}s',
+    '{m}m {s}s': '{m}m {s}s',
 
     // Report summary
     'supported': 'confermate',
