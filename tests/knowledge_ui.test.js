@@ -191,5 +191,5 @@ test('a failed call changes nothing on the cards', async () => {
 test('the knowledge check is kept out of the log and the exports', () => {
     const run = extractMethod('async runReportKnowledgeCheck(startTime) {');
     assert.doesNotMatch(run, /logVerification|generateWikitextReport/);
-    assert.doesNotMatch(extractMethod('generateWikitextReport() {'), /knowledge/i);
+    assert.doesNotMatch(extractMethod('generateWikitextReport({ shownOnly = false } = {}) {'), /knowledge/i);
 });

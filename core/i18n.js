@@ -344,6 +344,8 @@ export const FR_MESSAGES = {
     'source': 'source',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''Résumé :''' {supported} confirmées, {partial} partiellement confirmées, {notSupported} non confirmées, {unavailable} sources indisponibles sur {claims}.",
+    'Listed here: {shown} of {total}, as filtered in the report.':
+        'Affichés ici : {shown} sur {total}, selon les filtres du rapport.',
     'Not checked: {count} (claim too short, or the check failed).': 'Non vérifiées : {count} (affirmation trop courte, ou échec de la vérification).',
     '{count} citations': '{count} citations',
     '{count} citation': '{count} citation',
@@ -792,6 +794,8 @@ export const ES_MESSAGES = {
     'source': 'fuente',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''Resumen:''' {supported} respaldadas, {partial} parcialmente respaldadas, {notSupported} no respaldadas, {unavailable} con la fuente no disponible, de un total de {claims}.",
+    'Listed here: {shown} of {total}, as filtered in the report.':
+        'Incluidas aquí: {shown} de {total}, según los filtros del informe.',
     'Not checked: {count} (claim too short, or the check failed).': 'Sin verificar: {count} (afirmación demasiado corta o fallo de la verificación).',
     '{count} citations': '{count} citas',
     '{count} citation': '{count} cita',
@@ -1236,6 +1240,8 @@ export const RU_MESSAGES = {
     'source': 'источник',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''Итог:''' подтверждено — {supported}, частично подтверждено — {partial}, не подтверждено — {notSupported}, источник недоступен — {unavailable} из {claims}.",
+    'Listed here: {shown} of {total}, as filtered in the report.':
+        'Здесь перечислено: {shown} из {total}, согласно фильтрам отчёта.',
     'Not checked: {count} (claim too short, or the check failed).': 'Не проверено: {count} (утверждение слишком короткое или проверка не удалась).',
     '{count} citations': '{count} сносок',
     '{count} citation': '{count} сноска',
@@ -1689,6 +1695,8 @@ export const HE_MESSAGES = {
     'source': 'מקור',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''סיכום:''' נתמכות – {supported}, נתמכות חלקית – {partial}, לא נתמכות – {notSupported}, המקור אינו זמין – {unavailable}, מתוך {claims}.",
+    'Listed here: {shown} of {total}, as filtered in the report.':
+        'מוצגות כאן: {shown} מתוך {total}, לפי הסינון בדוח.',
     'Not checked: {count} (claim too short, or the check failed).': 'לא נבדקו: {count} (הטענה קצרה מדי, או שהבדיקה נכשלה).',
     '{count} citations': '{count} הערות שוליים',
     '{count} citation': '{count} הערת שוליים',
@@ -2104,6 +2112,8 @@ export const NL_MESSAGES = {
     'source': 'bron',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.": 
         "'''Samenvatting:''' {supported} ondersteund, {partial} gedeeltelijk ondersteund, {notSupported} niet ondersteund, {unavailable} bron niet beschikbaar van de {claims}.",
+    'Listed here: {shown} of {total}, as filtered in the report.':
+        'Hier vermeld: {shown} van {total}, volgens de filters in het rapport.',
     'Not checked: {count} (claim too short, or the check failed).': 'Niet gecontroleerd: {count} (bewering te kort, of de controle mislukte).',
     '{count} citations': '{count} bronvermeldingen',
     '{count} citation': '{count} bronvermelding',
@@ -2540,6 +2550,8 @@ export const PL_MESSAGES = {
     // where one plural form serves every number.
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
         "'''Podsumowanie:''' potwierdzone: {supported}, częściowo potwierdzone: {partial}, niepotwierdzone: {notSupported}, źródło niedostępne: {unavailable} – spośród {claims}.",
+    'Listed here: {shown} of {total}, as filtered in the report.':
+        'Wymienione tutaj: {shown} z {total}, zgodnie z filtrami raportu.',
     'Not checked: {count} (claim too short, or the check failed).': 'Nie sprawdzono: {count} (zbyt krótkie stwierdzenie lub nieudane sprawdzenie).',
     '{count} citations': '{count} przypisów',
     '{count} citation': '{count} przypisu',
@@ -3092,6 +3104,8 @@ export const FA_MESSAGES = {
     // Versions and saved reports
     'Version {version}': 'نسخهٔ {version}',
     'Changes and older versions': 'تغییرات و نسخه‌های پیشین',
+    'Listed here: {shown} of {total}, as filtered in the report.':
+        'فهرست‌شده در اینجا: {shown} از {total}، مطابق پالایه‌های گزارش.',
     'Not checked: {count} (claim too short, or the check failed).': 'بررسی‌نشده: {count} (ادعا بسیار کوتاه است یا بررسی ناموفق بود).',
     'Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] {version} using {model} on ~~~~~.':
         'تولیدشده با [[:en:User:Alaexis/AI_Source_Verification|Source Verifier]] {version} و {model}، ~~~~~.',

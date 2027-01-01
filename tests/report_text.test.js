@@ -28,7 +28,7 @@ function methods() {
   // classMethod(), so it's captured alongside generateWikitextReport by
   // slicing between the two known markers instead.
   const src = fs.readFileSync(MAIN_JS, 'utf8');
-  const wikitextStart = src.indexOf('\n        generateWikitextReport() {');
+  const wikitextStart = src.indexOf('\n        generateWikitextReport(');
   const plaintextEnd = src.indexOf('\n        async copyReportToClipboard(format) {');
   assert.ok(wikitextStart !== -1 && plaintextEnd !== -1, 'report generators not found in main.js');
   const reportMethods = src.slice(wikitextStart + 1, plaintextEnd);
@@ -37,13 +37,15 @@ function methods() {
   // shipped: with no lead check in the run, both are no-ops.
   return [
     classMethod('reasonTypeLabel'), classMethod('escapeWikitableCell'),
-    classMethod('getCountedReportUnits'), classMethod('leadReportLines'), reportMethods,
+    classMethod('getCountedReportUnits'), classMethod('getShownReportUnits'), classMethod('verdictClassFor'),
+    classMethod('leadReportLines'), reportMethods,
   ].join('\n');
 }
 
 function makeHarness(reportUnits, { revId = null, state = {} } = {}) {
+  const document = { getElementById: () => null };
   const mw = { config: { get: key => (key === 'wgTitle' ? 'Test Article' : null) } };
-  const Harness = new Function('mw', 'LEAD_OUTCOMES', `
+  const Harness = new Function('mw', 'LEAD_OUTCOMES', 'document', `
     const SKIPPED_VERDICT = 'SKIPPED';
     const SCRIPT_VERSION = '9.9';
     class Harness {
@@ -55,6 +57,8 @@ function makeHarness(reportUnits, { revId = null, state = {} } = {}) {
         this.currentProvider = 'claude';
         this.reportLead = null;
         this.reportStopped = null;
+        this.reportFilters = {};
+        this.reportCardEls = new Map();
       }
       t(en, params) {
         let s = en;
@@ -66,7 +70,7 @@ function makeHarness(reportUnits, { revId = null, state = {} } = {}) {
 ${methods()}
     }
     return Harness;
-  `)(mw, LEAD_OUTCOMES);
+  `)(mw, LEAD_OUTCOMES, document);
 
   return Object.assign(new Harness(reportUnits), state);
 }
@@ -241,4 +245,36 @@ test('a lead check stopped part-way says how far it got', () => {
   assert.match(h.generateWikitextReport(), /1 of 3 lead sentences are covered in the body\. Stopped after 1 of 3 sentences\./);
   const done = { ...reportLead, sentences: reportLead.sentences.slice(0, 1) };
   assert.doesNotMatch(makeHarness([baseUnit({})], { state: { reportLead: done } }).generateWikitextReport(), /Stopped after/);
+});
+
+test('a copied report lists only what the filters show, and says so', () => {
+  const units = [
+    baseUnit({ verdict: 'SUPPORTED', comments: 'Matches.' }),
+    baseUnit({ citationNumber: 2 }),
+  ];
+  const harness = makeHarness(units, { state: { reportFilters: { supported: true } } });
+  for (const text of [
+    harness.generateWikitextReport({ shownOnly: true }),
+    harness.generatePlainTextReport({ shownOnly: true }),
+  ]) {
+    assert.doesNotMatch(text, /Matches\./);
+    assert.match(text, /Source says 2002/);
+    assert.match(text, /1 supported, 0 partially supported, 1 not supported/);
+    assert.match(text, /Listed here: 1 of 2, as filtered in the report\./);
+  }
+  // The saved copy is unfiltered.
+  const saved = harness.generatePlainTextReport();
+  assert.match(saved, /Matches\./);
+  assert.doesNotMatch(saved, /Listed here/);
+});
+
+test('a group whose combined check was skipped is listed while any member is shown', () => {
+  const member = extra => baseUnit({ groupId: 'g', groupSize: 2, ...extra });
+  const harness = makeHarness([
+    member({ verdict: 'SUPPORTED', comments: 'First.' }),
+    member({ citationNumber: 2, comments: 'Second.' }),
+  ], { state: { reportFilters: { supported: true } } });
+  const text = harness.generatePlainTextReport({ shownOnly: true });
+  assert.match(text, /First\./);
+  assert.match(text, /Second\./);
 });

@@ -99,6 +99,7 @@ docs/                            # Reference docs + design plans (see docs/READM
 | `renderReportBar()` / `updateReportProgress()` / `renderReportSummary()` | The report's bar (status and Stop while a run is going; Back and Copy report after), and the citations section's status, distribution bar, filter chips and sort order |
 | `articleUncited()` / `runReportUncitedCheck()` / `renderReportUncited()` | The uncited-text check (`core/uncited-check.js`), opt-in: a phase of Verify All after the lead's, on its own model (`uncitedProvider()`); the report's "Uncited text" section, the lead's shape with `findingHtml()` rows (see "Uncited text is checked" below) |
 | `getCountedReportUnits()` | `getReportUnits()` minus set-aside lead citations: what the summary, the severity ranking and the exports count |
+| `getShownReportUnits()` | The counted units the filter chips leave on screen, in the order shown: what Copy report lists (saved reports keep everything) |
 | `beginSavedReport()` / `scheduleReportSave()` / `finishSavedReport()` / `renderSavedReports()` | Saved reports: Verify All's two exported texts kept in IndexedDB as the run goes, listed under "Previous reports" in the main view with the report bar's own Copy report menu (see "Saved reports" below) |
 | `runReportKnowledgeCheck()` / `renderReportKnowledge()` | The knowledge check (`core/knowledge-check.js`), opt-in: a phase of Verify All after the uncited check; a doubted citation gets a quiet "?" and sorts first within its severity tier (see "The knowledge check" below) |
 
