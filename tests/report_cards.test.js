@@ -42,7 +42,7 @@ const METHODS = [
     'buildGroupRow(result) {', 'quoteViewOf(result) {', 'quoteHtml(view) {', 'verdictClassFor(verdict) {', 'reasonTypeLabel(reasonType) {',
     'resetReportLead() {', 'leadDemotedCards() {', 'renderReportLead() {', 'leadFindings(lead) {', 'leadStatusText(lead) {',
     'leadCheckHtml(lead) {', 'leadFindingCardHtml(r) {', 'escapeHtml(str) {',
-    'updateReportProgress(current, total, phase, startTime) {', 'renderReportBar() {', 'formatDuration(ms) {',
+    'updateReportProgress(current, total, phase, startTime) {', 'renderReportBar() {', 'formatNumber(n) {', 'formatDuration(ms) {',
     'renderReportSummary() {', 'renderReportMeta() {', 'reportSortHtml() {', 'getCountedReportUnits() {', 'getReportUnits() {',
 ];
 
