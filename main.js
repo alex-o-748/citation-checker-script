@@ -283,6 +283,8 @@ const FR_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Annulé après {done} sur {total} citations',
     'Cancelled after {done} of {total} citation': 'Annulé après {done} sur {total} citation',
     ' · ~{duration} remaining': ' · ~{duration} restant(e)(s)',
+    '{s}s': '{s} s',
+    '{m}m {s}s': '{m} min {s} s',
 
     // Report summary
     'supported': 'confirmées',
@@ -731,6 +733,8 @@ const ES_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Cancelado tras {done} de {total} citas',
     'Cancelled after {done} of {total} citation': 'Cancelado tras {done} de {total} cita',
     ' · ~{duration} remaining': ' · ~{duration} restante',
+    '{s}s': '{s} s',
+    '{m}m {s}s': '{m} min {s} s',
 
     // Report summary
     'supported': 'respaldadas',
@@ -1175,6 +1179,8 @@ const RU_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Отменено после проверки {done} из {total} сносок',
     'Cancelled after {done} of {total} citation': 'Отменено после проверки {done} из {total} сноски',
     ' · ~{duration} remaining': ' · осталось ~{duration}',
+    '{s}s': '{s} с',
+    '{m}m {s}s': '{m} мин {s} с',
 
     // Report summary
     'supported': 'подтверждено',
@@ -1628,6 +1634,8 @@ const HE_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'בוטל לאחר {done} מתוך {total} הערות שוליים',
     'Cancelled after {done} of {total} citation': 'בוטל לאחר {done} מתוך {total} הערת שוליים',
     ' · ~{duration} remaining': ' · נותרו כ־{duration}',
+    '{s}s': '{s} שנ׳',
+    '{m}m {s}s': '{m} דק׳ {s} שנ׳',
 
     // Report summary (count chips: "3 נתמכות")
     'supported': 'נתמכות',
@@ -2043,6 +2051,8 @@ const NL_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Geannuleerd na {done} van {total} bronvermeldingen',
     'Cancelled after {done} of {total} citation': 'Geannuleerd na {done} van {total} bronvermelding',
     ' · ~{duration} remaining': ' · nog ongeveer {duration}',
+    '{s}s': '{s}s',
+    '{m}m {s}s': '{m}m {s}s',
 
     // Report summary
     'supported': 'ondersteund',
@@ -2477,6 +2487,8 @@ const PL_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Anulowano po {done} z {total} przypisów',
     'Cancelled after {done} of {total} citation': 'Anulowano po {done} z {total} przypisu',
     ' · ~{duration} remaining': ' · pozostało ok. {duration}',
+    '{s}s': '{s}s',
+    '{m}m {s}s': '{m}m {s}s',
 
     // Report summary
     'supported': 'potwierdzone',
@@ -2682,7 +2694,7 @@ const FA_MESSAGES = {
     // Sidebar structure
     'Selected Claim': 'ادعای انتخاب‌شده',
     'Click on a reference number [1] next to a claim to verify it against its source.':
-        'برای راستی‌آزمایی یک ادعا در برابر منبعش، روی شمارهٔ ارجاع [1] کنار آن کلیک کنید.',
+        'برای راستی‌آزمایی یک ادعا در برابر منبعش، روی شمارهٔ ارجاع [۱] کنار آن کلیک کنید.',
     'Source Content': 'محتوای منبع',
     'No source loaded yet.': 'هنوز منبعی بارگیری نشده است.',
     'Verification Result': 'نتیجهٔ راستی‌آزمایی',
@@ -2932,6 +2944,8 @@ const FA_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'پس از {done} از {total} ارجاع لغو شد',
     'Cancelled after {done} of {total} citation': 'پس از {done} از {total} ارجاع لغو شد',
     ' · ~{duration} remaining': ' · ~{duration} باقی‌مانده',
+    '{s}s': '{s} ثانیه',
+    '{m}m {s}s': '{m} دقیقه و {s} ثانیه',
 
     // Report summary
     'supported': 'تأییدشده',
@@ -3001,7 +3015,7 @@ const FA_MESSAGES = {
     // Link text for the source column of the wikitext table: [url source]
     'source': 'منبع',
     "'''Summary:''' {supported} supported, {partial} partially supported, {notSupported} not supported, {unavailable} source unavailable out of {claims}.":
-        "'''خلاصه:''' از {claims} ادعا؛ {supported} تأییدشده، {partial} تاحدی تأییدشده، {notSupported} تأییدنشده، {unavailable} منبع غیرقابل‌دسترس.",
+        "'''خلاصه:''' از {claims}؛ {supported} تأییدشده، {partial} تاحدی تأییدشده، {notSupported} تأییدنشده، {unavailable} منبع غیرقابل‌دسترس.",
     '{count} citations': '{count} ارجاع',
     '{count} citation': '{count} ارجاع',
     '{claims} claims ({citations} citations)': '{claims} ادعا ({citations} ارجاع)',
@@ -3053,7 +3067,7 @@ const FA_MESSAGES = {
         'ابزار نتوانست این منبع را بخواند. متن را بچسبانید یا یک PDF بارگذاری کنید.',
     'How accurate is this?': 'این ابزار چقدر دقیق است؟',
     'Measured against 186 human-labelled citations, a "not supported" flag was confirmed by a reviewer roughly two thirds of the time. Treat every verdict as a reason to read the source, not as a conclusion.':
-        'بر اساس سنجش با 186 ارجاعِ برچسب‌خوردهٔ انسانی، علامت «تأییدنشده» تقریباً در دوسوم موارد توسط یک بازبین تأیید شده است. هر نتیجه را دلیلی برای خواندن منبع در نظر بگیرید، نه یک نتیجه‌گیری قطعی.',
+        'بر اساس سنجش با ۱۸۶ ارجاعِ برچسب‌خوردهٔ انسانی، علامت «تأییدنشده» تقریباً در دوسوم موارد توسط یک بازبین تأیید شده است. هر نتیجه را دلیلی برای خواندن منبع در نظر بگیرید، نه یک نتیجه‌گیری قطعی.',
 
     // Status strip
     'Could not extract claim text': 'متن ادعا استخراج نشد',
@@ -3371,6 +3385,8 @@ const IT_MESSAGES = {
     'Cancelled after {done} of {total} citation':
         'Annullato dopo {done} di {total} citazione',
     ' · ~{duration} remaining': ' · ~{duration} rimanenti',
+    '{s}s': '{s}s',
+    '{m}m {s}s': '{m}m {s}s',
 
     // Report summary
     'supported': 'confermate',
@@ -9967,12 +9983,21 @@ function useToolforgeSourceFetcher() {
         // Translate an English source string to the active UI language.
         // Missing keys fall back to the English text. Supports
         // `{placeholder}` interpolation from an optional params object.
+        // Numbers as the UI language writes them: Persian digits on
+        // fa.wikipedia, "1,234" in English. Identifiers (revision ids,
+        // versions, HTTP statuses) must be passed to t() as strings.
+        formatNumber(n) {
+            return new Intl.NumberFormat(this.lang).format(n);
+        }
+
         t(en, params) {
             const table = MESSAGES[this.lang];
             let s = (table && table[en] != null) ? table[en] : en;
             if (params) {
                 for (const key of Object.keys(params)) {
-                    s = s.split('{' + key + '}').join(String(params[key]));
+                    const value = params[key];
+                    const text = typeof value === 'number' ? this.formatNumber(value) : String(value);
+                    s = s.split('{' + key + '}').join(text);
                 }
             }
             return s;
@@ -12385,8 +12410,8 @@ function useToolforgeSourceFetcher() {
                     let statusHtml;
                     if (contentFetched && pdfMatch) {
                         const pageInfo = pageMatch
-                            ? this.t(' (page {page} of {total})', { page: pageMatch[1], total: pdfMatch[1] })
-                            : this.t(' ({pages} pages)', { pages: pdfMatch[1] });
+                            ? this.t(' (page {page} of {total})', { page: Number(pageMatch[1]), total: Number(pdfMatch[1]) })
+                            : this.t(' ({pages} pages)', { pages: Number(pdfMatch[1]) });
                         statusHtml = `<span style="color: #2e7d32;">${this.escapeHtml(this.t('✓ PDF content extracted{pageInfo}', { pageInfo }))}</span>`;
                     } else if (contentFetched) {
                         statusHtml = `<span style="color: #2e7d32;">${this.t('✓ Content fetched successfully')}</span>`;
@@ -12507,7 +12532,7 @@ function useToolforgeSourceFetcher() {
             this.hideSourceTextInput();
             this.updateButtonVisibility();
             this.updateStatus(wasTrimmed
-                ? this.t('Source text loaded (trimmed to {count} characters). Ready to verify.', { count: MAX_MANUAL_SOURCE_CHARS.toLocaleString() })
+                ? this.t('Source text loaded (trimmed to {count} characters). Ready to verify.', { count: MAX_MANUAL_SOURCE_CHARS })
                 : this.t('Source text loaded. Ready to verify.'));
             // A paste supersedes any fetch or PDF read still in progress.
             this.currentFetchId++;
@@ -13453,7 +13478,7 @@ function useToolforgeSourceFetcher() {
                 const remaining = ((Date.now() - startTime) / current) * (total - current);
                 etaStr = this.t(' · ~{duration} remaining', { duration: this.formatDuration(remaining) });
             }
-            phaseEl.textContent = `${phase} (${current}/${total})${etaStr}`;
+            phaseEl.textContent = `${phase} (${this.formatNumber(current)}/${this.formatNumber(total)})${etaStr}`;
             fillEl.style.width = `${pct}%`;
         }
 
@@ -13471,14 +13496,8 @@ function useToolforgeSourceFetcher() {
 
         formatDuration(ms) {
             const s = Math.round(ms / 1000);
-            if (this.lang === 'fr') {
-                if (s < 60) return `${s} s`;
-                const m = Math.floor(s / 60);
-                return `${m} min ${s % 60} s`;
-            }
-            if (s < 60) return `${s}s`;
-            const m = Math.floor(s / 60);
-            return `${m}m ${s % 60}s`;
+            if (s < 60) return this.t('{s}s', { s });
+            return this.t('{m}m {s}s', { m: Math.floor(s / 60), s: s % 60 });
         }
 
         loadReportFilters() {
@@ -13625,7 +13644,7 @@ function useToolforgeSourceFetcher() {
                     data-filter="${key}"
                     title="${this.escapeHtml(titleText)}"
                     aria-pressed="${hidden ? 'false' : 'true'}">
-                    <span class="sv-dot sv-dot-${key}"></span>${count} ${this.escapeHtml(localizedLabel)}
+                    <span class="sv-dot sv-dot-${key}"></span>${this.formatNumber(count)} ${this.escapeHtml(localizedLabel)}
                 </button>`;
             };
 
@@ -13696,7 +13715,7 @@ function useToolforgeSourceFetcher() {
                 ? `${this.t('Revision: ')}<a href="${this.escapeHtml(this.getRevisionPermalinkUrl(this.reportRevisionId) || '#')}" target="_blank" rel="noopener">${this.reportRevisionId}</a>`
                 : '';
             const tokens = this.reportTokenUsage.input + this.reportTokenUsage.output > 0
-                ? this.escapeHtml(this.t(' · {input} input + {output} output tokens', { input: this.reportTokenUsage.input.toLocaleString(), output: this.reportTokenUsage.output.toLocaleString() }).replace(/^ · /, ''))
+                ? this.escapeHtml(this.t(' · {input} input + {output} output tokens', { input: this.reportTokenUsage.input, output: this.reportTokenUsage.output }).replace(/^ · /, ''))
                 : '';
             const took = !this.reportRunning && this.reportDurationMs ? this.escapeHtml(this.formatDuration(this.reportDurationMs)) : '';
             metaEl.innerHTML = [revision, tokens, took].filter(Boolean).join(' · ');
@@ -14043,7 +14062,7 @@ function useToolforgeSourceFetcher() {
             }
             wikitext += this.t('Generated by [[User:Alaexis/AI_Source_Verification|Source Verifier]] {version} using {model} on ~~~~~.', { version: SCRIPT_VERSION, model: modelDesc });
             if (this.reportTokenUsage.input + this.reportTokenUsage.output > 0) {
-                wikitext += this.t(' Tokens used: {input} input, {output} output.', { input: this.reportTokenUsage.input.toLocaleString(), output: this.reportTokenUsage.output.toLocaleString() });
+                wikitext += this.t(' Tokens used: {input} input, {output} output.', { input: this.reportTokenUsage.input, output: this.reportTokenUsage.output });
             }
             wikitext += `\n`;
 
@@ -14128,7 +14147,7 @@ function useToolforgeSourceFetcher() {
             text += this.reportSummaryLines(reportUnits).map(l => l.replace(/'''/g, '')).join('\n') + `\n`;
 
             if (this.reportTokenUsage.input + this.reportTokenUsage.output > 0) {
-                text += this.t('Tokens used: {input} input, {output} output', { input: this.reportTokenUsage.input.toLocaleString(), output: this.reportTokenUsage.output.toLocaleString() }) + `\n`;
+                text += this.t('Tokens used: {input} input, {output} output', { input: this.reportTokenUsage.input, output: this.reportTokenUsage.output }) + `\n`;
             }
 
             return text;
@@ -15725,7 +15744,7 @@ function useToolforgeSourceFetcher() {
                 ? time
                 : record.revisionId === this.getArticleRevisionId()
                     ? this.t('{time} · this revision', { time })
-                    : this.t('{time} · revision {rev}', { time, rev: record.revisionId });
+                    : this.t('{time} · revision {rev}', { time, rev: String(record.revisionId) });
             const { done, total, flagged } = record.counts || {};
             let counts;
             if (status === SAVED_REPORT_STATUSES.RUNNING) {

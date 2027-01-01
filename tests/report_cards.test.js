@@ -42,7 +42,7 @@ const METHODS = [
     'buildGroupRow(result) {', 'quoteViewOf(result) {', 'quoteHtml(view) {', 'verdictClassFor(verdict) {', 'reasonTypeLabel(reasonType) {',
     'resetReportLead() {', 'leadDemotedCards() {', 'renderReportLead() {', 'leadFindings(lead) {', 'leadStatusText(lead) {',
     'leadCheckHtml(lead) {', 'leadFindingCardHtml(r) {', 'escapeHtml(str) {',
-    'updateReportProgress(current, total, phase, startTime) {', 'renderReportBar() {', 'formatDuration(ms) {',
+    'updateReportProgress(current, total, phase, startTime) {', 'renderReportBar() {', 'formatDuration(ms) {', 'formatNumber(n) {',
     'renderReportSummary() {', 'renderReportMeta() {', 'reportSortHtml() {', 'getCountedReportUnits() {', 'getReportUnits() {',
 ];
 
@@ -66,7 +66,7 @@ function harness() {
                 this.reportStopped = null; this.reportDurationMs = 0; this.reportSeverity = false; this.reportSort = 'document';
                 this.reportFilters = { supported: true }; this.reportTokenUsage = { input: 0, output: 0 }; this.reportRevisionId = null;
             }
-            t(en, params = {}) { return en.replace(/\\{(\\w+)\\}/g, (m, k) => (k in params ? String(params[k]) : m)); }
+            t(en, params = {}) { return en.replace(/\\{(\\w+)\\}/g, (m, k) => (k in params ? (typeof params[k] === 'number' ? this.formatNumber(params[k]) : String(params[k])) : m)); }
             buildEditUrl() { return 'https://wiki.example/edit'; }
             bindEditLink() {}
             getRevisionPermalinkUrl(id) { return 'https://wiki.example/rev/' + id; }
