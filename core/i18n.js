@@ -274,6 +274,8 @@ export const FR_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Annulé après {done} sur {total} citations',
     'Cancelled after {done} of {total} citation': 'Annulé après {done} sur {total} citation',
     ' · ~{duration} remaining': ' · ~{duration} restant(e)(s)',
+    '{s}s': '{s} s',
+    '{m}m {s}s': '{m} min {s} s',
 
     // Report summary
     'supported': 'confirmées',
@@ -722,6 +724,8 @@ export const ES_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Cancelado tras {done} de {total} citas',
     'Cancelled after {done} of {total} citation': 'Cancelado tras {done} de {total} cita',
     ' · ~{duration} remaining': ' · ~{duration} restante',
+    '{s}s': '{s}s',
+    '{m}m {s}s': '{m}m {s}s',
 
     // Report summary
     'supported': 'respaldadas',
@@ -1166,6 +1170,8 @@ export const RU_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Отменено после проверки {done} из {total} сносок',
     'Cancelled after {done} of {total} citation': 'Отменено после проверки {done} из {total} сноски',
     ' · ~{duration} remaining': ' · осталось ~{duration}',
+    '{s}s': '{s}s',
+    '{m}m {s}s': '{m}m {s}s',
 
     // Report summary
     'supported': 'подтверждено',
@@ -1619,6 +1625,8 @@ export const HE_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'בוטל לאחר {done} מתוך {total} הערות שוליים',
     'Cancelled after {done} of {total} citation': 'בוטל לאחר {done} מתוך {total} הערת שוליים',
     ' · ~{duration} remaining': ' · נותרו כ־{duration}',
+    '{s}s': '{s}s',
+    '{m}m {s}s': '{m}m {s}s',
 
     // Report summary (count chips: "3 נתמכות")
     'supported': 'נתמכות',
@@ -2034,6 +2042,8 @@ export const NL_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Geannuleerd na {done} van {total} bronvermeldingen',
     'Cancelled after {done} of {total} citation': 'Geannuleerd na {done} van {total} bronvermelding',
     ' · ~{duration} remaining': ' · nog ongeveer {duration}',
+    '{s}s': '{s}s',
+    '{m}m {s}s': '{m}m {s}s',
 
     // Report summary
     'supported': 'ondersteund',
@@ -2468,6 +2478,8 @@ export const PL_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'Anulowano po {done} z {total} przypisów',
     'Cancelled after {done} of {total} citation': 'Anulowano po {done} z {total} przypisu',
     ' · ~{duration} remaining': ' · pozostało ok. {duration}',
+    '{s}s': '{s}s',
+    '{m}m {s}s': '{m}m {s}s',
 
     // Report summary
     'supported': 'potwierdzone',
@@ -2923,6 +2935,8 @@ export const FA_MESSAGES = {
     'Cancelled after {done} of {total} citations': 'پس از {done} از {total} ارجاع لغو شد',
     'Cancelled after {done} of {total} citation': 'پس از {done} از {total} ارجاع لغو شد',
     ' · ~{duration} remaining': ' · ~{duration} باقی‌مانده',
+    '{s}s': '{s} ثانیه',
+    '{m}m {s}s': '{m} دقیقه و {s} ثانیه',
 
     // Report summary
     'supported': 'تأییدشده',

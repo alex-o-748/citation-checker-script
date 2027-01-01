@@ -130,7 +130,7 @@ test('translations are non-empty and actually differ from English', () => {
   // name is a name — it reads identically in every language, on purpose.
   // Anything else matching English means a key was copied over without being
   // translated.
-  const SAME_IN_SPANISH = ['No', 'Source Verifier', 'ERROR', 'Error: {message}'];
+  const SAME_IN_SPANISH = ['No', 'Source Verifier', 'ERROR', '{s}s', '{m}m {s}s', 'Error: {message}'];
   const untranslated = Object.entries(MESSAGES.es).filter(([en, es]) => en === es);
   assert.deepEqual(untranslated.map(([en]) => en), SAME_IN_SPANISH, 'untranslated Spanish strings');
 });
